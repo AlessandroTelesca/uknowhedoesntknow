@@ -588,3 +588,62 @@ export const ROOM = {
   voteDefault: WHOAMI.voteS,
   turnChoices: [45, 60, 90, 120],
 } as const;
+
+/** "Das Erbe": quiz modelled on a TV show; the money is the score (euros), a speaking presenter hosts. Times are host milliseconds. */
+export const ERBE = {
+  minPlayers: 2,
+  /** Length of a stage announcement; the game start adds `welcomeMs`, every Kopf an Kopf only needs `kopfIntroMs`. */
+  introMs: 7000,
+  welcomeMs: 4000,
+  kopfIntroMs: 4000,
+  /** How long the result of an answer stays up. */
+  revealMs: 3500,
+  /** Reading time before an answer window: characters times `readMsPerChar`, at most `readMaxMs`. */
+  readMsPerChar: 55,
+  readMaxMs: 6000,
+  /** Longest typed answer in characters. */
+  maxAnswerLen: 60,
+  /** "Aus Fehlern lernt man": retype the swapped word. */
+  fehlerAnswerMs: 12000,
+  fehlerPoints: 5000,
+  fehlerErrors: 2,
+  /** "1, 2, 3 ... das ist es!": total time from the first clue; points by clues shown; the same player wrong this often in a row is at risk. */
+  hinweiseClueMs: 5000,
+  hinweiseAnswerMs: 18000,
+  hinweisePoints: [10000, 7000, 5000],
+  hinweiseWrongRow: 2,
+  /** "Die Jahreszahlen": pick one of 4 years at most `jahreSpread` years apart. */
+  jahreAnswerMs: 10000,
+  jahrePoints: 5000,
+  jahreErrors: 2,
+  jahreSpread: 15,
+  /** Warm-ups: after this many turns per player without anyone at risk, the one with the most errors is. */
+  warmTurnsMax: 4,
+  schlagPickMs: 10000,
+  pickOpponentMs: 12000,
+  /** Kopf an Kopf: chess clock per player (tiebreak shorter), one more letter every `kopfLetterMs`. The winner takes `kopfTakeShare` of the loser's Erbe (rounded down to 1,000) plus `kopfBonus`. */
+  kopfClockMs: 45000,
+  kopfTieClockMs: 30000,
+  kopfLetterMs: 2000,
+  kopfBonus: 10000,
+  kopfTakeShare: 0.5,
+  /** "Das Triell": values of the five topic tiles, and of the surprise tile by number of options. */
+  triellValues: [10000, 15000, 20000, 25000, 30000],
+  triellImprevisto: { 2: 20000, 3: 40000, 4: 60000 },
+  triellPickMs: 12000,
+  triellAnswerMs: 10000,
+  triellPassMs: 8000,
+  /** "Das Duell": one shared clock that never stops; `duellShowClock` tells the UI whether to show the time left. */
+  duellClockMs: 100000,
+  duellAnswerMs: 10000,
+  duellShowClock: false,
+  /** The Schaffner's fine per point, in euros. */
+  finePerPoint: 1000,
+  /** Lines of the presenter stream the state keeps. */
+  saysKept: 8,
+  /** A new host lets running waits go on for at least this long. */
+  takeoverMs: 3000,
+  /** Absent player on turn: their time counts as up after this long; after `absentLeaveS` they are dropped from the round. */
+  absentPassS: 8,
+  absentLeaveS: 30 * 60,
+} as const;
