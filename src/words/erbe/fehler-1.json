@@ -1,0 +1,3502 @@
+[
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wer anderen eine Gurke gräbt, fällt selbst hinein.",
+    "right": "Wer anderen eine Grube gräbt, fällt selbst hinein.",
+    "answer": "Grube",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Morgenstund hat Gift im Mund.",
+    "right": "Morgenstund hat Gold im Mund.",
+    "answer": "Gold",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Übung macht den Minister.",
+    "right": "Übung macht den Meister.",
+    "answer": "Meister",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Der Birne fällt nicht weit vom Stamm.",
+    "right": "Der Apfel fällt nicht weit vom Stamm.",
+    "answer": "Apfel",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Aller Anhang ist schwer.",
+    "right": "Aller Anfang ist schwer.",
+    "answer": "Anfang",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Ohne Fleiß kein Reis.",
+    "right": "Ohne Fleiß kein Preis.",
+    "answer": "Preis",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Kleinvieh macht auch Mus.",
+    "right": "Kleinvieh macht auch Mist.",
+    "answer": "Mist",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Hunde, die betteln, beißen nicht.",
+    "right": "Hunde, die bellen, beißen nicht.",
+    "answer": "bellen",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wer rastet, der rennt.",
+    "right": "Wer rastet, der rostet.",
+    "answer": "rostet",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Eile mit Beile.",
+    "right": "Eile mit Weile.",
+    "answer": "Weile",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Stille Wale sind tief.",
+    "right": "Stille Wasser sind tief.",
+    "answer": "Wasser",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Gelegenheit macht Liebe.",
+    "right": "Gelegenheit macht Diebe.",
+    "answer": "Diebe",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Lügen haben kurze Leine.",
+    "right": "Lügen haben kurze Beine.",
+    "answer": "Beine",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Ein Glück kommt selten allein.",
+    "right": "Ein Unglück kommt selten allein.",
+    "answer": "Unglück",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Ente gut, alles gut.",
+    "right": "Ende gut, alles gut.",
+    "answer": "Ende",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Probieren geht über Spazieren.",
+    "right": "Probieren geht über Studieren.",
+    "answer": "Studieren",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Reden ist Kupfer, Schweigen ist Gold.",
+    "right": "Reden ist Silber, Schweigen ist Gold.",
+    "answer": "Silber",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Der frühe Vogel fängt den Turm.",
+    "right": "Der frühe Vogel fängt den Wurm.",
+    "answer": "Wurm",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wer den Pfeffer nicht ehrt, ist des Talers nicht wert.",
+    "right": "Wer den Pfennig nicht ehrt, ist des Talers nicht wert.",
+    "answer": "Pfennig",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Man soll den Tag nicht vor dem Morgen loben.",
+    "right": "Man soll den Tag nicht vor dem Abend loben.",
+    "answer": "Abend",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Gut Ding will Weine haben.",
+    "right": "Gut Ding will Weile haben.",
+    "answer": "Weile",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Keine Rose ohne Dosen.",
+    "right": "Keine Rose ohne Dornen.",
+    "answer": "Dornen",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Es ist nicht alles Glas, was glänzt.",
+    "right": "Es ist nicht alles Gold, was glänzt.",
+    "answer": "Gold",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Was Hähnchen nicht lernt, lernt Hans nimmermehr.",
+    "right": "Was Hänschen nicht lernt, lernt Hans nimmermehr.",
+    "answer": "Hänschen",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Ein Bier sagt mehr als tausend Worte.",
+    "right": "Ein Bild sagt mehr als tausend Worte.",
+    "answer": "Bild",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Der Kürzere gibt nach.",
+    "right": "Der Klügere gibt nach.",
+    "answer": "Klügere",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Jeder ist seines Glückes Schneider.",
+    "right": "Jeder ist seines Glückes Schmied.",
+    "answer": "Schmied",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Viele Küchen verderben den Brei.",
+    "right": "Viele Köche verderben den Brei.",
+    "answer": "Köche",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wo gehobelt wird, da fallen Späße.",
+    "right": "Wo gehobelt wird, da fallen Späne.",
+    "answer": "Späne",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Nach Reigen folgt Sonnenschein.",
+    "right": "Nach Regen folgt Sonnenschein.",
+    "answer": "Regen",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Besser ein Spaten in der Hand als eine Taube auf dem Dach.",
+    "right": "Besser ein Spatz in der Hand als eine Taube auf dem Dach.",
+    "answer": "Spatz",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wer zuerst lacht, lacht am besten.",
+    "right": "Wer zuletzt lacht, lacht am besten.",
+    "answer": "zuletzt",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Steter Tropfen höhlt den Schein.",
+    "right": "Steter Tropfen höhlt den Stein.",
+    "answer": "Stein",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Was lange wärmt, wird endlich gut.",
+    "right": "Was lange währt, wird endlich gut.",
+    "answer": "währt",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Neue Bosse kehren gut.",
+    "right": "Neue Besen kehren gut.",
+    "answer": "Besen",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Der Mensch denkt, Gott schenkt.",
+    "right": "Der Mensch denkt, Gott lenkt.",
+    "answer": "lenkt",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Brot macht erfinderisch.",
+    "right": "Not macht erfinderisch.",
+    "answer": "Not",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Liebe geht durch den Wagen.",
+    "right": "Liebe geht durch den Magen.",
+    "answer": "Magen",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Besser früh als nie.",
+    "right": "Besser spät als nie.",
+    "answer": "spät",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "In der Kürze liegt die Wurst.",
+    "right": "In der Kürze liegt die Würze.",
+    "answer": "Würze",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wer wagt, beginnt.",
+    "right": "Wer wagt, gewinnt.",
+    "answer": "gewinnt",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Vorsicht ist besser als Rücksicht.",
+    "right": "Vorsicht ist besser als Nachsicht.",
+    "answer": "Nachsicht",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Der Zweck heiligt die Mittag.",
+    "right": "Der Zweck heiligt die Mittel.",
+    "answer": "Mittel",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wissen ist Nacht.",
+    "right": "Wissen ist Macht.",
+    "answer": "Macht",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Zeit ist Gelb.",
+    "right": "Zeit ist Geld.",
+    "answer": "Geld",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Ohne Mops nix los.",
+    "right": "Ohne Moos nix los.",
+    "answer": "Moos",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wer schön sein will, muss weinen.",
+    "right": "Wer schön sein will, muss leiden.",
+    "answer": "leiden",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Der Typ macht die Musik.",
+    "right": "Der Ton macht die Musik.",
+    "answer": "Ton",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Zeitung ist das halbe Leben.",
+    "right": "Ordnung ist das halbe Leben.",
+    "answer": "Ordnung",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Ein gutes Gewitter ist ein sanftes Ruhekissen.",
+    "right": "Ein gutes Gewissen ist ein sanftes Ruhekissen.",
+    "answer": "Gewissen",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Was ich nicht weiß, macht mich nicht kalt.",
+    "right": "Was ich nicht weiß, macht mich nicht heiß.",
+    "answer": "heiß",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wer die Wahl hat, hat die Zahl.",
+    "right": "Wer die Wahl hat, hat die Qual.",
+    "answer": "Qual",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Gegenstände ziehen sich an.",
+    "right": "Gegensätze ziehen sich an.",
+    "answer": "Gegensätze",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Schuster, bleib bei deinen Listen.",
+    "right": "Schuster, bleib bei deinen Leisten.",
+    "answer": "Leisten",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Auch ein blindes Hund findet mal ein Korn.",
+    "right": "Auch ein blindes Huhn findet mal ein Korn.",
+    "answer": "Huhn",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Mit Specht fängt man Mäuse.",
+    "right": "Mit Speck fängt man Mäuse.",
+    "answer": "Speck",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wo ein Wolle ist, ist auch ein Weg.",
+    "right": "Wo ein Wille ist, ist auch ein Weg.",
+    "answer": "Wille",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Alte Liebe rastet nicht.",
+    "right": "Alte Liebe rostet nicht.",
+    "answer": "rostet",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Aus den Ohren, aus dem Sinn.",
+    "right": "Aus den Augen, aus dem Sinn.",
+    "answer": "Augen",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Angriff ist die beste Verteilung.",
+    "right": "Angriff ist die beste Verteidigung.",
+    "answer": "Verteidigung",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Der Applaus kommt beim Essen.",
+    "right": "Der Appetit kommt beim Essen.",
+    "answer": "Appetit",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Trautes Reim, Glück allein.",
+    "right": "Trautes Heim, Glück allein.",
+    "answer": "Heim",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Doppelt gemäht hält besser.",
+    "right": "Doppelt genäht hält besser.",
+    "answer": "genäht",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Man lehrt nie aus.",
+    "right": "Man lernt nie aus.",
+    "answer": "lernt",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Spaziergang ist aller Laster Anfang.",
+    "right": "Müßiggang ist aller Laster Anfang.",
+    "answer": "Müßiggang",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Alles hat ein Ende, nur die Gurke hat zwei.",
+    "right": "Alles hat ein Ende, nur die Wurst hat zwei.",
+    "answer": "Wurst",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Die Tatze lässt das Mausen nicht.",
+    "right": "Die Katze lässt das Mausen nicht.",
+    "answer": "Katze",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Eine Hand wächst die andere.",
+    "right": "Eine Hand wäscht die andere.",
+    "answer": "wäscht",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wie man in den Wand hineinruft, so schallt es heraus.",
+    "right": "Wie man in den Wald hineinruft, so schallt es heraus.",
+    "answer": "Wald",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wer A sagt, muss auch Bier sagen.",
+    "right": "Wer A sagt, muss auch B sagen.",
+    "answer": "B",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Alle Wege führen nach Rum.",
+    "right": "Alle Wege führen nach Rom.",
+    "answer": "Rom",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Es ist noch kein Meister vom Hammel gefallen.",
+    "right": "Es ist noch kein Meister vom Himmel gefallen.",
+    "answer": "Himmel",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Rom wurde nicht an einem Tal erbaut.",
+    "right": "Rom wurde nicht an einem Tag erbaut.",
+    "answer": "Tag",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wer im Gasthaus sitzt, sollte nicht mit Steinen werfen.",
+    "right": "Wer im Glashaus sitzt, sollte nicht mit Steinen werfen.",
+    "answer": "Glashaus",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wer sucht, der bindet.",
+    "right": "Wer sucht, der findet.",
+    "answer": "findet",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wer nicht heiraten will, muss fühlen.",
+    "right": "Wer nicht hören will, muss fühlen.",
+    "answer": "hören",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Zeit heilt alle Kunden.",
+    "right": "Zeit heilt alle Wunden.",
+    "answer": "Wunden",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Auge um Auge, Zahl um Zahn.",
+    "right": "Auge um Auge, Zahn um Zahn.",
+    "answer": "Zahn",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Die Ausnahme bestätigt die Regen.",
+    "right": "Die Ausnahme bestätigt die Regel.",
+    "answer": "Regel",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Liebe macht blond.",
+    "right": "Liebe macht blind.",
+    "answer": "blind",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Jedem Tierchen sein Plätzchen.",
+    "right": "Jedem Tierchen sein Pläsierchen.",
+    "answer": "Pläsierchen",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Das Ohr isst mit.",
+    "right": "Das Auge isst mit.",
+    "answer": "Auge",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Jeder soll vor seiner eigenen Tür kochen.",
+    "right": "Jeder soll vor seiner eigenen Tür kehren.",
+    "answer": "kehren",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Blut ist dicker als Wein.",
+    "right": "Blut ist dicker als Wasser.",
+    "answer": "Wasser",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Man soll nicht alle Eier in einen Koffer legen.",
+    "right": "Man soll nicht alle Eier in einen Korb legen.",
+    "answer": "Korb",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wer zuerst kommt, malt zuerst.",
+    "right": "Wer zuerst kommt, mahlt zuerst.",
+    "answer": "mahlt",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Der Engel steckt im Detail.",
+    "right": "Der Teufel steckt im Detail.",
+    "answer": "Teufel",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Aus Schulden wird man klug.",
+    "right": "Aus Schaden wird man klug.",
+    "answer": "Schaden",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Über Geruch lässt sich nicht streiten.",
+    "right": "Über Geschmack lässt sich nicht streiten.",
+    "answer": "Geschmack",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Kommt Zeit, kommt Rad.",
+    "right": "Kommt Zeit, kommt Rat.",
+    "answer": "Rat",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Hochzeit kommt vor dem Fall.",
+    "right": "Hochmut kommt vor dem Fall.",
+    "answer": "Hochmut",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Ein gebranntes Kind scheut das Fieber.",
+    "right": "Ein gebranntes Kind scheut das Feuer.",
+    "answer": "Feuer",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Es ist nicht alle Tage Freitag.",
+    "right": "Es ist nicht alle Tage Sonntag.",
+    "answer": "Sonntag",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Jedes Ding hat zwei Saiten.",
+    "right": "Jedes Ding hat zwei Seiten.",
+    "answer": "Seiten",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Der Krug geht so lange zum Bahnhof, bis er bricht.",
+    "right": "Der Krug geht so lange zum Brunnen, bis er bricht.",
+    "answer": "Brunnen",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Dem Glücklichen schlägt keine Stange.",
+    "right": "Dem Glücklichen schlägt keine Stunde.",
+    "answer": "Stunde",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Der Schwein trügt.",
+    "right": "Der Schein trügt.",
+    "answer": "Schein",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Jeder Topf findet seinen Dackel.",
+    "right": "Jeder Topf findet seinen Deckel.",
+    "answer": "Deckel",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Je später der Abend, desto schöner die Gänse.",
+    "right": "Je später der Abend, desto schöner die Gäste.",
+    "answer": "Gäste",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Die Hoffnung wächst zuletzt.",
+    "right": "Die Hoffnung stirbt zuletzt.",
+    "answer": "stirbt",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Morgen, morgen, nur nicht heute, sagen alle fleißigen Leute.",
+    "right": "Morgen, morgen, nur nicht heute, sagen alle faulen Leute.",
+    "answer": "faulen",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wer einmal lügt, dem glaubt man nicht, und wenn er auch die Weisheit spricht.",
+    "right": "Wer einmal lügt, dem glaubt man nicht, und wenn er auch die Wahrheit spricht.",
+    "answer": "Wahrheit",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Geteiltes Leid ist doppeltes Leid.",
+    "right": "Geteiltes Leid ist halbes Leid.",
+    "answer": "halbes",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Geteilte Freude ist halbe Freude.",
+    "right": "Geteilte Freude ist doppelte Freude.",
+    "answer": "doppelte",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Liebe deinen Nachbarn wie dich selbst.",
+    "right": "Liebe deinen Nächsten wie dich selbst.",
+    "answer": "Nächsten",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Was nichts kocht, ist nichts wert.",
+    "right": "Was nichts kostet, ist nichts wert.",
+    "answer": "kostet",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Pappe ist geduldig.",
+    "right": "Papier ist geduldig.",
+    "answer": "Papier",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Mit Geduld und Spaghetti fängt man eine Mucke.",
+    "right": "Mit Geduld und Spucke fängt man eine Mucke.",
+    "answer": "Spucke",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wie gesponnen, so zerronnen.",
+    "right": "Wie gewonnen, so zerronnen.",
+    "answer": "gewonnen",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Weniger ist Meer.",
+    "right": "Weniger ist mehr.",
+    "answer": "mehr",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Frisch gewaschen ist halb gewonnen.",
+    "right": "Frisch gewagt ist halb gewonnen.",
+    "answer": "gewagt",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Aufgeschoben ist nicht aufgehängt.",
+    "right": "Aufgeschoben ist nicht aufgehoben.",
+    "answer": "aufgehoben",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Lachen ist die beste Marmelade.",
+    "right": "Lachen ist die beste Medizin.",
+    "answer": "Medizin",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Die Dose macht das Gift.",
+    "right": "Die Dosis macht das Gift.",
+    "answer": "Dosis",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Kinder machen Leute.",
+    "right": "Kleider machen Leute.",
+    "answer": "Kleider",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Eigenlob singt.",
+    "right": "Eigenlob stinkt.",
+    "answer": "stinkt",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Alter schützt vor Tortur nicht.",
+    "right": "Alter schützt vor Torheit nicht.",
+    "answer": "Torheit",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Ehrlich währt am kürzesten.",
+    "right": "Ehrlich währt am längsten.",
+    "answer": "längsten",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Die Katze im Haus erspart den Zimmermann.",
+    "right": "Die Axt im Haus erspart den Zimmermann.",
+    "answer": "Axt",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Kinder und Nonnen sagen die Wahrheit.",
+    "right": "Kinder und Narren sagen die Wahrheit.",
+    "answer": "Narren",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wenn zwei sich streiten, freut sich der Vierte.",
+    "right": "Wenn zwei sich streiten, freut sich der Dritte.",
+    "answer": "Dritte",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wo Rausch ist, ist auch Feuer.",
+    "right": "Wo Rauch ist, ist auch Feuer.",
+    "answer": "Rauch",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wenn der Berg nicht zum Poeten kommt, muss der Prophet zum Berg gehen.",
+    "right": "Wenn der Berg nicht zum Propheten kommt, muss der Prophet zum Berg gehen.",
+    "answer": "Propheten",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Eine Schwan macht noch keinen Sommer.",
+    "right": "Eine Schwalbe macht noch keinen Sommer.",
+    "answer": "Schwalbe",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Ein Apfel am Tag hält den Direktor fern.",
+    "right": "Ein Apfel am Tag hält den Doktor fern.",
+    "answer": "Doktor",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Der Wein ist das Ziel.",
+    "right": "Der Weg ist das Ziel.",
+    "answer": "Weg",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Nachts sind alle Kühe grau.",
+    "right": "Nachts sind alle Katzen grau.",
+    "answer": "Katzen",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Beim Essen hört die Freundschaft auf.",
+    "right": "Beim Geld hört die Freundschaft auf.",
+    "answer": "Geld",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Alte Bäcker verpflanzt man nicht.",
+    "right": "Alte Bäume verpflanzt man nicht.",
+    "answer": "Bäume",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Lehrjahre sind keine Ferienjahre.",
+    "right": "Lehrjahre sind keine Herrenjahre.",
+    "answer": "Herrenjahre",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wer sich grün macht, den fressen die Zebras.",
+    "right": "Wer sich grün macht, den fressen die Ziegen.",
+    "answer": "Ziegen",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Alle guten Dinge sind vier.",
+    "right": "Alle guten Dinge sind drei.",
+    "answer": "drei",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Allzu viel ist umsonst.",
+    "right": "Allzu viel ist ungesund.",
+    "answer": "ungesund",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Da steppt der Hai.",
+    "right": "Da steppt der Bär.",
+    "answer": "Bär",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Ich glaube, mein Schaf pfeift.",
+    "right": "Ich glaube, mein Schwein pfeift.",
+    "answer": "Schwein",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemandem einen Hasen aufbinden.",
+    "right": "Jemandem einen Bären aufbinden.",
+    "answer": "Bären",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemanden auf den Fuß nehmen.",
+    "right": "Jemanden auf den Arm nehmen.",
+    "answer": "Arm",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Den Hammer auf den Kopf treffen.",
+    "right": "Den Nagel auf den Kopf treffen.",
+    "answer": "Nagel",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Ins Brot beißen.",
+    "right": "Ins Gras beißen.",
+    "answer": "Gras",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Die Katze im Schrank kaufen.",
+    "right": "Die Katze im Sack kaufen.",
+    "answer": "Sack",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Das ist mir Käse.",
+    "right": "Das ist mir Wurst.",
+    "answer": "Wurst",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Kartoffeln auf den Augen haben.",
+    "right": "Tomaten auf den Augen haben.",
+    "answer": "Tomaten",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemandem die Zehen drücken.",
+    "right": "Jemandem die Daumen drücken.",
+    "answer": "Daumen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Bei Nacht und Nudel.",
+    "right": "Bei Nacht und Nebel.",
+    "answer": "Nebel",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Das Kind mit dem Bett ausschütten.",
+    "right": "Das Kind mit dem Bade ausschütten.",
+    "answer": "Bade",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Einen Hamster haben.",
+    "right": "Einen Kater haben.",
+    "answer": "Kater",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Auf dem Steinweg sein.",
+    "right": "Auf dem Holzweg sein.",
+    "answer": "Holzweg",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemandem ein Dorf im Auge sein.",
+    "right": "Jemandem ein Dorn im Auge sein.",
+    "answer": "Dorn",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Den Teller abgeben.",
+    "right": "Den Löffel abgeben.",
+    "answer": "Löffel",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Das Handschuh werfen.",
+    "right": "Das Handtuch werfen.",
+    "answer": "Handtuch",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Zwei Fliesen mit einer Klappe schlagen.",
+    "right": "Zwei Fliegen mit einer Klappe schlagen.",
+    "answer": "Fliegen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Das passt wie die Maus aufs Auge.",
+    "right": "Das passt wie die Faust aufs Auge.",
+    "answer": "Faust",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemandem auf die Nieren gehen.",
+    "right": "Jemandem auf die Nerven gehen.",
+    "answer": "Nerven",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Alles in Margarine.",
+    "right": "Alles in Butter.",
+    "answer": "Butter",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Die Flöte ins Korn werfen.",
+    "right": "Die Flinte ins Korn werfen.",
+    "answer": "Flinte",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Es regnet in Strümpfen.",
+    "right": "Es regnet in Strömen.",
+    "answer": "Strömen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemandem den Hund waschen.",
+    "right": "Jemandem den Kopf waschen.",
+    "answer": "Kopf",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Das ist ein Topf auf den heißen Stein.",
+    "right": "Das ist ein Tropfen auf den heißen Stein.",
+    "answer": "Tropfen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Hand aufs Hirn.",
+    "right": "Hand aufs Herz.",
+    "answer": "Herz",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemandem reinen Saft einschenken.",
+    "right": "Jemandem reinen Wein einschenken.",
+    "answer": "Wein",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Mit dem linken Bein zuerst aufgestanden sein.",
+    "right": "Mit dem linken Fuß zuerst aufgestanden sein.",
+    "answer": "Fuß",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Etwas durch die Wiese sagen.",
+    "right": "Etwas durch die Blume sagen.",
+    "answer": "Blume",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Kalte Finger bekommen.",
+    "right": "Kalte Füße bekommen.",
+    "answer": "Füße",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Am seidenen Vorhang hängen.",
+    "right": "Am seidenen Faden hängen.",
+    "answer": "Faden",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Ein Hahn in der Suppe finden.",
+    "right": "Ein Haar in der Suppe finden.",
+    "answer": "Haar",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemandem Senf um den Bart schmieren.",
+    "right": "Jemandem Honig um den Bart schmieren.",
+    "answer": "Honig",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Den Teufel an die Wanne malen.",
+    "right": "Den Teufel an die Wand malen.",
+    "answer": "Wand",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Sich ins Fläschchen lachen.",
+    "right": "Sich ins Fäustchen lachen.",
+    "answer": "Fäustchen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Auf Welle sieben schweben.",
+    "right": "Auf Wolke sieben schweben.",
+    "answer": "Wolke",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Den Bogen abschießen.",
+    "right": "Den Vogel abschießen.",
+    "answer": "Vogel",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Mit jemandem ein Hähnchen rupfen.",
+    "right": "Mit jemandem ein Hühnchen rupfen.",
+    "answer": "Hühnchen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Zwischen Tür und Ampel.",
+    "right": "Zwischen Tür und Angel.",
+    "answer": "Angel",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemanden über den Teich ziehen.",
+    "right": "Jemanden über den Tisch ziehen.",
+    "answer": "Tisch",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Das Grüne vom Himmel versprechen.",
+    "right": "Das Blaue vom Himmel versprechen.",
+    "answer": "Blaue",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemandem die kalte Suppe zeigen.",
+    "right": "Jemandem die kalte Schulter zeigen.",
+    "answer": "Schulter",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Etwas über den grünen Kohl loben.",
+    "right": "Etwas über den grünen Klee loben.",
+    "answer": "Klee",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Mit Kanonen auf Spinnen schießen.",
+    "right": "Mit Kanonen auf Spatzen schießen.",
+    "answer": "Spatzen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Einen Fisch im Hals haben.",
+    "right": "Einen Frosch im Hals haben.",
+    "answer": "Frosch",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemandem eine Extrasuppe braten.",
+    "right": "Jemandem eine Extrawurst braten.",
+    "answer": "Extrawurst",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Das Radio neu erfinden.",
+    "right": "Das Rad neu erfinden.",
+    "answer": "Rad",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Ins kalte Zimmer springen.",
+    "right": "Ins kalte Wasser springen.",
+    "answer": "Wasser",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Einen Zaun zulegen.",
+    "right": "Einen Zahn zulegen.",
+    "answer": "Zahn",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemandem auf den Teig gehen.",
+    "right": "Jemandem auf den Leim gehen.",
+    "answer": "Leim",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Das Ei brechen.",
+    "right": "Das Eis brechen.",
+    "answer": "Eis",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Die Hose voll haben.",
+    "right": "Die Nase voll haben.",
+    "answer": "Nase",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Etwas aus dem Keller schütteln.",
+    "right": "Etwas aus dem Ärmel schütteln.",
+    "answer": "Ärmel",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Den Kopf in den Schnee stecken.",
+    "right": "Den Kopf in den Sand stecken.",
+    "answer": "Sand",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Aus einer Maus einen Elefanten machen.",
+    "right": "Aus einer Mücke einen Elefanten machen.",
+    "answer": "Mücke",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Perlen vor die Kühe werfen.",
+    "right": "Perlen vor die Säue werfen.",
+    "answer": "Säue",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Das ist Jacke wie Mütze.",
+    "right": "Das ist Jacke wie Hose.",
+    "answer": "Hose",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Auf dem Schlitten stehen.",
+    "right": "Auf dem Schlauch stehen.",
+    "answer": "Schlauch",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Zwei linke Hasen haben.",
+    "right": "Zwei linke Hände haben.",
+    "answer": "Hände",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Ein Bett vor dem Kopf haben.",
+    "right": "Ein Brett vor dem Kopf haben.",
+    "answer": "Brett",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Mit offenen Kerzen spielen.",
+    "right": "Mit offenen Karten spielen.",
+    "answer": "Karten",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Ein Herz und eine Semmel sein.",
+    "right": "Ein Herz und eine Seele sein.",
+    "answer": "Seele",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Sich auf die Sessel machen.",
+    "right": "Sich auf die Socken machen.",
+    "answer": "Socken",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Auf großem Fuchs leben.",
+    "right": "Auf großem Fuß leben.",
+    "answer": "Fuß",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Ich verstehe nur Flughafen.",
+    "right": "Ich verstehe nur Bahnhof.",
+    "answer": "Bahnhof",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Hinter schwedischen Kardinälen sitzen.",
+    "right": "Hinter schwedischen Gardinen sitzen.",
+    "answer": "Gardinen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Wie ein Elefant im Blumenladen.",
+    "right": "Wie ein Elefant im Porzellanladen.",
+    "answer": "Porzellanladen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemandem einen Kuss geben.",
+    "right": "Jemandem einen Korb geben.",
+    "answer": "Korb",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Der Cent ist gefallen.",
+    "right": "Der Groschen ist gefallen.",
+    "answer": "Groschen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemandem ans Herd wachsen.",
+    "right": "Jemandem ans Herz wachsen.",
+    "answer": "Herz",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Das ist Wasser auf die Möhre.",
+    "right": "Das ist Wasser auf die Mühle.",
+    "answer": "Mühle",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Etwas auf die lange Bahn schieben.",
+    "right": "Etwas auf die lange Bank schieben.",
+    "answer": "Bank",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Nicht alle Teller im Schrank haben.",
+    "right": "Nicht alle Tassen im Schrank haben.",
+    "answer": "Tassen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Da ist der Sturm drin.",
+    "right": "Da ist der Wurm drin.",
+    "answer": "Wurm",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Das ist nicht mein Tee.",
+    "right": "Das ist nicht mein Bier.",
+    "answer": "Bier",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Mir fällt ein Berg vom Herzen.",
+    "right": "Mir fällt ein Stein vom Herzen.",
+    "answer": "Stein",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Auf die Pfanne hauen.",
+    "right": "Auf die Pauke hauen.",
+    "answer": "Pauke",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Etwas unter den Tresen kehren.",
+    "right": "Etwas unter den Teppich kehren.",
+    "answer": "Teppich",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemanden im Regal stehen lassen.",
+    "right": "Jemanden im Regen stehen lassen.",
+    "answer": "Regen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Das ist ein gefundenes Essen.",
+    "right": "Das ist ein gefundenes Fressen.",
+    "answer": "Fressen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Sich kein Bart vor den Mund nehmen.",
+    "right": "Sich kein Blatt vor den Mund nehmen.",
+    "answer": "Blatt",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Wie aus der Pastete geschossen.",
+    "right": "Wie aus der Pistole geschossen.",
+    "answer": "Pistole",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Jemandem die Zeitung lesen.",
+    "right": "Jemandem die Leviten lesen.",
+    "answer": "Leviten",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Zwischen den Zeiten lesen.",
+    "right": "Zwischen den Zeilen lesen.",
+    "answer": "Zeilen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Alles auf eine Kerze setzen.",
+    "right": "Alles auf eine Karte setzen.",
+    "answer": "Karte",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Aus dem Hühnchen sein.",
+    "right": "Aus dem Häuschen sein.",
+    "answer": "Häuschen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Auf Herz und Nelken prüfen.",
+    "right": "Auf Herz und Nieren prüfen.",
+    "answer": "Nieren",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Mit Pauken und Tomaten durchfallen.",
+    "right": "Mit Pauken und Trompeten durchfallen.",
+    "answer": "Trompeten",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Das Kind beim Nabel nennen.",
+    "right": "Das Kind beim Namen nennen.",
+    "answer": "Namen",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Das letzte Hemd hat keine Tassen.",
+    "right": "Das letzte Hemd hat keine Taschen.",
+    "answer": "Taschen",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der Herr der Ringer",
+    "right": "Der Herr der Ringe",
+    "answer": "Ringe",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der Pater",
+    "right": "Der Pate",
+    "answer": "Pate",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Das Schweigen der Lümmel",
+    "right": "Das Schweigen der Lämmer",
+    "answer": "Lämmer",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der weiße Hahn",
+    "right": "Der weiße Hai",
+    "answer": "Hai",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Zurück in die Zunft",
+    "right": "Zurück in die Zukunft",
+    "answer": "Zukunft",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der Club der toten Richter",
+    "right": "Der Club der toten Dichter",
+    "answer": "Dichter",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Vom Winzer verweht",
+    "right": "Vom Winde verweht",
+    "answer": "Winde",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der Zahnarzt von Oz",
+    "right": "Der Zauberer von Oz",
+    "answer": "Zauberer",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Ein Tisch namens Wanda",
+    "right": "Ein Fisch namens Wanda",
+    "answer": "Fisch",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Findet Emil",
+    "right": "Findet Nemo",
+    "answer": "Nemo",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der König der Löffel",
+    "right": "Der König der Löwen",
+    "answer": "Löwen",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Die Schöne und das Beste",
+    "right": "Die Schöne und das Biest",
+    "answer": "Biest",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Das Dschungelcamp",
+    "right": "Das Dschungelbuch",
+    "answer": "Dschungelbuch",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Die Eisverkäuferin",
+    "right": "Die Eiskönigin",
+    "answer": "Eiskönigin",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der Schah des Manitu",
+    "right": "Der Schuh des Manitu",
+    "answer": "Schuh",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Das Leben der Affen",
+    "right": "Das Leben der Anderen",
+    "answer": "Anderen",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Lola rollt",
+    "right": "Lola rennt",
+    "answer": "rennt",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Die furchtbare Welt der Amélie",
+    "right": "Die fabelhafte Welt der Amélie",
+    "answer": "fabelhafte",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der Aufgang",
+    "right": "Der Untergang",
+    "answer": "Untergang",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Das Brot",
+    "right": "Das Boot",
+    "answer": "Boot",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Die endliche Geschichte",
+    "right": "Die unendliche Geschichte",
+    "answer": "unendliche",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der Name der Hose",
+    "right": "Der Name der Rose",
+    "answer": "Rose",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Kevin – Zusammen zu Haus",
+    "right": "Kevin – Allein zu Haus",
+    "answer": "Allein",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Ich – Einfach unverkäuflich",
+    "right": "Ich – Einfach unverbesserlich",
+    "answer": "unverbesserlich",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Die Tribüne von Panem",
+    "right": "Die Tribute von Panem",
+    "answer": "Tribute",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Harry Potter und der Stein der Weißen",
+    "right": "Harry Potter und der Stein der Weisen",
+    "answer": "Weisen",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Harry Potter und die Kantine des Schreckens",
+    "right": "Harry Potter und die Kammer des Schreckens",
+    "answer": "Kammer",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Harry Potter und der Gefährte von Askaban",
+    "right": "Harry Potter und der Gefangene von Askaban",
+    "answer": "Gefangene",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Harry Potter und der Feuerwerk",
+    "right": "Harry Potter und der Feuerkelch",
+    "answer": "Feuerkelch",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der Habicht",
+    "right": "Der Hobbit",
+    "answer": "Hobbit",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der Herr der Ringe – Die zwei Tümpel",
+    "right": "Der Herr der Ringe – Die zwei Türme",
+    "answer": "Türme",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der Herr der Ringe – Die Rückfahrt des Königs",
+    "right": "Der Herr der Ringe – Die Rückkehr des Königs",
+    "answer": "Rückkehr",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Krieg der Steine",
+    "right": "Krieg der Sterne",
+    "answer": "Sterne",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Das Imperium schläft zurück",
+    "right": "Das Imperium schlägt zurück",
+    "answer": "schlägt",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Jäger des verlorenen Schlafes",
+    "right": "Jäger des verlorenen Schatzes",
+    "answer": "Schatzes",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Schindlers Küste",
+    "right": "Schindlers Liste",
+    "answer": "Liste",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Die Ritter der Kürbis",
+    "right": "Die Ritter der Kokosnuss",
+    "answer": "Kokosnuss",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Das Sterben des Brian",
+    "right": "Das Leben des Brian",
+    "answer": "Leben",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Das dreiste Dutzend",
+    "right": "Das dreckige Dutzend",
+    "answer": "dreckige",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Die Brause am Kwai",
+    "right": "Die Brücke am Kwai",
+    "answer": "Brücke",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Abendbrot bei Tiffany",
+    "right": "Frühstück bei Tiffany",
+    "answer": "Frühstück",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Ein Herz und eine Kirche",
+    "right": "Ein Herz und eine Krone",
+    "answer": "Krone",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Das Waschhaus im Spessart",
+    "right": "Das Wirtshaus im Spessart",
+    "answer": "Wirtshaus",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Das Fenster zum Hund",
+    "right": "Das Fenster zum Hof",
+    "answer": "Hof",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Die Völker",
+    "right": "Die Vögel",
+    "answer": "Vögel",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Das Wunder von Bär",
+    "right": "Das Wunder von Bern",
+    "answer": "Bern",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der bezahlte Mann",
+    "right": "Der bewegte Mann",
+    "answer": "bewegte",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Otto – Der Fisch",
+    "right": "Otto – Der Film",
+    "answer": "Film",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Die Wolle",
+    "right": "Die Welle",
+    "answer": "Welle",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Das Leben ist schwer",
+    "right": "Das Leben ist schön",
+    "answer": "schön",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Vincent will Mehr",
+    "right": "Vincent will Meer",
+    "answer": "Meer",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Ziemlich beste Feinde",
+    "right": "Ziemlich beste Freunde",
+    "answer": "Freunde",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Stirb schnell",
+    "right": "Stirb langsam",
+    "answer": "langsam",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Ein Mann sieht blau",
+    "right": "Ein Mann sieht rot",
+    "answer": "rot",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der mit dem Wal tanzt",
+    "right": "Der mit dem Wolf tanzt",
+    "answer": "Wolf",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Die Drei von der Tanzstunde",
+    "right": "Die Drei von der Tankstelle",
+    "answer": "Tankstelle",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der Teddy trägt Prada",
+    "right": "Der Teufel trägt Prada",
+    "answer": "Teufel",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Alexa im Wunderland",
+    "right": "Alice im Wunderland",
+    "answer": "Alice",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Das sechste Element",
+    "right": "Das fünfte Element",
+    "answer": "fünfte",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Die Verwirrten",
+    "right": "Die Verurteilten",
+    "answer": "Verurteilten",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Es war einmal in Afrika",
+    "right": "Es war einmal in Amerika",
+    "answer": "Amerika",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Zwölf Uhr nachts",
+    "right": "Zwölf Uhr mittags",
+    "answer": "mittags",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Spiel mir das Lächeln vom Tod",
+    "right": "Spiel mir das Lied vom Tod",
+    "answer": "Lied",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Die glorreichen Sechs",
+    "right": "Die glorreichen Sieben",
+    "answer": "Sieben",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Hering im Kopf",
+    "right": "Honig im Kopf",
+    "answer": "Honig",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Das Letzte kommt zum Schluss",
+    "right": "Das Beste kommt zum Schluss",
+    "answer": "Beste",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Arielle, die Meerschweinchen",
+    "right": "Arielle, die Meerjungfrau",
+    "answer": "Meerjungfrau",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Küss den Frost",
+    "right": "Küss den Frosch",
+    "answer": "Frosch",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der kleine Eisbein",
+    "right": "Der kleine Eisbär",
+    "answer": "Eisbär",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der Schatten im Silbersee",
+    "right": "Der Schatz im Silbersee",
+    "answer": "Schatz",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der rosarote Pudel",
+    "right": "Der rosarote Panther",
+    "answer": "Panther",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Wer zu spät kommt, den belohnt das Leben.",
+    "right": "Wer zu spät kommt, den bestraft das Leben.",
+    "answer": "bestraft",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Gleich und gleich gestellt sich gern.",
+    "right": "Gleich und gleich gesellt sich gern.",
+    "answer": "gesellt",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Eine Kröte hackt der anderen kein Auge aus.",
+    "right": "Eine Krähe hackt der anderen kein Auge aus.",
+    "answer": "Krähe",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Ein Käse stinkt vom Kopf her.",
+    "right": "Ein Fisch stinkt vom Kopf her.",
+    "answer": "Fisch",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Spare in der Zelle, dann hast du in der Not.",
+    "right": "Spare in der Zeit, dann hast du in der Not.",
+    "answer": "Zeit",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Man muss die Fische feiern, wie sie fallen.",
+    "right": "Man muss die Feste feiern, wie sie fallen.",
+    "answer": "Feste",
+    "alt": []
+  },
+  {
+    "cat": "Sprichwort",
+    "wrong": "Alles Gute kommt von unten.",
+    "right": "Alles Gute kommt von oben.",
+    "answer": "oben",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der Pilot",
+    "right": "Der Pianist",
+    "answer": "Pianist",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Wer früher stirbt, ist kürzer tot",
+    "right": "Wer früher stirbt, ist länger tot",
+    "answer": "länger",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Einer flog über das Kuckucksuhr",
+    "right": "Einer flog über das Kuckucksnest",
+    "answer": "Kuckucksnest",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der Mann, der zu viel aß",
+    "right": "Der Mann, der zu viel wusste",
+    "answer": "wusste",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Die Nacht der lebenden Tomaten",
+    "right": "Die Nacht der lebenden Toten",
+    "answer": "Toten",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Die Reise der Pilger",
+    "right": "Die Reise der Pinguine",
+    "answer": "Pinguine",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Ein Schäfchen namens Babe",
+    "right": "Ein Schweinchen namens Babe",
+    "answer": "Schweinchen",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Der vierte Mann",
+    "right": "Der dritte Mann",
+    "answer": "dritte",
+    "alt": []
+  },
+  {
+    "cat": "Filmtitel",
+    "wrong": "Sissi – Die junge Köchin",
+    "right": "Sissi – Die junge Kaiserin",
+    "answer": "Kaiserin",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die Verhandlung",
+    "right": "Die Verwandlung",
+    "answer": "Verwandlung",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der Prozent",
+    "right": "Der Prozess",
+    "answer": "Prozess",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die Freuden des jungen Werther",
+    "right": "Die Leiden des jungen Werther",
+    "answer": "Leiden",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die Blechtrompete",
+    "right": "Die Blechtrommel",
+    "answer": "Blechtrommel",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der Steppenhund",
+    "right": "Der Steppenwolf",
+    "answer": "Steppenwolf",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Das Parkett",
+    "right": "Das Parfum",
+    "answer": "Parfum",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Jim Knoten und Lukas der Lokomotivführer",
+    "right": "Jim Knopf und Lukas der Lokomotivführer",
+    "answer": "Knopf",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Im Osten nichts Neues",
+    "right": "Im Westen nichts Neues",
+    "answer": "Westen",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der Vorbeter",
+    "right": "Der Vorleser",
+    "answer": "Vorleser",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der Richter und sein Hengst",
+    "right": "Der Richter und sein Henker",
+    "answer": "Henker",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der Besen der alten Dame",
+    "right": "Der Besuch der alten Dame",
+    "answer": "Besuch",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die Musiker",
+    "right": "Die Physiker",
+    "answer": "Physiker",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Max und Mozart",
+    "right": "Max und Moritz",
+    "answer": "Moritz",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die Ausreden des Tom Sawyer",
+    "right": "Die Abenteuer des Tom Sawyer",
+    "answer": "Abenteuer",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der kleine Pirat",
+    "right": "Der kleine Prinz",
+    "answer": "Prinz",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die Bräute Löwenherz",
+    "right": "Die Brüder Löwenherz",
+    "answer": "Brüder",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die Nadeln von Avalon",
+    "right": "Die Nebel von Avalon",
+    "answer": "Nebel",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die Schulen der Erde",
+    "right": "Die Säulen der Erde",
+    "answer": "Säulen",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Das Schiff",
+    "right": "Das Schloss",
+    "answer": "Schloss",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der Tod in Verona",
+    "right": "Der Tod in Venedig",
+    "answer": "Venedig",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Tausend Jahre Einsamkeit",
+    "right": "Hundert Jahre Einsamkeit",
+    "answer": "Hundert",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der alte Mann und das Moor",
+    "right": "Der alte Mann und das Meer",
+    "answer": "Meer",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Schuld und Sünde",
+    "right": "Schuld und Sühne",
+    "answer": "Sühne",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Krieg und Fliegen",
+    "right": "Krieg und Frieden",
+    "answer": "Frieden",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der Gaul von Monte Christo",
+    "right": "Der Graf von Monte Christo",
+    "answer": "Graf",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die vier Musketiere",
+    "right": "Die drei Musketiere",
+    "answer": "drei",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der Gärtner von Notre Dame",
+    "right": "Der Glöckner von Notre Dame",
+    "answer": "Glöckner",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Gullivers Reifen",
+    "right": "Gullivers Reisen",
+    "answer": "Reisen",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der Fänger im Regen",
+    "right": "Der Fänger im Roggen",
+    "answer": "Roggen",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Wer die Nachtschicht stört",
+    "right": "Wer die Nachtigall stört",
+    "answer": "Nachtigall",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der Herr der Ziegen",
+    "right": "Der Herr der Fliegen",
+    "answer": "Fliegen",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Schöne alte Welt",
+    "right": "Schöne neue Welt",
+    "answer": "neue",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Farm der Türen",
+    "right": "Farm der Tiere",
+    "answer": "Tiere",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Mutter Courage und ihre Köche",
+    "right": "Mutter Courage und ihre Kinder",
+    "answer": "Kinder",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die Insel der blauen Dromedare",
+    "right": "Die Insel der blauen Delphine",
+    "answer": "Delphine",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Das dreifache Lottchen",
+    "right": "Das doppelte Lottchen",
+    "answer": "doppelte",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Emil und die Detektoren",
+    "right": "Emil und die Detektive",
+    "answer": "Detektive",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Das fliegende Klassentreffen",
+    "right": "Das fliegende Klassenzimmer",
+    "answer": "Klassenzimmer",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die Kongress der Tiere",
+    "right": "Die Konferenz der Tiere",
+    "answer": "Konferenz",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die kleine Ratte Nimmersatt",
+    "right": "Die kleine Raupe Nimmersatt",
+    "answer": "Raupe",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Wo die wilden Kerzen wohnen",
+    "right": "Wo die wilden Kerle wohnen",
+    "answer": "Kerle",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der Wind in den Wiesen",
+    "right": "Der Wind in den Weiden",
+    "answer": "Weiden",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Das kleine Gemüse",
+    "right": "Das kleine Gespenst",
+    "answer": "Gespenst",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die kleine Hase",
+    "right": "Die kleine Hexe",
+    "answer": "Hexe",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Sofies Wurst",
+    "right": "Sofies Welt",
+    "answer": "Welt",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die Vermehrung der Welt",
+    "right": "Die Vermessung der Welt",
+    "answer": "Vermessung",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Schlecht gegen Nordwind",
+    "right": "Gut gegen Nordwind",
+    "answer": "Gut",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Das Lied von Ei und Feuer",
+    "right": "Das Lied von Eis und Feuer",
+    "answer": "Eis",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der Schwamm",
+    "right": "Der Schwarm",
+    "answer": "Schwarm",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Hänsel und Gerda",
+    "right": "Hänsel und Gretel",
+    "answer": "Gretel",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Schneewittchen und die sieben Zwiebeln",
+    "right": "Schneewittchen und die sieben Zwerge",
+    "answer": "Zwerge",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Rotkäppchen und der böse Wels",
+    "right": "Rotkäppchen und der böse Wolf",
+    "answer": "Wolf",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Der Wolf und die sieben Gänslein",
+    "right": "Der Wolf und die sieben Geißlein",
+    "answer": "Geißlein",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Die Berliner Stadtmusikanten",
+    "right": "Die Bremer Stadtmusikanten",
+    "answer": "Bremer",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Frau Halle",
+    "right": "Frau Holle",
+    "answer": "Holle",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Drei Haselmäuse für Aschenbrödel",
+    "right": "Drei Haselnüsse für Aschenbrödel",
+    "answer": "Haselnüsse",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Der gestiefelte Kasper",
+    "right": "Der gestiefelte Kater",
+    "answer": "Kater",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Das feige Schneiderlein",
+    "right": "Das tapfere Schneiderlein",
+    "answer": "tapfere",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Der Rattenfänger von Hamburg",
+    "right": "Der Rattenfänger von Hameln",
+    "answer": "Hameln",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Die Heinzelmännchen zu Kiel",
+    "right": "Die Heinzelmännchen zu Köln",
+    "answer": "Köln",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Der Fleischer und seine Frau",
+    "right": "Der Fischer und seine Frau",
+    "answer": "Fischer",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Der süße Brie",
+    "right": "Der süße Brei",
+    "answer": "Brei",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Hans im Pech",
+    "right": "Hans im Glück",
+    "answer": "Glück",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Der Teufel mit den drei goldenen Hüten",
+    "right": "Der Teufel mit den drei goldenen Haaren",
+    "answer": "Haaren",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Die Prinzessin auf der Erdbeere",
+    "right": "Die Prinzessin auf der Erbse",
+    "answer": "Erbse",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Des Kaisers neue Kekse",
+    "right": "Des Kaisers neue Kleider",
+    "answer": "Kleider",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Das hübsche Entlein",
+    "right": "Das hässliche Entlein",
+    "answer": "hässliche",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Die große Meerjungfrau",
+    "right": "Die kleine Meerjungfrau",
+    "answer": "kleine",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Der wankelmütige Zinnsoldat",
+    "right": "Der standhafte Zinnsoldat",
+    "answer": "standhafte",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Ali Baba und die vierzig Rentner",
+    "right": "Ali Baba und die vierzig Räuber",
+    "answer": "Räuber",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Aladin und die Wunderkerze",
+    "right": "Aladin und die Wunderlampe",
+    "answer": "Wunderlampe",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Sindbad der Skifahrer",
+    "right": "Sindbad der Seefahrer",
+    "answer": "Seefahrer",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Fischlein deck dich",
+    "right": "Tischlein deck dich",
+    "answer": "Tischlein",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Schneeweißchen und Rosenkohl",
+    "right": "Schneeweißchen und Rosenrot",
+    "answer": "Rosenrot",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Spieglein, Spieglein an der Wand, wer ist die Klügste im ganzen Land?",
+    "right": "Spieglein, Spieglein an der Wand, wer ist die Schönste im ganzen Land?",
+    "answer": "Schönste",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Knusper, knusper, Knäuschen, wer knuspert an meinem Hühnerstall?",
+    "right": "Knusper, knusper, Knäuschen, wer knuspert an meinem Häuschen?",
+    "answer": "Häuschen",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Großmutter, warum hast du so große Füße?",
+    "right": "Großmutter, warum hast du so große Ohren?",
+    "answer": "Ohren",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Und wenn sie nicht gestolpert sind, dann leben sie noch heute.",
+    "right": "Und wenn sie nicht gestorben sind, dann leben sie noch heute.",
+    "answer": "gestorben",
+    "alt": []
+  },
+  {
+    "cat": "Märchen & Sagen",
+    "wrong": "Rapunzel, Rapunzel, lass dein Hemd herunter.",
+    "right": "Rapunzel, Rapunzel, lass dein Haar herunter.",
+    "answer": "Haar",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Stille Nacht, heimliche Nacht",
+    "right": "Stille Nacht, heilige Nacht",
+    "answer": "heilige",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "O Tannenzapfen",
+    "right": "O Tannenbaum",
+    "answer": "Tannenbaum",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Ihr Kälbchen, kommet",
+    "right": "Ihr Kinderlein, kommet",
+    "answer": "Kinderlein",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Alle Jacken wieder",
+    "right": "Alle Jahre wieder",
+    "answer": "Jahre",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Leise rasselt der Schnee",
+    "right": "Leise rieselt der Schnee",
+    "answer": "rieselt",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Morgen, Köche, wird's was geben",
+    "right": "Morgen, Kinder, wird's was geben",
+    "answer": "Kinder",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Süßer die Socken nie klingen",
+    "right": "Süßer die Glocken nie klingen",
+    "answer": "Glocken",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Kommet, ihr Hirsche",
+    "right": "Kommet, ihr Hirten",
+    "answer": "Hirten",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Vom Hügel hoch, da komm ich her",
+    "right": "Vom Himmel hoch, da komm ich her",
+    "answer": "Himmel",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Oh du schöner Wasserfall",
+    "right": "Oh du schöner Westerwald",
+    "answer": "Westerwald",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Der Mann ist aufgegangen",
+    "right": "Der Mond ist aufgegangen",
+    "answer": "Mond",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Alle meine Eselchen",
+    "right": "Alle meine Entchen",
+    "answer": "Entchen",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Hänschen klug",
+    "right": "Hänschen klein",
+    "answer": "klein",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Kommt ein Vogel gefahren",
+    "right": "Kommt ein Vogel geflogen",
+    "answer": "geflogen",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Backe, backe Käse",
+    "right": "Backe, backe Kuchen",
+    "answer": "Kuchen",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Alle Väter sind schon da",
+    "right": "Alle Vögel sind schon da",
+    "answer": "Vögel",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Sommer ade",
+    "right": "Winter ade",
+    "answer": "Winter",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Der März ist gekommen",
+    "right": "Der Mai ist gekommen",
+    "answer": "Mai",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Hoch auf dem roten Wagen",
+    "right": "Hoch auf dem gelben Wagen",
+    "answer": "gelben",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Auf der Hamburger Heide",
+    "right": "Auf der Lüneburger Heide",
+    "answer": "Lüneburger",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Ein Bäcker aus Kurpfalz",
+    "right": "Ein Jäger aus Kurpfalz",
+    "answer": "Jäger",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Die Gänse sind frei",
+    "right": "Die Gedanken sind frei",
+    "answer": "Gedanken",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Das Wandern ist des Metzgers Lust",
+    "right": "Das Wandern ist des Müllers Lust",
+    "answer": "Müllers",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Im Märzen der Bäcker",
+    "right": "Im Märzen der Bauer",
+    "answer": "Bauer",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Wenn alle Brötchen fließen",
+    "right": "Wenn alle Brünnlein fließen",
+    "answer": "Brünnlein",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Wie schön, dass du geblieben bist",
+    "right": "Wie schön, dass du geboren bist",
+    "answer": "geboren",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Zum Geburtstag viel Geld",
+    "right": "Zum Geburtstag viel Glück",
+    "answer": "Glück",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Fuchs, du hast die Maus gestohlen",
+    "right": "Fuchs, du hast die Gans gestohlen",
+    "answer": "Gans",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "99 Luftmatratzen",
+    "right": "99 Luftballons",
+    "answer": "Luftballons",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Atemlos durch die Nase",
+    "right": "Atemlos durch die Nacht",
+    "answer": "Nacht",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Über den Wiesen",
+    "right": "Über den Wolken",
+    "answer": "Wolken",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Griechischer Käse",
+    "right": "Griechischer Wein",
+    "answer": "Wein",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Ein Sofa im Kornfeld",
+    "right": "Ein Bett im Kornfeld",
+    "answer": "Bett",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Ich war noch immer in New York",
+    "right": "Ich war noch niemals in New York",
+    "answer": "niemals",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Marzipan, Stein und Eisen bricht",
+    "right": "Marmor, Stein und Eisen bricht",
+    "answer": "Marmor",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Komm, hol das Lasagne raus",
+    "right": "Komm, hol das Lasso raus",
+    "answer": "Lasso",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Rote Lilien soll man küssen",
+    "right": "Rote Lippen soll man küssen",
+    "answer": "Lippen",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Tomaten aus Amsterdam",
+    "right": "Tulpen aus Amsterdam",
+    "answer": "Tulpen",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Ein bisschen Fernsehen",
+    "right": "Ein bisschen Frieden",
+    "answer": "Frieden",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Ein Stier, der deinen Namen trägt",
+    "right": "Ein Stern, der deinen Namen trägt",
+    "answer": "Stern",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Du hast den Farbeimer vergessen",
+    "right": "Du hast den Farbfilm vergessen",
+    "answer": "Farbfilm",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Ich geh mit meiner Leiter",
+    "right": "Ich geh mit meiner Laterne",
+    "answer": "Laterne",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Lasst uns böse und munter sein",
+    "right": "Lasst uns froh und munter sein",
+    "answer": "froh",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Morgen kommt der Weihnachtsbaum",
+    "right": "Morgen kommt der Weihnachtsmann",
+    "answer": "Weihnachtsmann",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Fröhliche Wäsche überall",
+    "right": "Fröhliche Weihnacht überall",
+    "answer": "Weihnacht",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Bunt sind schon die Wecker",
+    "right": "Bunt sind schon die Wälder",
+    "answer": "Wälder",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Ein Männlein steht im Keller",
+    "right": "Ein Männlein steht im Walde",
+    "answer": "Walde",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Weißt du, wie viel Brötchen stehen",
+    "right": "Weißt du, wie viel Sternlein stehen",
+    "answer": "Sternlein",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Schlaf, Kätzchen, schlaf",
+    "right": "Schlaf, Kindlein, schlaf",
+    "answer": "Kindlein",
+    "alt": []
+  },
+  {
+    "cat": "Liedtitel",
+    "wrong": "Hoppe, hoppe Räuber",
+    "right": "Hoppe, hoppe Reiter",
+    "answer": "Reiter",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Eitel sei der Mensch, hilfreich und gut.",
+    "right": "Edel sei der Mensch, hilfreich und gut.",
+    "answer": "Edel",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Es irrt der Mensch, solang er schläft.",
+    "right": "Es irrt der Mensch, solang er strebt.",
+    "answer": "strebt",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Das also war des Pinguins Kern.",
+    "right": "Das also war des Pudels Kern.",
+    "answer": "Pudels",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Zwei Katzen wohnen, ach! in meiner Brust.",
+    "right": "Zwei Seelen wohnen, ach! in meiner Brust.",
+    "answer": "Seelen",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Grau, teurer Freund, ist alle Therapie.",
+    "right": "Grau, teurer Freund, ist alle Theorie.",
+    "answer": "Theorie",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Willst du immer weiter schweifen? Sieh, das Bier liegt so nah.",
+    "right": "Willst du immer weiter schweifen? Sieh, das Gute liegt so nah.",
+    "answer": "Gute",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Name ist Schnee und Rauch.",
+    "right": "Name ist Schall und Rauch.",
+    "answer": "Schall",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Getretener Pudding wird breit, nicht stark.",
+    "right": "Getretener Quark wird breit, nicht stark.",
+    "answer": "Quark",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Man isst nur, was man weiß.",
+    "right": "Man sieht nur, was man weiß.",
+    "answer": "sieht",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Wo viel Licht ist, ist starker Schnitzel.",
+    "right": "Wo viel Licht ist, ist starker Schatten.",
+    "answer": "Schatten",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Der Worte sind genug gewechselt, lasst mich auch endlich Torten sehn!",
+    "right": "Der Worte sind genug gewechselt, lasst mich auch endlich Taten sehn!",
+    "answer": "Taten",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Der Mensch ist nur da ganz Mensch, wo er schweigt.",
+    "right": "Der Mensch ist nur da ganz Mensch, wo er spielt.",
+    "answer": "spielt",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Alle Menschen werden Bäder.",
+    "right": "Alle Menschen werden Brüder.",
+    "answer": "Brüder",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Freude, schöner Götterspeise",
+    "right": "Freude, schöner Götterfunken",
+    "answer": "Götterfunken",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Es kann der Fleißigste nicht in Frieden bleiben, wenn es dem bösen Nachbarn nicht gefällt.",
+    "right": "Es kann der Frömmste nicht in Frieden bleiben, wenn es dem bösen Nachbarn nicht gefällt.",
+    "answer": "Frömmste",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Der böse Mann denkt an sich selbst zuletzt.",
+    "right": "Der brave Mann denkt an sich selbst zuletzt.",
+    "answer": "brave",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Durch diese hohle Tasse muss er kommen.",
+    "right": "Durch diese hohle Gasse muss er kommen.",
+    "answer": "Gasse",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Wir wollen sein ein einzig Volk von Bäckern.",
+    "right": "Wir wollen sein ein einzig Volk von Brüdern.",
+    "answer": "Brüdern",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Dem Mann kann geschadet werden.",
+    "right": "Dem Mann kann geholfen werden.",
+    "answer": "geholfen",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Denk ich an Deutschland in der Nacht, dann bin ich um den Schnaps gebracht.",
+    "right": "Denk ich an Deutschland in der Nacht, dann bin ich um den Schlaf gebracht.",
+    "answer": "Schlaf",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Ich weiß nicht, was soll es bedeuten, dass ich so fröhlich bin.",
+    "right": "Ich weiß nicht, was soll es bedeuten, dass ich so traurig bin.",
+    "answer": "traurig",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Habe Lust, dich deines eigenen Verstandes zu bedienen!",
+    "right": "Habe Mut, dich deines eigenen Verstandes zu bedienen!",
+    "answer": "Mut",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Der bewölkte Himmel über mir und das moralische Gesetz in mir.",
+    "right": "Der bestirnte Himmel über mir und das moralische Gesetz in mir.",
+    "answer": "bestirnte",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Hier sitze ich, ich kann nicht anders.",
+    "right": "Hier stehe ich, ich kann nicht anders.",
+    "answer": "stehe",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Wes das Bauch voll ist, des geht der Mund über.",
+    "right": "Wes das Herz voll ist, des geht der Mund über.",
+    "answer": "Herz",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Ein feste Bude ist unser Gott.",
+    "right": "Ein feste Burg ist unser Gott.",
+    "answer": "Burg",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Dem Volk aufs Handy schauen.",
+    "right": "Dem Volk aufs Maul schauen.",
+    "answer": "Maul",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Es ist ein Brauch von alters her: Wer Sorgen hat, hat auch Lakritz.",
+    "right": "Es ist ein Brauch von alters her: Wer Sorgen hat, hat auch Likör.",
+    "answer": "Likör",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Dies ist der erste Streich, doch der dritte folgt sogleich.",
+    "right": "Dies ist der erste Streich, doch der zweite folgt sogleich.",
+    "answer": "zweite",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Vater werden ist nicht teuer, Vater sein dagegen sehr.",
+    "right": "Vater werden ist nicht schwer, Vater sein dagegen sehr.",
+    "answer": "schwer",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Stets findet Überschwemmung statt, da, wo man's nicht erwartet hat.",
+    "right": "Stets findet Überraschung statt, da, wo man's nicht erwartet hat.",
+    "answer": "Überraschung",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Die Politik ist die Lehre vom Unmöglichen.",
+    "right": "Die Politik ist die Lehre vom Möglichen.",
+    "answer": "Möglichen",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Wir Deutschen fürchten Pilze, aber sonst nichts in der Welt.",
+    "right": "Wir Deutschen fürchten Gott, aber sonst nichts in der Welt.",
+    "answer": "Gott",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Ich esse, also bin ich.",
+    "right": "Ich denke, also bin ich.",
+    "answer": "denke",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Sein oder Nachtisch, das ist hier die Frage.",
+    "right": "Sein oder Nichtsein, das ist hier die Frage.",
+    "answer": "Nichtsein",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Der Rest ist Schinken.",
+    "right": "Der Rest ist Schweigen.",
+    "answer": "Schweigen",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Etwas ist frisch im Staate Dänemark.",
+    "right": "Etwas ist faul im Staate Dänemark.",
+    "answer": "faul",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Der Wecker ist gefallen.",
+    "right": "Der Würfel ist gefallen.",
+    "answer": "Würfel",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Herr, die Wut ist groß!",
+    "right": "Herr, die Not ist groß!",
+    "answer": "Not",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Von drauß' vom Wasser komm ich her.",
+    "right": "Von drauß' vom Walde komm ich her.",
+    "answer": "Walde",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Nur wer die Steuererklärung kennt, weiß, was ich leide.",
+    "right": "Nur wer die Sehnsucht kennt, weiß, was ich leide.",
+    "answer": "Sehnsucht",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Kennst du das Land, wo die Zwiebeln blühn?",
+    "right": "Kennst du das Land, wo die Zitronen blühn?",
+    "answer": "Zitronen",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Über allen Gärten ist Ruh.",
+    "right": "Über allen Gipfeln ist Ruh.",
+    "answer": "Gipfeln",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Der Mensch ist, was er trinkt.",
+    "right": "Der Mensch ist, was er isst.",
+    "answer": "isst",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Wo man singt, da lass dich ruhig nieder, böse Menschen haben keine Hunde.",
+    "right": "Wo man singt, da lass dich ruhig nieder, böse Menschen haben keine Lieder.",
+    "answer": "Lieder",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der Hundertjährige, der aus dem Flugzeug stieg",
+    "right": "Der Hundertjährige, der aus dem Fenster stieg",
+    "answer": "Fenster",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die Schatzkiste",
+    "right": "Die Schatzinsel",
+    "answer": "Schatzinsel",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der Hirsch von Baskerville",
+    "right": "Der Hund von Baskerville",
+    "answer": "Hund",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Kaffee und Liebe",
+    "right": "Kabale und Liebe",
+    "answer": "Kabale",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Nathan der Waise",
+    "right": "Nathan der Weise",
+    "answer": "Weise",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Wilhelm Teller",
+    "right": "Wilhelm Tell",
+    "answer": "Tell",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Die Reiter",
+    "right": "Die Räuber",
+    "answer": "Räuber",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der zerbrochne Kuchen",
+    "right": "Der zerbrochne Krug",
+    "answer": "Krug",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Der Hausmeister von Köpenick",
+    "right": "Der Hauptmann von Köpenick",
+    "answer": "Hauptmann",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Pu der Bagger",
+    "right": "Pu der Bär",
+    "answer": "Bär",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Das Haus der Gäste",
+    "right": "Das Haus der Geister",
+    "answer": "Geister",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Wer immer schlafend sich bemüht, den dürfen wir erlösen.",
+    "right": "Wer immer strebend sich bemüht, den dürfen wir erlösen.",
+    "answer": "strebend",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Von der Stirne heiß rinnen muss der Schaum, soll das Werk den Meister loben.",
+    "right": "Von der Stirne heiß rinnen muss der Schweiß, soll das Werk den Meister loben.",
+    "answer": "Schweiß",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Apfelsaft ist für alte Knaben eine von den besten Gaben.",
+    "right": "Rotwein ist für alte Knaben eine von den besten Gaben.",
+    "answer": "Rotwein",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Die Postkarte hör ich wohl, allein mir fehlt der Glaube.",
+    "right": "Die Botschaft hör ich wohl, allein mir fehlt der Glaube.",
+    "answer": "Botschaft",
+    "alt": []
+  },
+  {
+    "cat": "Zitat",
+    "wrong": "Wer fährt so spät durch Nacht und Wind?",
+    "right": "Wer reitet so spät durch Nacht und Wind?",
+    "answer": "reitet",
+    "alt": []
+  }
+]
