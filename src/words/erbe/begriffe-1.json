@@ -1,0 +1,2202 @@
+[
+  {
+    "def": "Tageszeit zwischen Nachmittag und Nacht, wenn es dämmert",
+    "word": "Abend"
+  },
+  {
+    "def": "Majestätischer Greifvogel, Wappentier vieler Staaten",
+    "word": "Adler"
+  },
+  {
+    "def": "Kletternder Verwandter des Menschen, der gern Bananen schält",
+    "word": "Affe"
+  },
+  {
+    "def": "Dreifarbiges Signal an der Kreuzung, das Autos und Fußgängern sagt, wann sie dürfen",
+    "word": "Ampel"
+  },
+  {
+    "def": "Winziges Insekt, das in riesigen Staaten lebt und Nadeln zu Haufen schleppt",
+    "word": "Ameise"
+  },
+  {
+    "def": "Schweres Eisengerät, das ein Schiff am Meeresgrund festhält",
+    "word": "Anker"
+  },
+  {
+    "def": "Frucht, von der angeblich einer pro Tag den Arzt überflüssig macht",
+    "word": "Apfel"
+  },
+  {
+    "def": "Fachmann in Weiß, der Kranke untersucht und Rezepte schreibt",
+    "word": "Arzt"
+  },
+  {
+    "def": "Luft, die man ein- und ausströmen lässt, ohne darüber nachzudenken",
+    "word": "Atem"
+  },
+  {
+    "def": "Mehrspurige Schnellstraße, auf der es oft kein Tempolimit gibt",
+    "word": "Autobahn"
+  },
+  {
+    "def": "Schmuck, den man ums Handgelenk legt",
+    "word": "Armband"
+  },
+  {
+    "def": "Kurze Fahrt oder Wanderung zum Vergnügen an einem freien Tag",
+    "word": "Ausflug"
+  },
+  {
+    "def": "Kabine, die Menschen im Hochhaus von Stockwerk zu Stockwerk bringt",
+    "word": "Aufzug"
+  },
+  {
+    "def": "Rute mit Schnur und Haken für den Fischfang",
+    "word": "Angel"
+  },
+  {
+    "def": "Geschäft, in dem man Medikamente gegen Rezept bekommt",
+    "word": "Apotheke"
+  },
+  {
+    "def": "Glasbecken, in dem Zierfische gehalten werden",
+    "word": "Aquarium"
+  },
+  {
+    "def": "Berufstätiger, der Pläne für Häuser entwirft",
+    "word": "Architekt"
+  },
+  {
+    "def": "Aufregendes, gefährliches Erlebnis, von dem man später erzählt",
+    "word": "Abenteuer"
+  },
+  {
+    "def": "Das, was nach Gebrauch in der Tonne landet",
+    "word": "Abfall"
+  },
+  {
+    "def": "Textabschnitt, der durch eine neue Zeile eingeleitet wird",
+    "word": "Absatz"
+  },
+  {
+    "def": "Rasante Jahrmarktsfahrt auf Schienen mit Loopings",
+    "word": "Achterbahn"
+  },
+  {
+    "def": "Wiederaufladbare Energiequelle im Smartphone",
+    "word": "Akku"
+  },
+  {
+    "def": "Warnsignal bei Gefahr, zum Beispiel von einer Sirene",
+    "word": "Alarm"
+  },
+  {
+    "def": "Buch zum Einkleben von Fotos oder Sammelbildern",
+    "word": "Album"
+  },
+  {
+    "def": "Gesamtheit der Buchstaben einer Sprache in fester Reihenfolge",
+    "word": "Alphabet"
+  },
+  {
+    "def": "Tropische Frucht mit stacheligem Blätterschopf, die manche auf Pizza lieben",
+    "word": "Ananas"
+  },
+  {
+    "def": "Männerkleidung aus Jackett und Hose im gleichen Stoff",
+    "word": "Anzug"
+  },
+  {
+    "def": "Runder Kampfplatz mit Zuschauerrängen, etwa für Stierkämpfe",
+    "word": "Arena"
+  },
+  {
+    "def": "Buch mit Landkarten",
+    "word": "Atlas"
+  },
+  {
+    "def": "Samtig orangefarbenes Steinobst, in Österreich Marille genannt",
+    "word": "Aprikose"
+  },
+  {
+    "def": "Amtliches Dokument mit Foto und Namen, das einen Menschen identifiziert",
+    "word": "Ausweis"
+  },
+  {
+    "def": "Muschel, in der manchmal eine Perle wächst und die als Delikatesse roh geschlürft wird",
+    "word": "Auster"
+  },
+  {
+    "def": "Straße, die auf beiden Seiten von Bäumen gesäumt ist",
+    "word": "Allee"
+  },
+  {
+    "def": "Beweis, dass man zur Tatzeit woanders war",
+    "word": "Alibi"
+  },
+  {
+    "def": "Eiserner Block, auf dem der Schmied sein Metall bearbeitet",
+    "word": "Amboss"
+  },
+  {
+    "def": "Metallstab, der Funk- oder Fernsehsignale empfängt",
+    "word": "Antenne"
+  },
+  {
+    "def": "Ort, an dem alte Dokumente geordnet aufbewahrt werden",
+    "word": "Archiv"
+  },
+  {
+    "def": "Grauer Rest nach dem Verbrennen von Holz",
+    "word": "Asche"
+  },
+  {
+    "def": "Schwarzer Straßenbelag, der im Sommer manchmal weich wird",
+    "word": "Asphalt"
+  },
+  {
+    "def": "Person, die ein Buch geschrieben hat",
+    "word": "Autor"
+  },
+  {
+    "def": "Hoher Seeoffizier im Rang über dem Kapitän",
+    "word": "Admiral"
+  },
+  {
+    "def": "Artist, der im Zirkus waghalsige Körperkunststücke zeigt",
+    "word": "Akrobat"
+  },
+  {
+    "def": "Schlankes, schnelles Huftier der Savanne mit Hörnern, etwa Gnu oder Impala",
+    "word": "Antilope"
+  },
+  {
+    "def": "Brückenartiges Bauwerk der Römer, das Wasser über Täler leitet",
+    "word": "Aquädukt"
+  },
+  {
+    "def": "Baum, dessen Blatt die Flagge Kanadas ziert und der Sirup liefert",
+    "word": "Ahorn"
+  },
+  {
+    "def": "Schwarzer Singvogel, dessen Männchen einen orangen Schnabel hat",
+    "word": "Amsel"
+  },
+  {
+    "def": "Wasserpflanze ohne Wurzeln, die Teiche grün färben kann",
+    "word": "Alge"
+  },
+  {
+    "def": "Fahrzeug ohne Motor, das hinter ein Auto gekoppelt wird",
+    "word": "Anhänger"
+  },
+  {
+    "def": "Vorgeschobener Grund, um sich vor etwas zu drücken",
+    "word": "Ausrede"
+  },
+  {
+    "def": "Mittelalterliche Schusswaffe mit Abzug, die Wilhelm Tell berühmt machte",
+    "word": "Armbrust"
+  },
+  {
+    "def": "Teil der Jacke, durch den man die Hand steckt und der bis zum Handgelenk reicht",
+    "word": "Ärmel"
+  },
+  {
+    "def": "Gefühl von Wut oder Verdruss über etwas Lästiges",
+    "word": "Ärger"
+  },
+  {
+    "def": "Oberes Ende des Getreidehalms mit den Körnern",
+    "word": "Ähre"
+  },
+  {
+    "def": "Flüchtige Flüssigkeit, die früher zur Narkose diente",
+    "word": "Äther"
+  },
+  {
+    "def": "Mit Luft oder Helium gefüllte Hülle, die schweben kann",
+    "word": "Ballon"
+  },
+  {
+    "def": "Rundes Spielgerät, das man wirft, tritt oder schlägt",
+    "word": "Ball"
+  },
+  {
+    "def": "Sitzmöbel für mehrere Personen, zum Beispiel im Park",
+    "word": "Bank"
+  },
+  {
+    "def": "Hohe Holzpflanze mit Stamm und Krone",
+    "word": "Baum"
+  },
+  {
+    "def": "Landwirt, der Felder bestellt und Tiere hält",
+    "word": "Bauer"
+  },
+  {
+    "def": "Reinigungsgerät mit langem Stiel und Borsten zum Kehren",
+    "word": "Besen"
+  },
+  {
+    "def": "Fleißiges Insekt, das Honig produziert und Blüten bestäubt",
+    "word": "Biene"
+  },
+  {
+    "def": "Kernobst mit schmalem Oberteil und süßem, saftigem Fruchtfleisch",
+    "word": "Birne"
+  },
+  {
+    "def": "Pflanze, die man als Strauß verschenkt",
+    "word": "Blume"
+  },
+  {
+    "def": "Untere Fläche eines Raums, auf der man läuft",
+    "word": "Boden"
+  },
+  {
+    "def": "Gebackenes Grundnahrungsmittel aus Mehl, Wasser und Hefe",
+    "word": "Brot"
+  },
+  {
+    "def": "Bauwerk, das über einen Fluss oder ein Tal führt",
+    "word": "Brücke"
+  },
+  {
+    "def": "Sehhilfe auf der Nase",
+    "word": "Brille"
+  },
+  {
+    "def": "Metallbehälter vor der Haustür, in den der Postbote Sendungen wirft",
+    "word": "Briefkasten"
+  },
+  {
+    "def": "Reinigungsgerät mit vielen Borsten, auch für Haare und Zähne",
+    "word": "Bürste"
+  },
+  {
+    "def": "Gelbes Streichfett aus Rahm",
+    "word": "Butter"
+  },
+  {
+    "def": "Heizkasten in der Küche, in dem man Pizza und Kuchen gar werden lässt",
+    "word": "Backofen"
+  },
+  {
+    "def": "Großes Sanitärbecken, in dem man liegend im warmen Wasser Schaum genießt",
+    "word": "Badewanne"
+  },
+  {
+    "def": "Ort, an dem Reisende in Züge einsteigen",
+    "word": "Bahnhof"
+  },
+  {
+    "def": "Kleiner Austritt an der Hauswand mit Geländer",
+    "word": "Balkon"
+  },
+  {
+    "def": "Gebogene gelbe Frucht, die man schält",
+    "word": "Banane"
+  },
+  {
+    "def": "Vorderer Teil des Rumpfs zwischen Brust und Hüfte",
+    "word": "Bauch"
+  },
+  {
+    "def": "Hohe Erhebung der Erde mit einem Gipfel",
+    "word": "Berg"
+  },
+  {
+    "def": "Möbel zum Schlafen",
+    "word": "Bett"
+  },
+  {
+    "def": "Grüner, flacher Teil eines Zweiges, der im Herbst fällt",
+    "word": "Blatt"
+  },
+  {
+    "def": "Elektrische Entladung am Himmel beim Gewitter, die dem Donner vorausgeht",
+    "word": "Blitz"
+  },
+  {
+    "def": "Hülsenfrucht, die in Eintopf und Chili con Carne steckt",
+    "word": "Bohne"
+  },
+  {
+    "def": "Süße Lutschware in knisterndem Papier",
+    "word": "Bonbon"
+  },
+  {
+    "def": "Baumaschine mit Schaufelarm zum Ausheben von Erde",
+    "word": "Bagger"
+  },
+  {
+    "def": "Gebäude voller Bücher zum Ausleihen",
+    "word": "Bibliothek"
+  },
+  {
+    "def": "Wissenschaft von den Lebewesen",
+    "word": "Biologie"
+  },
+  {
+    "def": "Schreibgerät aus Holz mit grauer Mine, dessen Striche man radieren kann",
+    "word": "Bleistift"
+  },
+  {
+    "def": "Grünes Röschengemüse, das viele Kinder nicht mögen",
+    "word": "Brokkoli"
+  },
+  {
+    "def": "Männliches Geschwister",
+    "word": "Bruder"
+  },
+  {
+    "def": "Gebundene Seiten voller Text",
+    "word": "Buch"
+  },
+  {
+    "def": "Anzeigefläche am Computer, auf der man Filme sieht",
+    "word": "Bildschirm"
+  },
+  {
+    "def": "Honiggelbes, uraltes Baumharz, in dem manchmal Insekten eingeschlossen sind",
+    "word": "Bernstein"
+  },
+  {
+    "def": "Gebogenes Wurfholz, das zum Werfer zurückkehrt",
+    "word": "Bumerang"
+  },
+  {
+    "def": "Mittelalterliche Festung auf einem Hügel mit Zinnen und Turm",
+    "word": "Burg"
+  },
+  {
+    "def": "Kleine Narbe in der Körpermitte, Rest der Verbindung zur Mutter",
+    "word": "Bauchnabel"
+  },
+  {
+    "def": "Kleine, saftige Frucht, etwa die blaue vom Heidelstrauch",
+    "word": "Beere"
+  },
+  {
+    "def": "Trinkgefäß ohne Henkel aus Plastik oder Metall",
+    "word": "Becher"
+  },
+  {
+    "def": "Gast, der zu einem kurzen Aufenthalt vorbeikommt",
+    "word": "Besuch"
+  },
+  {
+    "def": "Kleine Axt zum Holzspalten",
+    "word": "Beil"
+  },
+  {
+    "def": "Nagetier mit flachem Schwanz, das Dämme baut und Bäume fällt",
+    "word": "Biber"
+  },
+  {
+    "def": "Wildrind Nordamerikas mit mächtigem Buckel",
+    "word": "Bison"
+  },
+  {
+    "def": "Schmaler Weg neben der Fahrbahn für Fußgänger",
+    "word": "Bürgersteig"
+  },
+  {
+    "def": "Verwaltung mit endlosen Formularen und Vorschriften",
+    "word": "Bürokratie"
+  },
+  {
+    "def": "Gegrillter Imbiss aus Brät im Darm, mit Senf serviert",
+    "word": "Bratwurst"
+  },
+  {
+    "def": "Zahlungsmittel aus Scheinen und Münzen",
+    "word": "Bargeld"
+  },
+  {
+    "def": "Grauer Baustoff aus Zement, Sand und Kies",
+    "word": "Beton"
+  },
+  {
+    "def": "Kasten, in dem ein Volk von Honigsammlern wohnt",
+    "word": "Bienenstock"
+  },
+  {
+    "def": "Einfaches Holzblasinstrument, das viele Kinder in der Schule lernen",
+    "word": "Blockflöte"
+  },
+  {
+    "def": "Heißes Gerät, das Knitter aus Hemden glättet",
+    "word": "Bügeleisen"
+  },
+  {
+    "def": "Person, die Gipfel erklimmt",
+    "word": "Bergsteiger"
+  },
+  {
+    "def": "Kleines Klebebild auf einer Postsendung als Nachweis für das Porto",
+    "word": "Briefmarke"
+  },
+  {
+    "def": "Dicker Holzträger im Dachstuhl",
+    "word": "Balken"
+  },
+  {
+    "def": "Vorrichtung, die ein Fahrzeug langsamer macht",
+    "word": "Bremse"
+  },
+  {
+    "def": "Tiefer Schacht, aus dem man Grundwasser schöpft",
+    "word": "Brunnen"
+  },
+  {
+    "def": "Einwohner einer Stadt oder eines Staates mit Rechten",
+    "word": "Bürger"
+  },
+  {
+    "def": "Unterirdischer Schutzraum im Krieg",
+    "word": "Bunker"
+  },
+  {
+    "def": "Leichtes Oberteil für Frauen mit Kragen und Knöpfen",
+    "word": "Bluse"
+  },
+  {
+    "def": "Werkzeug, das Löcher in Wände macht",
+    "word": "Bohrer"
+  },
+  {
+    "def": "Gruppe, die gemeinsam singt",
+    "word": "Chor"
+  },
+  {
+    "def": "Zirkusnarr mit roter Nase und riesigen Schuhen",
+    "word": "Clown"
+  },
+  {
+    "def": "Gepolstertes Sitzmöbel im Wohnzimmer, auf dem man lümmelt",
+    "word": "Couch"
+  },
+  {
+    "def": "Völliges Durcheinander ohne jede Ordnung",
+    "word": "Chaos"
+  },
+  {
+    "def": "Weißer oder brauner Zuchtpilz, den man in Scheiben auf Pizza findet",
+    "word": "Champignon"
+  },
+  {
+    "def": "Naturwissenschaft von Stoffen und ihren Reaktionen",
+    "word": "Chemie"
+  },
+  {
+    "def": "Elektronischer Rechner mit Tastatur und Maus",
+    "word": "Computer"
+  },
+  {
+    "def": "Sohn von Onkel oder Tante",
+    "word": "Cousin"
+  },
+  {
+    "def": "Dünne frittierte Kartoffelscheiben in der Tüte",
+    "word": "Chips"
+  },
+  {
+    "def": "Großer Metallbehälter für Fracht auf Schiffen",
+    "word": "Container"
+  },
+  {
+    "def": "Reptil, das seine Hautfarbe wechseln kann",
+    "word": "Chamäleon"
+  },
+  {
+    "def": "Großes Streichinstrument, das zwischen den Knien gespielt wird",
+    "word": "Cello"
+  },
+  {
+    "def": "Gelbliche indische Gewürzmischung",
+    "word": "Curry"
+  },
+  {
+    "def": "Weiche Salbe zur Hautpflege",
+    "word": "Creme"
+  },
+  {
+    "def": "Günstige Gelegenheit, die sich nur einmal bietet",
+    "word": "Chance"
+  },
+  {
+    "def": "Oberer Abschluss eines Gebäudes, der vor Regen schützt",
+    "word": "Dach"
+  },
+  {
+    "def": "Obere Begrenzung eines Zimmers; auch, was man im Bett über sich zieht",
+    "word": "Decke"
+  },
+  {
+    "def": "Intelligenter Meeressäuger, der springt und klickende Laute von sich gibt",
+    "word": "Delfin"
+  },
+  {
+    "def": "Kurzbeiniger Jagdhund mit langem Körper",
+    "word": "Dackel"
+  },
+  {
+    "def": "Heißer Wasserdunst, der aus dem Kochtopf aufsteigt",
+    "word": "Dampf"
+  },
+  {
+    "def": "Kürzester und dickster Finger der Hand",
+    "word": "Daumen"
+  },
+  {
+    "def": "Person, die heimlich fremdes Eigentum mitnimmt",
+    "word": "Dieb"
+  },
+  {
+    "def": "Kleine ländliche Siedlung mit Kirche und wenigen Häusern",
+    "word": "Dorf"
+  },
+  {
+    "def": "Lautes Grollen nach dem Blitz",
+    "word": "Donner"
+  },
+  {
+    "def": "Rundes Metallgefäß mit Deckel, in dem man Konserven oder Kekse aufbewahrt",
+    "word": "Dose"
+  },
+  {
+    "def": "Feuerspeiendes Fabelwesen mit Flügeln und Schuppen",
+    "word": "Drache"
+  },
+  {
+    "def": "Sanitäre Einrichtung, bei der Wasser von oben prasselt",
+    "word": "Dusche"
+  },
+  {
+    "def": "Undurchdringlicher tropischer Urwald",
+    "word": "Dschungel"
+  },
+  {
+    "def": "Sprengstoff, den Alfred Nobel erfand",
+    "word": "Dynamit"
+  },
+  {
+    "def": "Nachtaktives Raubtier mit schwarzweißem Streifengesicht, das in Erdbauten lebt",
+    "word": "Dachs"
+  },
+  {
+    "def": "Privatermittler, der Rätsel löst und Verdächtige beschattet",
+    "word": "Detektiv"
+  },
+  {
+    "def": "Härtester Edelstein, der als Brillant geschliffen wird",
+    "word": "Diamant"
+  },
+  {
+    "def": "Akademischer Titel, den auch Mediziner vor ihrem Namen tragen",
+    "word": "Doktor"
+  },
+  {
+    "def": "Person, die mit einem Taktstock ein Orchester leitet",
+    "word": "Dirigent"
+  },
+  {
+    "def": "Gerät, das Texte aus dem Computer aufs Papier bringt",
+    "word": "Drucker"
+  },
+  {
+    "def": "Angenehmer Geruch von Blumen oder Parfüm",
+    "word": "Duft"
+  },
+  {
+    "def": "Bedürfnis, etwas zu trinken",
+    "word": "Durst"
+  },
+  {
+    "def": "Höfliche Bezeichnung für eine Frau; auch eine Spielfigur im Schach",
+    "word": "Dame"
+  },
+  {
+    "def": "Polygon mit der kleinstmöglichen Zahl an Ecken",
+    "word": "Dreieck"
+  },
+  {
+    "def": "Wüstentier mit nur einem Höcker",
+    "word": "Dromedar"
+  },
+  {
+    "def": "Besonders feine, teure Speise für Genießer",
+    "word": "Delikatesse"
+  },
+  {
+    "def": "Text, den man nach Ansage aufschreibt",
+    "word": "Diktat"
+  },
+  {
+    "def": "Ausgestorbenes Riesenreptil, dessen Skelette im Museum stehen",
+    "word": "Dinosaurier"
+  },
+  {
+    "def": "Person, die mündlich zwischen Sprachen übersetzt",
+    "word": "Dolmetscher"
+  },
+  {
+    "def": "Schottisches Blasinstrument mit Luftbeutel und Pfeifen",
+    "word": "Dudelsack"
+  },
+  {
+    "def": "Süße braune Frucht der Palme mit länglichem Kern",
+    "word": "Dattel"
+  },
+  {
+    "def": "Tag nach dem Montag",
+    "word": "Dienstag"
+  },
+  {
+    "def": "Wochentag zwischen Mittwoch und Freitag",
+    "word": "Donnerstag"
+  },
+  {
+    "def": "Letzter Monat des Jahres mit Weihnachten",
+    "word": "Dezember"
+  },
+  {
+    "def": "Schriftliche Vorlage für einen Film mit allen Dialogen",
+    "word": "Drehbuch"
+  },
+  {
+    "def": "Person, die Verse und Lyrik schreibt",
+    "word": "Dichter"
+  },
+  {
+    "def": "Stachelige Wiesenpflanze mit violetter Blüte",
+    "word": "Distel"
+  },
+  {
+    "def": "Kurze, spitze Stichwaffe",
+    "word": "Dolch"
+  },
+  {
+    "def": "Dicht geflochtenes Metallkabel, auf dem Artisten balancieren",
+    "word": "Drahtseil"
+  },
+  {
+    "def": "Übergangszeit zwischen Tag und Nacht, wenn das Licht schwindet",
+    "word": "Dämmerung"
+  },
+  {
+    "def": "Lange Trockenheit ohne Regen, die Ernten vernichtet",
+    "word": "Dürre"
+  },
+  {
+    "def": "Von Wind aufgehäufter Sandhügel am Strand oder in der Wüste",
+    "word": "Düne"
+  },
+  {
+    "def": "Fahrzeug für kleine Kinder mit einem Vorderrad und zwei Hinterrädern",
+    "word": "Dreirad"
+  },
+  {
+    "def": "Unbewohnter Raum direkt unter den Ziegeln, in dem Altes lagert",
+    "word": "Dachboden"
+  },
+  {
+    "def": "Aufgeschütteter Wall an der Küste gegen Sturmfluten",
+    "word": "Deich"
+  },
+  {
+    "def": "Kleine Einzelheit, die man leicht übersieht",
+    "word": "Detail"
+  },
+  {
+    "def": "Unverdientes Glück",
+    "word": "Dusel"
+  },
+  {
+    "def": "Zirkusmann, der Löwen und Tiger vorführt",
+    "word": "Dompteur"
+  },
+  {
+    "def": "Weiche Feder, die Kissen und Winterjacken füllt",
+    "word": "Daune"
+  },
+  {
+    "def": "Mächtiger Laubbaum, dessen Früchte Schweine mästen",
+    "word": "Eiche"
+  },
+  {
+    "def": "Rotbraunes Nagetier, das Nüsse vergräbt und flink Bäume hinaufklettert",
+    "word": "Eichhörnchen"
+  },
+  {
+    "def": "Größtes Landtier mit Rüssel und Stoßzähnen",
+    "word": "Elefant"
+  },
+  {
+    "def": "Schwimmvogel mit Schnabel, der schnattert",
+    "word": "Ente"
+  },
+  {
+    "def": "Planet, auf dem wir leben; auch Boden im Beet",
+    "word": "Erde"
+  },
+  {
+    "def": "Grautier mit langen Ohren, das als stur gilt",
+    "word": "Esel"
+  },
+  {
+    "def": "Nachtvogel mit großen Augen, der lautlos fliegt und huu ruft",
+    "word": "Eule"
+  },
+  {
+    "def": "Henkelgefäß für Wasser",
+    "word": "Eimer"
+  },
+  {
+    "def": "Weißer Raubtierriese der Arktis",
+    "word": "Eisbär"
+  },
+  {
+    "def": "Silbergraues Metall, das rostet und Magneten anzieht",
+    "word": "Eisen"
+  },
+  {
+    "def": "Weißes Fabelpferd mit spiralförmigem Stirnspieß",
+    "word": "Einhorn"
+  },
+  {
+    "def": "Deftiges Gericht, bei dem alles in einem Kessel gart",
+    "word": "Eintopf"
+  },
+  {
+    "def": "Strafstoß im Fußball, geschossen vom Punkt vor dem Tor",
+    "word": "Elfmeter"
+  },
+  {
+    "def": "Rote Sommerfrucht mit Kernchen auf der Außenseite",
+    "word": "Erdbeere"
+  },
+  {
+    "def": "Kleine grüne Kugel in der Schote",
+    "word": "Erbse"
+  },
+  {
+    "def": "Einbringen des Reifen vom Feld im Spätsommer",
+    "word": "Ernte"
+  },
+  {
+    "def": "Saure Würzflüssigkeit für Salat",
+    "word": "Essig"
+  },
+  {
+    "def": "Kleiner, starker Kaffee aus Italien",
+    "word": "Espresso"
+  },
+  {
+    "def": "Zurückgeworfener Schall in den Bergen",
+    "word": "Echo"
+  },
+  {
+    "def": "Stelle, an der zwei Wände oder Straßen zusammentreffen",
+    "word": "Ecke"
+  },
+  {
+    "def": "Wertvoller, geschliffener Schmuckkristall wie Rubin oder Saphir",
+    "word": "Edelstein"
+  },
+  {
+    "def": "Goldener Reif, den Verheiratete am Finger tragen",
+    "word": "Ehering"
+  },
+  {
+    "def": "Starker Wille, Erfolg zu haben und besser zu sein als andere",
+    "word": "Ehrgeiz"
+  },
+  {
+    "def": "Kleines Reptil, das seinen Schwanz abwerfen kann",
+    "word": "Eidechse"
+  },
+  {
+    "def": "Schienenverkehr mit Lokomotiven und Waggons",
+    "word": "Eisenbahn"
+  },
+  {
+    "def": "Laden, in dem man Kugeln mit Waffel kauft",
+    "word": "Eisdiele"
+  },
+  {
+    "def": "Schwarzweißer Vogel, der angeblich Glänzendes stiehlt",
+    "word": "Elster"
+  },
+  {
+    "def": "Anmeldung am Eingang eines Hotels",
+    "word": "Empfang"
+  },
+  {
+    "def": "Kraft, die Maschinen antreibt und aus Steckdosen kommt",
+    "word": "Energie"
+  },
+  {
+    "def": "Geflügeltes himmlisches Wesen mit Heiligenschein",
+    "word": "Engel"
+  },
+  {
+    "def": "Kind des eigenen Sohnes oder der Tochter",
+    "word": "Enkel"
+  },
+  {
+    "def": "Längerer Zeitabschnitt der Geschichte mit eigenem Charakter",
+    "word": "Epoche"
+  },
+  {
+    "def": "Hülsenfrucht, die unter der Erde reift und gesalzen geknabbert wird",
+    "word": "Erdnuss"
+  },
+  {
+    "def": "Bild aus der Vergangenheit im Gedächtnis",
+    "word": "Erinnerung"
+  },
+  {
+    "def": "Tüftler, der etwas völlig Neues ersinnt",
+    "word": "Erfinder"
+  },
+  {
+    "def": "Infekt mit Schnupfen und Husten im Winter",
+    "word": "Erkältung"
+  },
+  {
+    "def": "Zittern des Bodens durch verschobene Platten",
+    "word": "Erdbeben"
+  },
+  {
+    "def": "Lehrreicher Ausflug einer Gruppe",
+    "word": "Exkursion"
+  },
+  {
+    "def": "Forschungsreise in unbekanntes Gebiet",
+    "word": "Expedition"
+  },
+  {
+    "def": "Starkes Gefühl der Abscheu vor etwas Widerlichem",
+    "word": "Ekel"
+  },
+  {
+    "def": "Handwerker für Leitungen und Steckdosen",
+    "word": "Elektriker"
+  },
+  {
+    "def": "Größte Hirschart mit Schaufelgeweih in Skandinavien",
+    "word": "Elch"
+  },
+  {
+    "def": "Stockwerk eines Hauses",
+    "word": "Etage"
+  },
+  {
+    "def": "Kleiner Zettel an Kleidung oder Flaschen mit Angaben",
+    "word": "Etikett"
+  },
+  {
+    "def": "Milchdrüse der Kuh",
+    "word": "Euter"
+  },
+  {
+    "def": "Kommissar, der Verbrechen aufklärt",
+    "word": "Ermittler"
+  },
+  {
+    "def": "Besonderes Vorkommnis, über das man spricht",
+    "word": "Ereignis"
+  },
+  {
+    "def": "Unterstes Stockwerk, das man ohne Treppe betritt",
+    "word": "Erdgeschoss"
+  },
+  {
+    "def": "Riesiger schwimmender Gletscherblock, von dem man nur die Spitze sieht",
+    "word": "Eisberg"
+  },
+  {
+    "def": "Zweirädriges Gefährt, das man mit Pedalen antreibt und mit Lenker steuert",
+    "word": "Fahrrad"
+  },
+  {
+    "def": "Schneller Greifvogel, der in der Beizjagd abgerichtet wird",
+    "word": "Falke"
+  },
+  {
+    "def": "Buntes Hühnervogel-Männchen mit langem Schwanz, das gejagt wird",
+    "word": "Fasan"
+  },
+  {
+    "def": "Dünne Garnschnur zum Nähen",
+    "word": "Faden"
+  },
+  {
+    "def": "Verglaste Öffnung in der Wand, durch die Licht fällt",
+    "word": "Fenster"
+  },
+  {
+    "def": "Schulfreie Zeit im Sommer",
+    "word": "Ferien"
+  },
+  {
+    "def": "Optisches Gerät mit zwei Rohren, das weit Entlegenes näher holt",
+    "word": "Fernglas"
+  },
+  {
+    "def": "Heiße Flamme, die Holz verzehrt",
+    "word": "Feuer"
+  },
+  {
+    "def": "Rettungstruppe, die brennende Häuser löscht",
+    "word": "Feuerwehr"
+  },
+  {
+    "def": "Erhöhte Körpertemperatur bei Krankheit",
+    "word": "Fieber"
+  },
+  {
+    "def": "Einer von fünf beweglichen Teilen der Hand",
+    "word": "Finger"
+  },
+  {
+    "def": "Wirbeltier mit Kiemen und Flossen",
+    "word": "Fisch"
+  },
+  {
+    "def": "Rosa Stelzvogel, der auf einem Bein steht",
+    "word": "Flamingo"
+  },
+  {
+    "def": "Gefäß mit schmalem Hals für Getränke",
+    "word": "Flasche"
+  },
+  {
+    "def": "Fliegendes Säugetier, das kopfüber schläft und per Ultraschall jagt",
+    "word": "Fledermaus"
+  },
+  {
+    "def": "Summendes Insekt, das gern um Obst kreist",
+    "word": "Fliege"
+  },
+  {
+    "def": "Ort, an dem Maschinen starten und landen",
+    "word": "Flughafen"
+  },
+  {
+    "def": "Motorgetriebenes Luftgefährt mit Tragflächen, das Passagiere über Kontinente bringt",
+    "word": "Flugzeug"
+  },
+  {
+    "def": "Fließendes Gewässer, das ins Meer mündet",
+    "word": "Fluss"
+  },
+  {
+    "def": "Berufsmann, der den Wald hegt und pflegt",
+    "word": "Förster"
+  },
+  {
+    "def": "Räuberischer Süßwasserfisch mit roten Punkten, gern gebraten",
+    "word": "Forelle"
+  },
+  {
+    "def": "Grüner Lurch, der quakt und hüpft",
+    "word": "Frosch"
+  },
+  {
+    "def": "Jahreszeit, in der alles zu blühen beginnt",
+    "word": "Frühling"
+  },
+  {
+    "def": "Rotbraunes Raubtier mit buschigem Schwanz, in Fabeln schlau",
+    "word": "Fuchs"
+  },
+  {
+    "def": "Schreibgerät mit Tinte und Feder",
+    "word": "Füller"
+  },
+  {
+    "def": "Beliebtester Mannschaftssport mit zwei Toren und einem runden Leder",
+    "word": "Fußball"
+  },
+  {
+    "def": "Bedrucktes Tuch an einer Stange, das im Wind flattert",
+    "word": "Fahne"
+  },
+  {
+    "def": "Rot, Grün oder Blau; auch, was im Malkasten steckt",
+    "word": "Farbe"
+  },
+  {
+    "def": "Brennender Stab, der im Dunkeln leuchtet",
+    "word": "Fackel"
+  },
+  {
+    "def": "Industriebetrieb, in dem Waren am Fließband entstehen",
+    "word": "Fabrik"
+  },
+  {
+    "def": "Eltern und Kinder, die zusammengehören",
+    "word": "Familie"
+  },
+  {
+    "def": "Gerät im Wohnzimmer, das bewegte Bilder und Ton liefert",
+    "word": "Fernseher"
+  },
+  {
+    "def": "Stark gesicherte Anlage mit dicken Mauern und Wehrgängen",
+    "word": "Festung"
+  },
+  {
+    "def": "Berufsmann, der Bilder mit der Kamera macht",
+    "word": "Fotograf"
+  },
+  {
+    "def": "Handwerker, der Haare schneidet",
+    "word": "Friseur"
+  },
+  {
+    "def": "Fliegende Plastikscheibe für Strandspiele",
+    "word": "Frisbee"
+  },
+  {
+    "def": "Amt, in dem verlorene Gegenstände abgegeben werden",
+    "word": "Fundbüro"
+  },
+  {
+    "def": "Verkehrsteilnehmer, der zu Fuß unterwegs ist",
+    "word": "Fußgänger"
+  },
+  {
+    "def": "Haarkleid eines Tieres",
+    "word": "Fell"
+  },
+  {
+    "def": "Leichtes Gebilde am Vogelkörper, mit dem man auch schreiben konnte",
+    "word": "Feder"
+  },
+  {
+    "def": "Süße, birnenförmige Frucht mit vielen kleinen Kernen",
+    "word": "Feige"
+  },
+  {
+    "def": "Knolliges Gemüse mit Anisgeschmack",
+    "word": "Fenchel"
+  },
+  {
+    "def": "Blasinstrument, in das man seitlich oder von oben pustet",
+    "word": "Flöte"
+  },
+  {
+    "def": "Quadratische Keramikplatte an Wand oder Boden im Bad",
+    "word": "Fliese"
+  },
+  {
+    "def": "Nachricht, die im Meer treibt, in Glas verpackt",
+    "word": "Flaschenpost"
+  },
+  {
+    "def": "Kabine an Seilen im Schacht, die Stockwerke verbindet",
+    "word": "Fahrstuhl"
+  },
+  {
+    "def": "Wirtschaftsunternehmen, in dem Angestellte arbeiten",
+    "word": "Firma"
+  },
+  {
+    "def": "Giftiger Waldbewohner mit rotem Hut und weißen Punkten",
+    "word": "Fliegenpilz"
+  },
+  {
+    "def": "Warmer Fallwind der Alpen; auch ein Haartrockner",
+    "word": "Föhn"
+  },
+  {
+    "def": "Schweizer Gericht, bei dem man Brot in geschmolzenen Käse taucht",
+    "word": "Fondue"
+  },
+  {
+    "def": "Großes Schiff für Ladung",
+    "word": "Frachter"
+  },
+  {
+    "def": "Schwimmbecken unter offenem Himmel mit Liegewiese",
+    "word": "Freibad"
+  },
+  {
+    "def": "Nahrung für Tiere; auch Stoff im Mantelinneren",
+    "word": "Futter"
+  },
+  {
+    "def": "Essbesteck mit Zinken zum Aufspießen",
+    "word": "Gabel"
+  },
+  {
+    "def": "Großer Wasservogel, der zu Martini oder Weihnachten im Ofen landet",
+    "word": "Gans"
+  },
+  {
+    "def": "Bepflanztes Stück Land am Haus mit Beeten und Rasen",
+    "word": "Garten"
+  },
+  {
+    "def": "Berufsmann, der Beete und Rasen pflegt",
+    "word": "Gärtner"
+  },
+  {
+    "def": "Landschaft mit vielen hohen Gipfeln",
+    "word": "Gebirge"
+  },
+  {
+    "def": "Streichinstrument, das man unters Kinn klemmt",
+    "word": "Geige"
+  },
+  {
+    "def": "Zahlungsmittel, mit dem man einkauft",
+    "word": "Geld"
+  },
+  {
+    "def": "Pflanzliche Kost wie Möhren oder Kohl",
+    "word": "Gemüse"
+  },
+  {
+    "def": "Schnellstes Landtier mit Fleckenfell",
+    "word": "Gepard"
+  },
+  {
+    "def": "Vorübergehende Stangenkonstruktion an Hauswänden für Handwerker",
+    "word": "Gerüst"
+  },
+  {
+    "def": "Spukendes Wesen in weißem Laken",
+    "word": "Gespenst"
+  },
+  {
+    "def": "Unwetter mit Blitz, Donner und Platzregen",
+    "word": "Gewitter"
+  },
+  {
+    "def": "Tier mit dem längsten Hals der Welt",
+    "word": "Giraffe"
+  },
+  {
+    "def": "Sechssaitiges Zupfinstrument mit Resonanzkörper",
+    "word": "Gitarre"
+  },
+  {
+    "def": "Durchsichtiger Werkstoff, aus dem man Trinkgefäße macht",
+    "word": "Glas"
+  },
+  {
+    "def": "Metallkörper, der im Kirchturm läutet",
+    "word": "Glocke"
+  },
+  {
+    "def": "Gelbes Edelmetall, aus dem Ringe sind",
+    "word": "Gold"
+  },
+  {
+    "def": "Größter Menschenaffe mit Silberrücken",
+    "word": "Gorilla"
+  },
+  {
+    "def": "Grüner Halmbewuchs, den Kühe fressen",
+    "word": "Gras"
+  },
+  {
+    "def": "Rost über Kohlen für Sommerabende",
+    "word": "Grill"
+  },
+  {
+    "def": "Grünes Gemüse, das in Salaten und Gläsern mit Dill vorkommt",
+    "word": "Gurke"
+  },
+  {
+    "def": "Band um die Taille, das Hosen hält",
+    "word": "Gürtel"
+  },
+  {
+    "def": "Ausstellungsraum für Kunstwerke",
+    "word": "Galerie"
+  },
+  {
+    "def": "Zierliche Antilopenart, die flink davonspringt",
+    "word": "Gazelle"
+  },
+  {
+    "def": "Haftanstalt hinter Gittern",
+    "word": "Gefängnis"
+  },
+  {
+    "def": "Denkorgan im Schädel",
+    "word": "Gehirn"
+  },
+  {
+    "def": "Verpackte Überraschung zum Geburtstag",
+    "word": "Geschenk"
+  },
+  {
+    "def": "Brüder und Schwestern einer Familie zusammen",
+    "word": "Geschwister"
+  },
+  {
+    "def": "Vorderseite des Kopfes mit Augen, Nase und Mund",
+    "word": "Gesicht"
+  },
+  {
+    "def": "Behälter mit Brause zum Bewässern von Blumen",
+    "word": "Gießkanne"
+  },
+  {
+    "def": "Höchster Punkt eines Berges",
+    "word": "Gipfel"
+  },
+  {
+    "def": "Schienenpaar, auf dem Züge rollen",
+    "word": "Gleis"
+  },
+  {
+    "def": "Kugelförmiges Abbild der Erde",
+    "word": "Globus"
+  },
+  {
+    "def": "Gläserne Lichtquelle mit dünnem Draht innen",
+    "word": "Glühbirne"
+  },
+  {
+    "def": "Trennlinie zwischen zwei Staaten",
+    "word": "Grenze"
+  },
+  {
+    "def": "Teil an Tür oder Tasse, den man anfasst",
+    "word": "Griff"
+  },
+  {
+    "def": "Papa von Papa oder Mama",
+    "word": "Großvater"
+  },
+  {
+    "def": "Kleine Höhle, oft mit Tropfsteinen",
+    "word": "Grotte"
+  },
+  {
+    "def": "Ungarisches Eintopf-Gericht mit Rindfleisch und Paprika",
+    "word": "Gulasch"
+  },
+  {
+    "def": "Jährlicher Tag mit Kerzen auf dem Kuchen",
+    "word": "Geburtstag"
+  },
+  {
+    "def": "Reimender Text in Strophen",
+    "word": "Gedicht"
+  },
+  {
+    "def": "Mit Pinsel und Ölfarben geschaffenes Kunstwerk",
+    "word": "Gemälde"
+  },
+  {
+    "def": "Zutat wie Pfeffer, die Speisen Geschmack gibt",
+    "word": "Gewürz"
+  },
+  {
+    "def": "Stoff, der Lebewesen schadet oder tötet",
+    "word": "Gift"
+  },
+  {
+    "def": "Netz aus Metallstäben, das einsperrt",
+    "word": "Gitter"
+  },
+  {
+    "def": "Kleiner bärtiger Wicht mit roter Mütze, der im Garten steht",
+    "word": "Gnom"
+  },
+  {
+    "def": "Hartes Gestein, aus dem Küchenarbeitsplatten sein können",
+    "word": "Granit"
+  },
+  {
+    "def": "Elastischer Stoff aus Kautschuk, aus dem Radierer und Reifen entstehen",
+    "word": "Gummi"
+  },
+  {
+    "def": "Körperübungen zur Beweglichkeit",
+    "word": "Gymnastik"
+  },
+  {
+    "def": "Unterstellraum für das Auto",
+    "word": "Garage"
+  },
+  {
+    "def": "Gesamtheit der Zähne im Mund",
+    "word": "Gebiss"
+  },
+  {
+    "def": "Unbewiesene Nachricht, die von Mund zu Mund geht",
+    "word": "Gerücht"
+  },
+  {
+    "def": "Etwas, das niemand erfahren soll",
+    "word": "Geheimnis"
+  },
+  {
+    "def": "Austausch von Worten zwischen Personen",
+    "word": "Gespräch"
+  },
+  {
+    "def": "Das, was einem durch den Kopf geht",
+    "word": "Gedanke"
+  },
+  {
+    "def": "Wer beim Wettbewerb Erster wird",
+    "word": "Gewinner"
+  },
+  {
+    "def": "Person, der man noch Geld schuldet",
+    "word": "Gläubiger"
+  },
+  {
+    "def": "Mathematische Aussage, bei der links und rechts vom Zeichen dasselbe steht",
+    "word": "Gleichung"
+  },
+  {
+    "def": "Freundliche Worte, die man zum Fest oder bei Erfolg ausspricht",
+    "word": "Glückwunsch"
+  },
+  {
+    "def": "Erste Lehranstalt für Kinder von sechs bis zehn Jahren",
+    "word": "Grundschule"
+  },
+  {
+    "def": "Wasserdichtes Schuhwerk für Pfützen",
+    "word": "Gummistiefel"
+  },
+  {
+    "def": "Fadenartiger Wuchs auf dem Kopf, den man kämmt",
+    "word": "Haar"
+  },
+  {
+    "def": "Anlegeplatz für Schiffe",
+    "word": "Hafen"
+  },
+  {
+    "def": "Männliches Federvieh, das morgens kräht",
+    "word": "Hahn"
+  },
+  {
+    "def": "Werkzeug zum Einschlagen von Nägeln",
+    "word": "Hammer"
+  },
+  {
+    "def": "Pausbäckiges Nagetier, das im Laufrad rennt und Vorräte in den Backen hortet",
+    "word": "Hamster"
+  },
+  {
+    "def": "Hülle für die Finger im Winter",
+    "word": "Handschuh"
+  },
+  {
+    "def": "Langohriges Tier, das der Osterbrauch bringt",
+    "word": "Hase"
+  },
+  {
+    "def": "Oberteil mit Kragen und Knopfleiste",
+    "word": "Hemd"
+  },
+  {
+    "def": "Jahreszeit mit buntem Laub und Nebel",
+    "word": "Herbst"
+  },
+  {
+    "def": "Waldtier mit Geweih",
+    "word": "Hirsch"
+  },
+  {
+    "def": "Blaue Weite über uns",
+    "word": "Himmel"
+  },
+  {
+    "def": "Fluggerät mit Rotor, das senkrecht starten kann",
+    "word": "Hubschrauber"
+  },
+  {
+    "def": "Federvieh, das Eier legt",
+    "word": "Huhn"
+  },
+  {
+    "def": "Rotes Krebstier mit mächtigen Scheren, ein teures Festessen",
+    "word": "Hummer"
+  },
+  {
+    "def": "Süßer Brotaufstrich der Bienen",
+    "word": "Honig"
+  },
+  {
+    "def": "Beherbergungsbetrieb mit Zimmern und Rezeption",
+    "word": "Hotel"
+  },
+  {
+    "def": "Kleine Anhöhe",
+    "word": "Hügel"
+  },
+  {
+    "def": "Großes Zupfinstrument mit vielen Saiten in dreieckigem Rahmen",
+    "word": "Harfe"
+  },
+  {
+    "def": "Wurfspieß mit Widerhaken zur Walfangjagd",
+    "word": "Harpune"
+  },
+  {
+    "def": "Dichte Reihe aus Büschen als Gartenbegrenzung",
+    "word": "Hecke"
+  },
+  {
+    "def": "Wärmespender unter dem Fenster",
+    "word": "Heizung"
+  },
+  {
+    "def": "Schutz für den Kopf beim Radeln",
+    "word": "Helm"
+  },
+  {
+    "def": "Weibliches Huhn",
+    "word": "Henne"
+  },
+  {
+    "def": "Pumpendes Organ in der Brust",
+    "word": "Herz"
+  },
+  {
+    "def": "Böse Zauberin mit Besen und Warze im Märchen",
+    "word": "Hexe"
+  },
+  {
+    "def": "Wer Schafe auf die Weide führt",
+    "word": "Hirte"
+  },
+  {
+    "def": "Sitzmöbel ohne Lehne",
+    "word": "Hocker"
+  },
+  {
+    "def": "Natürlicher Hohlraum im Fels",
+    "word": "Höhle"
+  },
+  {
+    "def": "Material aus Baumstämmen",
+    "word": "Holz"
+  },
+  {
+    "def": "Größte heimische Wespenart",
+    "word": "Hornisse"
+  },
+  {
+    "def": "Signalton am Auto",
+    "word": "Hupe"
+  },
+  {
+    "def": "Plötzliches Ausstoßen von Luft aus den Lungen, wenn der Hals kratzt",
+    "word": "Husten"
+  },
+  {
+    "def": "Zwischen zwei Bäumen gespanntes Schlafnetz",
+    "word": "Hängematte"
+  },
+  {
+    "def": "Getreide, das Pferde fressen und Frühstücksflocken liefert",
+    "word": "Hafer"
+  },
+  {
+    "def": "Silberner Meeresfisch, gern eingelegt oder als Brötchen",
+    "word": "Hering"
+  },
+  {
+    "def": "Werkzeug, mit dem man Bretter glättet",
+    "word": "Hobel"
+  },
+  {
+    "def": "Fest, bei dem sich zwei das Ja-Wort geben",
+    "word": "Hochzeit"
+  },
+  {
+    "def": "Verlangen nach Essen",
+    "word": "Hunger"
+  },
+  {
+    "def": "Tropischer Wirbelsturm in der Karibik",
+    "word": "Hurrikan"
+  },
+  {
+    "def": "Lachendes Aasfresser-Tier Afrikas",
+    "word": "Hyäne"
+  },
+  {
+    "def": "Schmuck um den Nacken",
+    "word": "Halskette"
+  },
+  {
+    "def": "Stoff zum Abtrocknen",
+    "word": "Handtuch"
+  },
+  {
+    "def": "Eiskörner, die vom Himmel prasseln",
+    "word": "Hagel"
+  },
+  {
+    "def": "Schulische Übung für den Nachmittag",
+    "word": "Hausaufgabe"
+  },
+  {
+    "def": "Sehnsucht nach der vertrauten Umgebung",
+    "word": "Heimweh"
+  },
+  {
+    "def": "Linie, an der Himmel und Erde zusammenzustoßen scheinen",
+    "word": "Horizont"
+  },
+  {
+    "def": "Wasseranschluss an der Straße für die Feuerwehr",
+    "word": "Hydrant"
+  },
+  {
+    "def": "Mittelgroßer Greifvogel mit gebändertem Gefieder, der Tauben jagt",
+    "word": "Habicht"
+  },
+  {
+    "def": "Rote Frucht der Wildrose, aus der man Tee kocht",
+    "word": "Hagebutte"
+  },
+  {
+    "def": "Fachmann, der mit Geschick Reparaturen erledigt",
+    "word": "Handwerker"
+  },
+  {
+    "def": "Braune Frucht des Strauchs, die in Nougatcreme steckt",
+    "word": "Haselnuss"
+  },
+  {
+    "def": "Angestellter, der im Mietblock Treppen kehrt und Kleinigkeiten repariert",
+    "word": "Hausmeister"
+  },
+  {
+    "def": "Metallrippen unter dem Fenster",
+    "word": "Heizkörper"
+  },
+  {
+    "def": "Sehr hohes Gebäude mit vielen Etagen",
+    "word": "Hochhaus"
+  },
+  {
+    "def": "Strauch mit dunklen Beeren und weißen Dolden",
+    "word": "Holunder"
+  },
+  {
+    "def": "Dicker, pelziger Verwandter der Biene",
+    "word": "Hummel"
+  },
+  {
+    "def": "Schlittenhund mit blauen Augen",
+    "word": "Husky"
+  },
+  {
+    "def": "Stachliges Tier, das sich bei Gefahr zu einer Kugel einrollt",
+    "word": "Igel"
+  },
+  {
+    "def": "Von Wasser umgebenes Landstück",
+    "word": "Insel"
+  },
+  {
+    "def": "Sechsbeiniges Kleintier wie Käfer oder Fliege",
+    "word": "Insekt"
+  },
+  {
+    "def": "Kuppelhaus aus Schneeblöcken",
+    "word": "Iglu"
+  },
+  {
+    "def": "Plötzlicher guter Einfall",
+    "word": "Idee"
+  },
+  {
+    "def": "Trügerische Vorstellung, die nicht der Wirklichkeit entspricht",
+    "word": "Illusion"
+  },
+  {
+    "def": "Wer Völker hält, die Honig liefern",
+    "word": "Imker"
+  },
+  {
+    "def": "Spritze, die vor Krankheiten schützt",
+    "word": "Impfung"
+  },
+  {
+    "def": "Auskunft oder Nachricht über etwas",
+    "word": "Information"
+  },
+  {
+    "def": "Technischer Fachmann, der Maschinen und Brücken plant",
+    "word": "Ingenieur"
+  },
+  {
+    "def": "Das, was in einer Verpackung steckt",
+    "word": "Inhalt"
+  },
+  {
+    "def": "Gerät zum Musizieren, etwa Trompete oder Klavier",
+    "word": "Instrument"
+  },
+  {
+    "def": "Gespräch, bei dem ein Reporter Fragen stellt",
+    "word": "Interview"
+  },
+  {
+    "def": "Weltweites Netz aus verbundenen Computern",
+    "word": "Internet"
+  },
+  {
+    "def": "Verzeichnis aller Gegenstände eines Betriebs",
+    "word": "Inventar"
+  },
+  {
+    "def": "Bewundertes Vorbild, dem Fans nacheifern",
+    "word": "Idol"
+  },
+  {
+    "def": "Vollkommenes Muster, nach dem man strebt",
+    "word": "Ideal"
+  },
+  {
+    "def": "Kleine Mahlzeit zwischendurch an der Bude",
+    "word": "Imbiss"
+  },
+  {
+    "def": "Einfuhr von Waren aus dem Ausland",
+    "word": "Import"
+  },
+  {
+    "def": "Plötzlicher innerer Antrieb",
+    "word": "Impuls"
+  },
+  {
+    "def": "Allgemeiner Preisanstieg, bei dem das Geld an Wert verliert",
+    "word": "Inflation"
+  },
+  {
+    "def": "Farbiger Ring im Auge um die Pupille; auch eine Schwertlilie",
+    "word": "Iris"
+  },
+  {
+    "def": "Hormon, das Zuckerkranke spritzen",
+    "word": "Insulin"
+  },
+  {
+    "def": "Heimtückisches Ränkespiel gegen jemanden",
+    "word": "Intrige"
+  },
+  {
+    "def": "Falsche Annahme, die man später korrigiert",
+    "word": "Irrtum"
+  },
+  {
+    "def": "Labyrinth aus Hecken, in dem man sich verläuft",
+    "word": "Irrgarten"
+  },
+  {
+    "def": "Dunkler Marder, der stinkt",
+    "word": "Iltis"
+  },
+  {
+    "def": "Stelzvogel mit gebogenem Schnabel, im alten Ägypten heilig",
+    "word": "Ibis"
+  },
+  {
+    "def": "Redeweise, bei der man das Gegenteil des Gemeinten sagt",
+    "word": "Ironie"
+  },
+  {
+    "def": "Kurzer Mantel für Übergangszeit",
+    "word": "Jacke"
+  },
+  {
+    "def": "Südamerikanische Großkatze mit Rosettenfell",
+    "word": "Jaguar"
+  },
+  {
+    "def": "Verfolgung von Wild im Wald",
+    "word": "Jagd"
+  },
+  {
+    "def": "Mann mit Gewehr und grünem Hut im Revier",
+    "word": "Jäger"
+  },
+  {
+    "def": "Zwölf Monate",
+    "word": "Jahr"
+  },
+  {
+    "def": "Erster Monat des Jahres",
+    "word": "Januar"
+  },
+  {
+    "def": "Blaue Baumwollhose aus Denim",
+    "word": "Jeans"
+  },
+  {
+    "def": "Gesäuerte Milch im Becher, oft mit Früchten",
+    "word": "Joghurt"
+  },
+  {
+    "def": "Artist, der Bälle in der Luft hält",
+    "word": "Jongleur"
+  },
+  {
+    "def": "Berichterstatter für Zeitung oder Fernsehen",
+    "word": "Journalist"
+  },
+  {
+    "def": "Laute Freude nach einem Sieg",
+    "word": "Jubel"
+  },
+  {
+    "def": "Siebter Monat, mitten im Sommer",
+    "word": "Juli"
+  },
+  {
+    "def": "Sechster Monat, Beginn des Sommers",
+    "word": "Juni"
+  },
+  {
+    "def": "Rechtskundiger, der Gesetze studiert hat",
+    "word": "Jurist"
+  },
+  {
+    "def": "Kostbarer Edelstein oder Schmuckstück",
+    "word": "Juwel"
+  },
+  {
+    "def": "Händler für Schmuck und Uhren",
+    "word": "Juwelier"
+  },
+  {
+    "def": "Lebensabschnitt zwischen Kindheit und Erwachsensein",
+    "word": "Jugend"
+  },
+  {
+    "def": "Volksfest mit Karussell und gebrannten Mandeln",
+    "word": "Jahrmarkt"
+  },
+  {
+    "def": "Riesiger Gewinntopf im Lotto, wenn niemand ihn knackt",
+    "word": "Jackpot"
+  },
+  {
+    "def": "Kartenspiel-Blatt, das jede Rolle spielen kann",
+    "word": "Joker"
+  },
+  {
+    "def": "Japanische Kampfsportart mit Würfen",
+    "word": "Judo"
+  },
+  {
+    "def": "Kind männlichen Geschlechts",
+    "word": "Junge"
+  },
+  {
+    "def": "Gremium, das Wettbewerbe bewertet",
+    "word": "Jury"
+  },
+  {
+    "def": "Isolierter Draht, der Strom leitet",
+    "word": "Kabel"
+  },
+  {
+    "def": "Insekt mit harten Flügeldecken, zum Beispiel mit sieben Punkten auf rotem Rücken",
+    "word": "Käfer"
+  },
+  {
+    "def": "Heißes, bitteres Wachmacher-Getränk",
+    "word": "Kaffee"
+  },
+  {
+    "def": "Gitterbehälter für Vögel",
+    "word": "Käfig"
+  },
+  {
+    "def": "Stachelige Wüstenpflanze, die Wasser speichert",
+    "word": "Kaktus"
+  },
+  {
+    "def": "Übersicht über Tage und Monate eines Jahres",
+    "word": "Kalender"
+  },
+  {
+    "def": "Wüstentier mit zwei Höckern",
+    "word": "Kamel"
+  },
+  {
+    "def": "Gerät, das Fotos und Filme aufnimmt",
+    "word": "Kamera"
+  },
+  {
+    "def": "Langohriges Haustier im Stall, das Möhren knabbert",
+    "word": "Kaninchen"
+  },
+  {
+    "def": "Befehlshaber auf der Brücke eines Schiffes",
+    "word": "Kapitän"
+  },
+  {
+    "def": "Orangefarbene Wurzel, die Hasen lieben",
+    "word": "Karotte"
+  },
+  {
+    "def": "Papier zum Spielen oder zur Orientierung",
+    "word": "Karte"
+  },
+  {
+    "def": "Erdknolle, die als Pommes oder Püree auf den Tisch kommt",
+    "word": "Kartoffel"
+  },
+  {
+    "def": "Aus Milch gereiftes Lebensmittel mit Löchern",
+    "word": "Käse"
+  },
+  {
+    "def": "Ort im Supermarkt, an dem man zahlt",
+    "word": "Kasse"
+  },
+  {
+    "def": "Schnurrendes Haustier mit Krallen",
+    "word": "Katze"
+  },
+  {
+    "def": "Raum unter dem Erdboden im Haus",
+    "word": "Keller"
+  },
+  {
+    "def": "Wachsstab mit Docht, der Licht spendet",
+    "word": "Kerze"
+  },
+  {
+    "def": "Aneinandergereihte Glieder",
+    "word": "Kette"
+  },
+  {
+    "def": "Gotteshaus mit Turm und Glocken",
+    "word": "Kirche"
+  },
+  {
+    "def": "Kleine rote Steinfrucht mit Stiel",
+    "word": "Kirsche"
+  },
+  {
+    "def": "Weiches Polster für den Kopf im Bett",
+    "word": "Kissen"
+  },
+  {
+    "def": "Tasteninstrument mit Hämmerchen und Saiten",
+    "word": "Klavier"
+  },
+  {
+    "def": "Rockartiges Frauengewand aus einem Stück, oft mit weitem Saum",
+    "word": "Kleid"
+  },
+  {
+    "def": "Pflanze, deren vierblättrige Form Glück bringt",
+    "word": "Klee"
+  },
+  {
+    "def": "Knopf an der Tür, der Besucher meldet",
+    "word": "Klingel"
+  },
+  {
+    "def": "Streng riechende Zehe der Küche, die Vampire fernhalten soll",
+    "word": "Knoblauch"
+  },
+  {
+    "def": "Hartes Teil des Skeletts",
+    "word": "Knochen"
+  },
+  {
+    "def": "Australischer Baumbewohner, der Eukalyptus frisst",
+    "word": "Koala"
+  },
+  {
+    "def": "Fachmann am Herd",
+    "word": "Koch"
+  },
+  {
+    "def": "Reisegepäck mit Griff und Rollen",
+    "word": "Koffer"
+  },
+  {
+    "def": "Tropische Nuss mit Milch und weißem Fleisch",
+    "word": "Kokos"
+  },
+  {
+    "def": "Winziger Vogel, der in der Luft stehen kann",
+    "word": "Kolibri"
+  },
+  {
+    "def": "Gerät mit Nadel, die nach Norden zeigt",
+    "word": "Kompass"
+  },
+  {
+    "def": "Wer Melodien für Orchester erfindet",
+    "word": "Komponist"
+  },
+  {
+    "def": "Musikalische Aufführung vor Publikum",
+    "word": "Konzert"
+  },
+  {
+    "def": "Geflochtenes Gefäß für Einkäufe",
+    "word": "Korb"
+  },
+  {
+    "def": "Kleines Meerestier mit Scheren, das seitwärts läuft",
+    "word": "Krabbe"
+  },
+  {
+    "def": "Hebemaschine auf Baustellen",
+    "word": "Kran"
+  },
+  {
+    "def": "Gebäude, in dem Patienten operiert und über Nacht versorgt werden",
+    "word": "Krankenhaus"
+  },
+  {
+    "def": "Gebundener Streifen Stoff am Hemdkragen",
+    "word": "Krawatte"
+  },
+  {
+    "def": "Weiße Schreibhilfe an der Schultafel",
+    "word": "Kreide"
+  },
+  {
+    "def": "Grünes Panzerreptil mit riesigem Maul im Fluss",
+    "word": "Krokodil"
+  },
+  {
+    "def": "Goldener Kopfschmuck des Königs",
+    "word": "Krone"
+  },
+  {
+    "def": "Raum, in dem gekocht wird",
+    "word": "Küche"
+  },
+  {
+    "def": "Süßes Gebäck zum Nachmittagskaffee",
+    "word": "Kuchen"
+  },
+  {
+    "def": "Rundes Gebilde ohne Kanten",
+    "word": "Kugel"
+  },
+  {
+    "def": "Orangefarbene Riesenfrucht zu Halloween",
+    "word": "Kürbis"
+  },
+  {
+    "def": "Grenze zwischen Land und Meer",
+    "word": "Küste"
+  },
+  {
+    "def": "Von Pferden gezogenes Gefährt mit Rädern",
+    "word": "Kutsche"
+  },
+  {
+    "def": "Schokoladiges braunes Pulver für warme Milch",
+    "word": "Kakao"
+  },
+  {
+    "def": "Oberster Regierungschef",
+    "word": "Kanzler"
+  },
+  {
+    "def": "Mit dem Mantel verbundene Haube gegen Regen",
+    "word": "Kapuze"
+  },
+  {
+    "def": "Fest mit Verkleidung und Umzügen vor der Fastenzeit",
+    "word": "Karneval"
+  },
+  {
+    "def": "Kleiner Verkaufsstand für Zeitungen",
+    "word": "Kiosk"
+  },
+  {
+    "def": "Geknicktes Draht-Teil, das Papier zusammenhält",
+    "word": "Klammer"
+  },
+  {
+    "def": "Handwerker für Rohre und Wasserhähne",
+    "word": "Klempner"
+  },
+  {
+    "def": "Rundes Teil, das Hemden schließt",
+    "word": "Knopf"
+  },
+  {
+    "def": "Bunte Papierschnipsel zum Feiern",
+    "word": "Konfetti"
+  },
+  {
+    "def": "Staaten jenseits der eigenen Grenze",
+    "word": "Ausland"
+  },
+  {
+    "def": "Zirkuskünstler, der Kunststücke in der Manege zeigt",
+    "word": "Artist"
+  },
+  {
+    "def": "Technisches Gerät; am Telefon das, was man abnimmt",
+    "word": "Apparat"
+  },
+  {
+    "def": "Begründung, mit der man jemanden überzeugen will",
+    "word": "Argument"
+  },
+  {
+    "def": "Tür, durch die man ein Gebäude verlässt",
+    "word": "Ausgang"
+  },
+  {
+    "def": "Blick von oben über die Landschaft",
+    "word": "Aussicht"
+  },
+  {
+    "def": "Intensiver Geschmack und Duft eines Lebensmittels",
+    "word": "Aroma"
+  },
+  {
+    "def": "Süßer Gang am Ende eines Menüs",
+    "word": "Dessert"
+  },
+  {
+    "def": "Schmutz an Schuhen nach dem Spaziergang im Regen",
+    "word": "Dreck"
+  },
+  {
+    "def": "Enge Öffnung am Triebwerk, aus der ein Strahl schießt",
+    "word": "Düse"
+  },
+  {
+    "def": "Zweikampf zwischen zwei Gegnern zur Klärung einer Ehrensache",
+    "word": "Duell"
+  },
+  {
+    "def": "Besorgung von Waren im Laden",
+    "word": "Einkauf"
+  },
+  {
+    "def": "Tür, durch die man ein Gebäude betritt",
+    "word": "Eingang"
+  },
+  {
+    "def": "Gläserne Schale mit Kugeln, Sahne und Waffel",
+    "word": "Eisbecher"
+  },
+  {
+    "def": "Vorderseite eines Gebäudes zur Straße",
+    "word": "Fassade"
+  },
+  {
+    "def": "Person am Steuer eines Busses oder Autos",
+    "word": "Fahrer"
+  },
+  {
+    "def": "Süßes Obst von Baum oder Strauch",
+    "word": "Frucht"
+  },
+  {
+    "def": "Vertrauter Mensch, auf den man sich verlassen kann",
+    "word": "Freund"
+  },
+  {
+    "def": "Zustand ohne Krieg",
+    "word": "Frieden"
+  },
+  {
+    "def": "Kleines Gerät, das auf Knopfdruck eine Flamme entzündet",
+    "word": "Feuerzeug"
+  },
+  {
+    "def": "Das, was die Waage anzeigt",
+    "word": "Gewicht"
+  },
+  {
+    "def": "Vom Parlament beschlossene verbindliche Vorschrift",
+    "word": "Gesetz"
+  },
+  {
+    "def": "Fähigkeit, ruhig auf etwas zu warten",
+    "word": "Geduld"
+  },
+  {
+    "def": "Bequeme Fußbekleidung für drinnen",
+    "word": "Hausschuh"
+  },
+  {
+    "def": "Rote, weiche Sammelfrucht mit vielen Kügelchen",
+    "word": "Himbeere"
+  },
+  {
+    "def": "Freizeitbeschäftigung, die Spaß macht",
+    "word": "Hobby"
+  },
+  {
+    "def": "Fähigkeit, über Witziges zu lachen",
+    "word": "Humor"
+  },
+  {
+    "def": "Hinweis, der einen Verdacht stützt",
+    "word": "Indiz"
+  },
+  {
+    "def": "Flackernde Sumpfflamme, die Wanderer vom Weg abbringt",
+    "word": "Irrlicht"
+  },
+  {
+    "def": "Einer von vier Abschnitten, etwa Frühling oder Winter",
+    "word": "Jahreszeit"
+  },
+  {
+    "def": "Scharfe rote Schote",
+    "word": "Chili"
+  },
+  {
+    "def": "Rinderhirte im Wilden Westen mit Hut und Lasso",
+    "word": "Cowboy"
+  },
+  {
+    "def": "Berufsfahrer, der Gäste in einer Limousine kutschiert",
+    "word": "Chauffeur"
+  },
+  {
+    "def": "Selbstbedienungsrestaurant in Schule oder Firma",
+    "word": "Cafeteria"
+  },
+  {
+    "def": "Süße Masse zum Kauen, die Blasen werfen kann",
+    "word": "Kaugummi"
+  },
+  {
+    "def": "Person, die im Restaurant Speisen an den Tisch bringt",
+    "word": "Kellner"
+  },
+  {
+    "def": "Weiche Unterlage, auf der der Schädel nachts ruht",
+    "word": "Kopfkissen"
+  },
+  {
+    "def": "Stelle, an der sich zwei Straßen schneiden",
+    "word": "Kreuzung"
+  }
+]
