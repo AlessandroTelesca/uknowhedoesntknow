@@ -452,7 +452,9 @@
     "wrong": "Spaziergang ist aller Laster Anfang.",
     "right": "Müßiggang ist aller Laster Anfang.",
     "answer": "Müßiggang",
-    "alt": []
+    "alt": [
+      "Müssiggang"
+    ]
   },
   {
     "cat": "Sprichwort",
@@ -575,9 +577,9 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Jeder soll vor seiner eigenen Tür kochen.",
-    "right": "Jeder soll vor seiner eigenen Tür kehren.",
-    "answer": "kehren",
+    "wrong": "Jeder koche vor seiner eigenen Tür.",
+    "right": "Jeder kehre vor seiner eigenen Tür.",
+    "answer": "kehre",
     "alt": []
   },
   {
@@ -1121,7 +1123,7 @@
   },
   {
     "cat": "Redewendung",
-    "wrong": "Mit dem linken Bein zuerst aufgestanden sein.",
+    "wrong": "Mit dem linken Arm zuerst aufgestanden sein.",
     "right": "Mit dem linken Fuß zuerst aufgestanden sein.",
     "answer": "Fuß",
     "alt": []
@@ -2080,8 +2082,8 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Ein Käse stinkt vom Kopf her.",
-    "right": "Ein Fisch stinkt vom Kopf her.",
+    "wrong": "Der Käse stinkt vom Kopf her.",
+    "right": "Der Fisch stinkt vom Kopf her.",
     "answer": "Fisch",
     "alt": []
   },
@@ -2314,7 +2316,9 @@
     "wrong": "Tausend Jahre Einsamkeit",
     "right": "Hundert Jahre Einsamkeit",
     "answer": "Hundert",
-    "alt": []
+    "alt": [
+      "100"
+    ]
   },
   {
     "cat": "Buchtitel",
@@ -2703,8 +2707,8 @@
   },
   {
     "cat": "Märchen & Sagen",
-    "wrong": "Großmutter, warum hast du so große Füße?",
-    "right": "Großmutter, warum hast du so große Ohren?",
+    "wrong": "Großmutter, was hast du für große Füße?",
+    "right": "Großmutter, was hast du für große Ohren?",
     "answer": "Ohren",
     "alt": []
   },
@@ -3130,9 +3134,9 @@
   },
   {
     "cat": "Zitat",
-    "wrong": "Man isst nur, was man weiß.",
-    "right": "Man sieht nur, was man weiß.",
-    "answer": "sieht",
+    "wrong": "Was du ererbt von deinen Vettern hast, erwirb es, um es zu besitzen.",
+    "right": "Was du ererbt von deinen Vätern hast, erwirb es, um es zu besitzen.",
+    "answer": "Vätern",
     "alt": []
   },
   {
@@ -3298,9 +3302,9 @@
   },
   {
     "cat": "Zitat",
-    "wrong": "Wir Deutschen fürchten Pilze, aber sonst nichts in der Welt.",
-    "right": "Wir Deutschen fürchten Gott, aber sonst nichts in der Welt.",
-    "answer": "Gott",
+    "wrong": "Wer nie sein Brot mit Trauben aß, der kennt euch nicht, ihr himmlischen Mächte.",
+    "right": "Wer nie sein Brot mit Tränen aß, der kennt euch nicht, ihr himmlischen Mächte.",
+    "answer": "Tränen",
     "alt": []
   },
   {
@@ -3378,7 +3382,9 @@
     "wrong": "Der Mensch ist, was er trinkt.",
     "right": "Der Mensch ist, was er isst.",
     "answer": "isst",
-    "alt": []
+    "alt": [
+      "ißt"
+    ]
   },
   {
     "cat": "Zitat",
@@ -3389,8 +3395,8 @@
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Der Hundertjährige, der aus dem Flugzeug stieg",
-    "right": "Der Hundertjährige, der aus dem Fenster stieg",
+    "wrong": "Der Hundertjährige, der aus dem Flugzeug stieg und verschwand",
+    "right": "Der Hundertjährige, der aus dem Fenster stieg und verschwand",
     "answer": "Fenster",
     "alt": []
   },
@@ -3403,8 +3409,8 @@
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Der Hirsch von Baskerville",
-    "right": "Der Hund von Baskerville",
+    "wrong": "Der Hirsch der Baskervilles",
+    "right": "Der Hund der Baskervilles",
     "answer": "Hund",
     "alt": []
   },
@@ -3466,8 +3472,8 @@
   },
   {
     "cat": "Zitat",
-    "wrong": "Wer immer schlafend sich bemüht, den dürfen wir erlösen.",
-    "right": "Wer immer strebend sich bemüht, den dürfen wir erlösen.",
+    "wrong": "Wer immer schlafend sich bemüht, den können wir erlösen.",
+    "right": "Wer immer strebend sich bemüht, den können wir erlösen.",
     "answer": "strebend",
     "alt": []
   },
