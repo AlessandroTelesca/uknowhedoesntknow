@@ -34,6 +34,42 @@ describe('Erbe answers: normalize', () => {
   });
 });
 
+describe('Erbe answers: foreign diacritics and hyphens', () => {
+  it('strips combining diacritics after the German umlaut mapping', () => {
+    expect(normalize('Pelé')).toBe('pele');
+    expect(normalize('Dalí')).toBe('dali');
+    expect(normalize('Zátopek')).toBe('zatopek');
+    expect(normalize('Comăneci')).toBe('comaneci');
+    expect(normalize('Saint-Saëns')).toBe('saint saens');
+    expect(normalize('Crêpes')).toBe('crepes');
+    expect(normalize('Tiramisù')).toBe('tiramisu');
+    // German letters still become digraphs, not bare vowels.
+    expect(normalize('Müller Zoë')).toBe('mueller zoe');
+    // A decomposed input (letter plus combining mark) gives the same.
+    expect(normalize('Pele\u0301')).toBe('pele');
+    expect(normalize('Ma\u0308dchen')).toBe('maedchen');
+  });
+  it('accepts the plain spelling of such answers and the other way round', () => {
+    expect(matches('Pele', 'Pelé')).toBe(true);
+    expect(matches('pelé', 'Pele')).toBe(true);
+    expect(matches('Dali', 'Dalí')).toBe(true);
+    expect(matches('Zatopek', 'Zátopek')).toBe(true);
+    expect(matches('Comaneci', 'Comăneci')).toBe(true);
+    expect(matches('Saint Saens', 'Saint-Saëns')).toBe(true);
+    expect(matches('Saint-Saens', 'Saint-Saëns')).toBe(true);
+    expect(matches('Crepes', 'Crêpes')).toBe(true);
+    expect(matches('Tiramisu', 'Tiramisù')).toBe(true);
+  });
+  it('treats hyphens like spaces, and spaces do not matter either', () => {
+    expect(normalize('Hat-Trick')).toBe('hat trick');
+    for (const input of ['Hat-Trick', 'Hat Trick', 'Hattrick', 'hat - trick', 'HAT-TRICK!']) expect(matches(input, 'Hat-Trick'), input).toBe(true);
+    for (const input of ['Hat-Trick', 'Hat Trick', 'Hattrick']) expect(matches(input, 'Hattrick'), input).toBe(true);
+    expect(matches('Hut-Trick', 'Hat-Trick')).toBe(true); // one slip in a 9-letter answer
+    expect(matches('Hut-Truck', 'Hat-Trick')).toBe(true); // two slips from 8 letters
+    expect(matches('Hut-Truck-X', 'Hat-Trick')).toBe(false);
+  });
+});
+
 describe('Erbe answers: distance and tolerance', () => {
   it('counts a swap of neighbours as one edit', () => {
     expect(distance('haus', 'hasu')).toBe(1);

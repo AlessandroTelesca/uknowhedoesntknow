@@ -5,6 +5,8 @@ const ARTICLES = new Set(['der', 'die', 'das', 'den', 'dem', 'des', 'ein', 'eine
 /** The form answers are compared in: case, umlauts, accents, punctuation and a leading article (multi-word input only) don't matter. */
 export function normalize(raw: string): string {
   let t = raw
+    // Compose first, so a decomposed ä (a + combining mark) still becomes ae.
+    .normalize('NFC')
     .toLowerCase()
     .replace(/ä/g, 'ae')
     .replace(/ö/g, 'oe')
