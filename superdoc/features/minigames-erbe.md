@@ -1,0 +1,194 @@
+# Minigame: Das Erbe — a quiz show with a speaking presenter
+
+The seventh minigame, built on the contract in [minigame-framework.md](minigame-framework.md) (host-authoritative `logic.ts` + `game.ts` + `ui.ts` + `bots.ts`) and the only one with its own question bank, its own stylesheet and a text-to-speech host. Id `erbe`, message prefix `eb:`, folder `src/game/erbe/`, bank `src/words/erbe/`. Two to four players; **money is the score** (euros, "das Erbe"): everybody starts every game at 0. Terms in [TERMINOLOGY](../meta/TERMINOLOGY.md).
+
+Why this game exists and why it looks the way it does:
+
+- It is modelled on an Italian TV quiz (the README names it) and played entirely in German. *Why the neutral name:* the repo's no-brands rule ([status](../project/status.md), "Content rules"). The show's last stage (a one-word association puzzle) was **dropped on purpose**: it cannot be judged by a program without a human host, and every other stage can.
+- **Typed answers only, no human judge.** Every answer is checked by `src/game/erbe/answer.ts` (see "Answer matching"). *Why:* a judge would be one more player who cannot play, and a vote after every answer would stall a quiz that is about speed.
+- **A presenter speaks.** The "Moderator" announces stages, reads questions and comments on results through the browser's speech synthesis ("Presenter" below).
+
+## How it works
+
+### Stages and flow
+
+All stage logic is pure and lives in `src/game/erbe/rounds/`; `src/game/erbe/logic.ts:ErbeHost` keeps the state, the seeded random generator, the undo stack and the stage order.
+
+| Stage (phase) | File | What happens | Money |
+| --- | --- | --- | --- |
+| Intro (`step: 'intro'`) | `logic.ts:enterStage` | Every stage is announced first (`ERBE.introMs` 7 s; the game start adds `welcomeMs` 4 s; each Kopf an Kopf only `kopfIntroMs` 4 s) | none |
+| "Aus Fehlern lernt man" (`fehler`) | `rounds/warm.ts` | A saying or phrase with one swapped word; the player on turn **types the original word** (12 s plus reading time) | +5,000 € if right; 2 errors = at risk |
+| "1, 2, 3 … das ist es!" (`hinweise`) | `rounds/warm.ts` | A topic with three clues, the 2nd after 5 s, the 3rd after 10 s; one typed answer, 18 s from the first clue | 10,000 / 7,000 / 5,000 € by clues shown; 2 wrong in a row (the same player's own turns) = at risk |
+| "Die Jahreszahlen" (`jahre`) | `rounds/warm.ts` | An event, four years (at most 15 years apart, 1900 to 2024); pick one in 10 s | +5,000 €; 2 errors = at risk |
+| "Der Stromschlag" (`schlag`) | `rounds/warm.ts` | One question, nine options; the players take turns picking an option (10 s, a random free one on timeout). The one **right** option is the shock: whoever picks it is at risk | none |
+| Gegnerwahl (`risk`) | `rounds/warm.ts:goRisk` | The at-risk player picks an opponent (12 s, random on timeout; automatic with only one opponent left) | none |
+| "Kopf an Kopf" (`kopf`) | `rounds/kopf.ts` | The duel, see below | winner takes half the loser's Erbe plus 10,000 € |
+| Ausgeschieden (`cut`) | `logic.ts:eliminate` | The player with the least Erbe is out (shown for `revealMs` 3.5 s) | none |
+| "Das Triell" (`triell`) | `rounds/triell.ts` | Three players, a board of six tiles | 10,000 to 30,000 €, Überraschung 20,000 to 60,000 € |
+| "Das Duell" (`duell`) | `rounds/duell.ts` | The last two, one hidden 100 s clock | decides the winner |
+| End (`done`) | `logic.ts:finish` | Winner and standings | none |
+
+Why the warm-ups end in a duel: in the show the player who trips a stage's limit is "at risk" and must face somebody. Here the at-risk player **chooses** the opponent (so there is a decision and some table talk) and the duel moves money, so every stage can change the standings, not only the questions.
+
+- **Cap rule.** If nobody trips the limit after `ERBE.warmTurnsMax` (4) turns per active player in a stage, the player with the most errors is at risk (ties: least Erbe, then table order). *Why:* a stage must end even if everyone is good, and a very good table would otherwise never reach a duel.
+- **Turn order** is the table order (`src/game/tableOrder.ts:byTableOrder`), like every game. A warm-up stage continues from where its turn counter stands, so the turns rotate evenly.
+- **Questions are not repeated** within a game: `ErbeState.used` lists the asked ids and `ErbeHost.draw` picks only unused ones (all used: that selection starts over).
+
+### Per player count
+
+| Players | Sequence |
+| --- | --- |
+| 4 | four warm-ups (each with its Kopf an Kopf) → cut of the lowest Erbe → Triell with the three left → cut → Duell |
+| 3 | four warm-ups → Triell → cut → Duell (no cut before the Triell: it is already three) |
+| 2 | four warm-ups → Duell (no Triell) |
+
+`src/game/erbe/logic.ts:ErbeHost.post` decides this by the number of players still in (`triellDone` stops the Triell from repeating). A stage whose bank part is empty is skipped (the constructor filters `warmLeft`; `post` skips the Triell or the Duell). *Why:* an incomplete bank (a test, or a host with a damaged file) must not stop the game.
+
+A **tie for the lowest Erbe** at a cut becomes a tiebreak Kopf an Kopf (`kind: 'tie'`, 30 s clocks instead of 45 s) between the first two tied players in table order; the loser is out. *Why who starts is a seeded coin and not table order:* with the starter bonus below the clocks are even, but a fixed starter would still always be the same seat.
+
+### Kopf an Kopf (`rounds/kopf.ts`)
+
+- Two players, a chess clock each (`kopfClockMs` 45 s, tiebreak `kopfTieClockMs` 30 s). Only the runner's clock runs. The runner sees a definition and a word masked with `_`: the first letter at once, one more every `kopfLetterMs` (2 s) in a seeded order, **one letter always stays hidden** (`visibleAt`). Typing guesses is free (unlimited guesses, a miss only shakes the input); a correct word stops that clock and starts the other player's with a new word.
+- The player whose clock runs out loses. In a warm-up duel the winner **takes half of the loser's Erbe** (`kopfTakeShare`, rounded down to whole thousands) **plus `kopfBonus` 10,000 €** from the bank (nobody leaves). In a tiebreak the loser is eliminated.
+- **Starter bonus `kopfStarterBonusMs` (+4 s).** *Why:* measured with equal simulated players over the real word bank, the player whose clock starts first wins only 31 to 38 % of the duels, because the first clock to run is the first to run out. +2 s gives about 40 %, +4 s about 48 % (45 s and 30 s clocks alike), +6 s about 57 %. 4 s is the closest to fair.
+- **Passing** (`{a:'pass'}`, key <kbd>Tab</kbd> in the answer box or the button "Passen (−4 s)"): gives up the word on screen, costs `kopfPassMs` (4 s) of the runner's own clock and brings a new word; the clock stays with the same player. *Why:* a word you do not know used to burn the clock until enough letters appeared; the cost makes passing a tactical choice and not a free skip. A pass that empties the clock loses the duel.
+- A word may have several accepted spellings (`alt`, e.g. "Delfin" and "Delphin"); the mask and the reveal always show the main `word`.
+- A player who leaves during a duel loses it; nothing changes hands (`kopfAbandon`).
+
+### Das Triell (`rounds/triell.ts`)
+
+- Six tiles: five topics worth `triellValues` (10,000 to 30,000 €, topics drawn from the bank, five different) and the Überraschung (code name `imprevisto`, from the show's Italian original) at a random position. The player with the **least Erbe chooses first** (a comeback mechanic); a correct answer lets the same player choose the next tile.
+- A topic tile: a question with four options. Wrong or too slow: the **same question passes on** to the next player in table order who has not tried it (`triellPassMs` 8 s); a wrong option stays visible but marked, and the right answer is **hidden** until nobody is left (so the others cannot just copy the reveal). If everybody fails, the answer is shown and the next chooser is the player after the last chooser.
+- Überraschung: a topic not yet played on this board is drawn; the chooser picks **2, 3 or 4 options** (keys 2, 3, 4) for 20,000 / 40,000 / 60,000 € (`triellImprevisto`); fewer options, less money. The chooser answers **alone**: a miss gives the value, split and rounded to thousands, to the **other** players. *Why:* a risky pick should hurt the one who made it and reward the table.
+- Options shown for `n` choices are the right answer plus the `n - 1` most plausible wrong ones (`TriellItem.wrong` is ordered by plausibility), so two options is a real coin-flip-with-knowledge and not a giveaway.
+- The board ends when all six tiles are used; then the cut follows.
+
+### Das Duell (`rounds/duell.ts`)
+
+- The show's "100 seconds". One shared clock of `duellClockMs` (100 s) that **never stops** and is **hidden** (`duellShowClock: false`; the screen only says "100 Sekunden laufen …"). *Why hidden:* it keeps the tension and stops people from timing their guesses to the last second.
+- The **holder** answers question after question (typed). A correct answer keeps the turn. A wrong or missing answer (`duellAnswerMs` 10 s plus reading time) passes the **same question** to the opponent, answer hidden; if they get it right they become the holder, if not a new question goes to the old holder.
+- The leader (more Erbe; tie: first in table order) starts as holder and holds the **Jolly** (the UI says "Joker"): once per game, on a fresh question and only on one's own turn, it skips the question (key <kbd>J</kbd> or the button). *Why the leader:* the money earned before is worth something.
+- **When the clock reaches zero the holder wins the game**, whatever the money (an answer still in flight does not count). The Erbe shown on the winner's screen is the money collected before.
+- With 2 players this stage ends the game directly; the host can also end the game early ("Spiel beenden", asks twice), then the leader wins.
+
+### Fines, undo, absence
+
+- **Schaffner fine** (`ErbeHost.penalize`): points times `finePerPoint` (1,000 €) off the Erbe, never below 0; not during an intro or after the end. `main.ts` marks the game `fineable` while it runs and is past the intro.
+- **Zug zurück** ([framework](minigame-framework.md)): one decision per undo: an answer, a pick, a tile, the chosen opponent, the end of a duel. A cut is not a step of its own (it is the consequence of the last decision). `ErbeHost.undo` restores the snapshot, keeps the presenter stream and the used-question list (the presenter text was already spoken, and a question the table has seen must not come back), restores waits with at least `UNDO.resumeMinS` left, and **draws a new question** if the answer of the old one had been shown. Fines survive (`keepFines`).
+- **Absent players.** The one on turn: after `absentPassS` (8 s) their time counts as up (`ErbeHost.due`); after `absentLeaveS` (30 min) or "Ohne X weiterspielen" they are removed (`removePlayer`); fewer than two left ends the game. `replace(old, new)` renames a rejoining player everywhere (state, undo history).
+
+### Host authority and the state
+
+- `ErbeHost` runs only on the host; clients send **intents** (`eb:intent`: `answer`, `pick`, `tile`, `count`, `opponent`, `jolly`, `pass`, `end`; `src/game/erbe/types.ts:parseIntent` validates each) and show the public state `eb:state` (also a 3 s heartbeat, `eb:drop` for "weiterspielen"). The state is checked by `types.ts:parseState` on arrival.
+- **The answers are never in the state before the reveal.** The question view (`QView`) carries the bank id (`<file base>#<index>`) and the displayed material only; the host looks the answer up by that id. *Why:* the host is a player too and every client can read the state in the browser tools; an answer in the state would be a cheat sheet. The reveal then carries the right answer.
+- **A new host resumes the game** (`ErbeHost.fromState`): the public state holds everything that decides the future: the asked ids (`used`), the random generator state (`rng`, a mulberry32 seed that advances by a fixed step, so it fits in the state), deadlines and clocks. Waits restart with at least `takeoverMs` (3 s); chess clocks and the Duell clock restart from what was left at their last change; the letter and clue timers are recomputed from what was already shown. The new host needs the bank: `ErbeGame` loads it first (`loading`) and takes over after that. Undo history is lost, like in every game.
+- **The bank loads asynchronously**, so `ErbeGame.start` waits for it (`starting`) and a lobby start with a slow connection only delays the round. A failed load can be tried again at the next start.
+- Public state deliberately includes `says` (the presenter's last eight lines, `saysKept`).
+
+### Answer matching (`src/game/erbe/answer.ts`)
+
+`matches(input, answer, alt, opts)` is pure:
+
+- `normalize`: NFC, lower case, ä/ö/ü/ß to ae/oe/ue/ss, diacritics removed, "1.000" and "1 000" read as 1000, punctuation and hyphens/blanks dropped, and a **leading article** (der, die, das, ein, …) removed **only for multi-word input** (a single word "Die" stays).
+- Typos are forgiven by Damerau-Levenshtein distance by the length of the normalised answer without blanks: up to 3 letters exact, 4 to 7 letters one edit, longer two (`tolerance`). **Answers containing digits must be exact.**
+- "Aus Fehlern lernt man" passes `reject: [the swapped word]`: an input that is as close to the **wrong** word as to the right one is refused (the swapped word is derived from the phrase pair by `swapped`: exactly one differing word). *Why:* "Ringer" must not count as a typo of "Ringe" when "Ringer" is exactly what the phrase has wrong.
+- Kopf an Kopf uses the **tight** mode: only words of 8 or more letters get one typo, shorter words are exact. *Why:* with unlimited free guesses a loose matcher would let players brute-force similar short words.
+
+### Presenter ("Der Moderator")
+
+Files: `src/game/erbe/lines.ts` (text), `src/game/erbe/presenter.ts` (speech), the card in `ui.ts` and `erbe.css`.
+
+- The host emits **`says`** events (`{seq, kind, args, v}`), 22 kinds (welcome, intro, turn, question, correct, wrong, timeout, pass, atRisk, pickOpponent, challenge, kopfWin, schlagSafe, schlagHit, cut, tie, topic, imprevisto, standings, jolly, timeUp, winner). `args` carries display names and euro integers, never ids.
+- **Each client renders the German text itself** (`lines.ts:renderSay`): the wording variant is `v % n` with `v` a seeded number from the event, so every client says the same sentence, with no text over the wire and no local randomness. *Why:* a test can pin it, and subtitles and speech never disagree. The renderer is tolerant: an unknown kind or a missing argument gives a neutral wording or nothing, never "undefined".
+- Speech is `speechSynthesis` with `de-DE` (a German voice if there is no `de-DE` one; otherwise the engine default), like the ambient announcements ([voice-audio](voice-audio.md)). Subtitles are **always** shown; the speech is an extra.
+- **Dedupe per (round, undo, seq).** The state is re-published on every change and heartbeat, so one say arrives many times. A client that joins or reloads mid-game speaks **only the newest** line (older ones are history); after a Zug zurück the whole list is the restored past and nothing is spoken.
+- **Never a backlog:** at most one line waits behind the current one; a `question` line cancels the line in progress (a stale remark must not delay the question). Long text is cut into chunks of at most 180 characters at sentence ends, then commas, then blanks, because Chrome stops an utterance after about 15 s; a watchdog timer moves on if an engine never fires `onend`.
+- **Volume** is the "Durchsagen" slider with the Schaffner floor (`SCHAFFNER.minVolume`), so the presenter **never goes silent** by the slider alone. *Why:* it is gameplay, not ambience; a muted host would make the question text easy to miss. Subtitles stay.
+- `Presenter.prime()` speaks one silent utterance on the first click or key on the game screen. *Why:* Chrome blocks speech before a user interaction.
+- The presenter card is CSS only (a badge with eyes and a mouth that wobbles while speaking); no asset file ([overview](../architecture/overview.md), "Everything is procedural").
+
+### Question bank
+
+- **Where:** plain JSON arrays in `src/words/erbe/<kind>-<n>.json` (kinds `fehler`, `hinweise`, `jahre`, `schlag`, `triell`, `begriffe`, `hundert`; at the time of writing about 8,700 items in 21 files: 900 fehler, 850 hinweise, 1,000 jahre, 500 schlag, 1,440 triell, 2,595 begriffe, 1,400 hundert, about 1.1 MB of JSON). `src/words/erbe/bank.ts` documents each item shape, validates every item (`parseFile`: a bad item is dropped, never thrown on) and builds the `Bank`.
+- **Lazy loading:** `bank.ts:loadBank` uses `import.meta.glob('./*.json')`, so each file is its own chunk and the main bundle does not grow with the bank; it is cached for the page's lifetime. Ids are `<file base>#<index>` (e.g. `triell-2#17`), so **a new host with the same files finds the item a state names**. *Why not an id inside the item:* an index id cannot clash and needs no tool; the price is that **inserting or reordering items inside an existing file changes ids** (a running game on another version would not find them; the host then asks a new question, `lost`). Append, or add a new file.
+- **Not sealed.** The built-in decks of the other games are sealed ([0002](../decisions/0002-sealed-decks.md)); this bank is plain on purpose: [0003](../decisions/0003-erbe-bank-unsealed.md).
+- **Content rules** (when you add items): original wording, nothing copied from the TV show or from quiz sites; facts that stay true; family-friendly; no items centred on a brand (the no-brands rule). Each item was written, then fact-checked and sense-checked one by one. Field rules: Fehler `wrong` differs from `right` in exactly one word and `answer` is the original word; Hinweise clues go from hardest to easiest; Jahre years 1900 to 2024; Schlag has one right and eight wrong options, all different; Triell has one right and three wrong ones ordered by plausibility; Begriffe words are letters only, 4 to 12 (`WORD`); Hundert has a question and an answer, with `alt` for other accepted forms.
+- **Test:** `tests/erbe-bank.test.ts` is strict on the shipped files (no file is of an unknown kind, no item is dropped, no duplicate ids or questions, the field rules per kind); an invalid item fails the test instead of being silently dropped at runtime.
+
+### UI and keys (`src/game/erbe/ui.ts`, `erbe.css`)
+
+- `ErbeUi` is a DOM overlay: a bar at the top (stage title, countdown, whose turn it is, the question, the answer form), the "Wer erbt?" column on the side (Erbe per player, errors as ✗, "dran", "raus"), the presenter card, and an end screen. Prefix `er-`; the stylesheet `erbe.css` is imported by `ui.ts`.
+- **One persistent answer input** is created once and reused; the screen is rebuilt on every state change but the input keeps its focus and text. Its `keydown` handler **stops propagation** (except <kbd>Esc</kbd>), so typed letters never trigger global shortcuts (<kbd>M</kbd> mute, <kbd>G</kbd>, <kbd>T</kbd>, <kbd>V</kbd>) or the mouse-look keys.
+- Keys (`ui.ts:keyAction`, only while it is your turn and you are not typing): <kbd>1</kbd> to <kbd>9</kbd> (also numpad) pick an option in Jahre (1 to 4), Stromschlag (1 to 9), Triell question (1 to 4); a Triell tile (1 to 6); the opponent of the player at risk (1 to the number of opponents); <kbd>2</kbd>, <kbd>3</kbd>, <kbd>4</kbd> the number of options of the Überraschung; <kbd>J</kbd> plays the Jolly. <kbd>Enter</kbd> sends a typed answer. <kbd>Tab</kbd> in the answer box passes the word in the Kopf an Kopf (<kbd>Shift</kbd>+<kbd>Tab</kbd> still leaves the box); the button "Passen (−4 s)" does the same and does not steal the focus from the input.
+- Spectators and eliminated players see a note ("Du schaust zu." / "Du bist ausgeschieden und schaust zu.") and the same screens.
+- The host's bar has "Spiel beenden" with a confirmation click.
+
+### Bots (`src/game/erbe/bots.ts`)
+
+Solo bots are extra `ErbeGame` instances on the `LocalGameRoom`. They load the bank themselves and **look the answer up by id** (a solo bot may cheat; it is only a test opponent), giving the right one with probability `KNOWS` (55 %) and a plausible wrong one otherwise. They think a human-like time (shorter in the duels) and, in the Kopf an Kopf, **pass a word they do not know** after 6 to 12 s (`PASS_MIN_MS`, `PASS_SPREAD_MS`) instead of waiting for letters; a Jolly holder plays it with `JOLLY_RATE` (6 %) per new question.
+
+## Using it
+
+- Start it like any game: the host picks "Das Erbe" with <kbd>T</kbd> and starts with <kbd>G</kbd> (from two players); alone, <kbd>T</kbd>/<kbd>G</kbd> in the benchmark plays it against bots. It needs **no password and no deck**: `lobby.ts` has no deck note for it (`main.ts:deckNote`), and the room's deck choice does not matter.
+- Add questions: append items to the last file of a kind or add `<kind>-<n+1>.json`, run `npm test` (the bank test) and keep the content rules above. Nothing to register: the glob finds new files.
+- Change a rule or timing: the `ERBE` block in `src/config.ts` (table below) or the matching `rounds/*.ts`; the presenter's wording is `lines.ts`.
+
+## Options (`ERBE` in `src/config.ts`)
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `minPlayers` | 2 | Fewest players to start |
+| `introMs` / `welcomeMs` / `kopfIntroMs` | 7000 / 4000 / 4000 | Stage announcement, extra time at game start, announcement of a Kopf an Kopf |
+| `revealMs` | 3500 | How long a result stays up |
+| `readMsPerChar` / `readMaxMs` | 55 / 6000 | Reading time before an answer window (characters times this, at most the cap) |
+| `maxAnswerLen` | 60 | Longest typed answer |
+| `fehlerAnswerMs` / `fehlerPoints` / `fehlerErrors` | 12000 / 5000 / 2 | Aus Fehlern lernt man |
+| `hinweiseClueMs` / `hinweiseAnswerMs` / `hinweisePoints` / `hinweiseWrongRow` | 5000 / 18000 / `[10000, 7000, 5000]` / 2 | 1, 2, 3 … das ist es! |
+| `jahreAnswerMs` / `jahrePoints` / `jahreErrors` / `jahreSpread` | 10000 / 5000 / 2 / 15 | Die Jahreszahlen |
+| `warmTurnsMax` | 4 | Turns per player after which the cap rule picks who is at risk |
+| `schlagPickMs` / `pickOpponentMs` | 10000 / 12000 | Stromschlag pick, choice of the opponent |
+| `kopfClockMs` / `kopfTieClockMs` / `kopfLetterMs` | 45000 / 30000 / 2000 | Chess clock (tiebreak shorter), one more letter per step |
+| `kopfBonus` / `kopfTakeShare` | 10000 / 0.5 | Winner's bonus, share of the loser's Erbe taken (rounded down to 1,000 €) |
+| `kopfStarterBonusMs` | 4000 | Extra clock for the player who starts (measured fairness, see above) |
+| `kopfPassMs` | 4000 | What passing a word costs on the runner's clock |
+| `triellValues` / `triellImprevisto` | 10,000 to 30,000 € / `{2: 20000, 3: 40000, 4: 60000}` | Tile values, Überraschung by number of options |
+| `triellPickMs` / `triellAnswerMs` / `triellPassMs` | 12000 / 10000 / 8000 | Tile or count pick, answer window, answer window after a pass |
+| `duellClockMs` / `duellAnswerMs` / `duellShowClock` | 100000 / 10000 / false | The one clock, an answer, whether the clock is shown |
+| `finePerPoint` | 1000 | The Schaffner's fine per point, in euros |
+| `saysKept` | 8 | Presenter lines the state keeps |
+| `takeoverMs` | 3000 | Minimum wait after a host takeover |
+| `absentPassS` / `absentLeaveS` | 8 s / 30 min | Absent player on turn counts as timed out / leaves the game |
+
+## Files
+
+| File | Role |
+| --- | --- |
+| `src/game/erbe/types.ts` | `ErbeState`, `Intent`, `parseIntent`, `parseState`, `cleanAnswer` |
+| `src/game/erbe/logic.ts` | `ErbeHost`: stage order, random numbers, undo, rejoin, fines |
+| `src/game/erbe/rounds/{warm,kopf,triell,duell}.ts` | The stages (pure functions on the host) |
+| `src/game/erbe/answer.ts` | Normalising, tolerance, `matches`, `swapped` |
+| `src/game/erbe/game.ts` | `ErbeGame`: network glue, heartbeat, bank loading, takeover |
+| `src/game/erbe/ui.ts`, `erbe.css` | The screens, keys, presenter card |
+| `src/game/erbe/presenter.ts`, `lines.ts` | Speech and the German lines |
+| `src/game/erbe/bots.ts` | Solo bots |
+| `src/words/erbe/bank.ts`, `*.json` | The bank and its loader |
+| `tests/erbe*.test.ts`, `tests/fixtures/erbe.ts` | Answers, bank, rules (`erbe.test.ts`), room (`erbe-room.test.ts`), presenter, UI helpers |
+
+## Known limits
+
+- **The voice depends on the OS and browser.** `speechSynthesis` quality, available German voices and the exact loudness differ; some engines ignore the volume. Without a voice the subtitles still work. Same trade-off as the Durchsagen ([voice-audio](voice-audio.md)).
+- **Speech needs a first interaction** in Chrome; before it the first lines are subtitles only (`prime()`).
+- **Kopf an Kopf difficulty.** The 2,595 words are of mixed difficulty; hard or unusual words make a duel a coin flip, and the tight matcher means a short word must be spelled exactly (alternative spellings are in `alt`). Passing exists because of this.
+- **No judge:** an unusual but correct answer that is neither the answer nor an `alt` and not within the typo tolerance counts as wrong. The remedy is more `alt` entries in the bank, or the host's Zug zurück.
+- **Bundle size.** The game code is part of the main bundle (about 704 kB after this game, up from about 604 kB; Vite's warning limit is 600 kB, see [overview](../architecture/overview.md), "Known open areas"); only the bank is split off. The bank adds about 1.1 MB of JSON chunks that load once when a game starts.
+- **`used` grows through a game** and the client's shape check (`parseState`) accepts at most 256 ids. A very long, fast game (four players, many quick Kopf words) could in theory pass that; then clients would ignore the state. Not seen in play tests yet, see [status](../project/status.md).
+- **Play test pending:** timings, amounts and the starter bonus come from simulations and a desk check, like the rules of the other games (status F4).
+
+## Related links
+
+- [Minigame framework](minigame-framework.md)
+- [Voice and audio](voice-audio.md) (the Durchsagen volume and the Schaffner floor)
+- [Built-in decks](content-decks.md) (sealed; the Erbe bank is separate)
+- [Decision 0003: the Erbe bank is not sealed](../decisions/0003-erbe-bank-unsealed.md)
+- [Architecture overview](../architecture/overview.md)
+- [Terminology](../meta/TERMINOLOGY.md)
