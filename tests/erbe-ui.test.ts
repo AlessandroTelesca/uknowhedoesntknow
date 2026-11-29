@@ -1,0 +1,316 @@
+import { describe, expect, it } from 'vitest';
+import { ERBE } from '../src/config';
+import type { ErbeState } from '../src/game/erbe/types';
+import {
+  actorOf,
+  canJolly,
+  cluePoints,
+  digitOf,
+  duellLeft,
+  euro,
+  formatClock,
+  formatCountdown,
+  joinNames,
+  keyAction,
+  kopfLeft,
+  maskCells,
+  opponents,
+  resultText,
+  ruleText,
+  screenOf,
+  standings,
+  stageTitle,
+  typingNow,
+} from '../src/game/erbe/ui';
+
+const base = (over: Partial<ErbeState> = {}): ErbeState => ({
+  phase: 'fehler',
+  step: 'ask',
+  round: 1,
+  undo: 0,
+  players: ['a', 'b', 'c', 'd'],
+  names: { a: 'Anna', b: 'Ben', c: 'Cem', d: 'Dora' },
+  out: [],
+  scores: { a: 10000, b: 25000, c: 25000, d: 0 },
+  turn: 'a',
+  deadline: null,
+  risk: null,
+  cut: null,
+  q: { id: 'x', kind: 'fehler', cat: '', text: 'Phrase', clues: [], opts: [], mask: '', at: 0, tried: [] },
+  reveal: null,
+  warm: { turns: 0, errors: {}, row: {}, picks: [] },
+  warmLeft: [],
+  kopf: null,
+  triell: null,
+  triellDone: false,
+  duell: null,
+  winner: null,
+  used: [],
+  rng: 1,
+  says: [],
+  sayN: 0,
+  ...over,
+});
+
+const q = (over: Partial<NonNullable<ErbeState['q']>>): ErbeState['q'] => ({ ...base().q!, ...over });
+
+const kopf = (over: Partial<NonNullable<ErbeState['kopf']>> = {}): NonNullable<ErbeState['kopf']> => ({
+  kind: 'warm',
+  first: 'a',
+  second: 'b',
+  left: { a: 45000, b: 45000 },
+  runner: 'a',
+  since: 1000,
+  order: [],
+  len: 5,
+  miss: 0,
+  last: null,
+  result: null,
+  ...over,
+});
+
+const tiles = [
+  { cat: 'Film', value: 10000, used: false, imp: false },
+  { cat: 'Sport', value: 15000, used: true, imp: false },
+  { cat: 'Überraschung', value: 0, used: false, imp: true },
+];
+
+const triell = (mode: 'tile' | 'count' | 'answer'): NonNullable<ErbeState['triell']> => ({
+  tiles,
+  chooser: 'a',
+  mode,
+  tile: null,
+  value: 20000,
+  imp: false,
+  topic: 'Geografie',
+  cnt: 0,
+  passed: [],
+  after: null,
+});
+
+describe('euro / countdown / clock formatting', () => {
+  it('writes euros with German thousands separators', () => {
+    expect(euro(12500)).toBe('12.500 €');
+    expect(euro(0)).toBe('0 €');
+    expect(euro(1000000)).toBe('1.000.000 €');
+  });
+  it('never prints NaN', () => {
+    expect(euro(NaN)).toBe('0 €');
+    expect(euro(undefined)).toBe('0 €');
+  });
+  it('counts whole seconds down, rounding up, never below 0', () => {
+    expect(formatCountdown(10_000, 0)).toBe('10 s');
+    expect(formatCountdown(10_000, 8_500)).toBe('2 s');
+    expect(formatCountdown(10_000, 20_000)).toBe('0 s');
+    expect(formatCountdown(125_000, 0)).toBe('2:05');
+  });
+  it('shows nothing without a deadline', () => {
+    expect(formatCountdown(null, 0)).toBe('');
+    expect(formatCountdown(undefined, 0)).toBe('');
+    expect(formatCountdown(NaN, 0)).toBe('');
+  });
+  it('formats chess clocks with tenths', () => {
+    expect(formatClock(44_321)).toBe('44,3 s');
+    expect(formatClock(0)).toBe('0,0 s');
+    expect(formatClock(-5)).toBe('0,0 s');
+    expect(formatClock(9_999)).toBe('9,9 s');
+    expect(formatClock(75_000)).toBe('1:15');
+    expect(formatClock(NaN)).toBe('0,0 s');
+  });
+});
+
+describe('mask and names', () => {
+  it('turns the mask into letter boxes', () => {
+    expect(maskCells('B_U_M')).toEqual([
+      { ch: 'B', hidden: false },
+      { ch: '', hidden: true },
+      { ch: 'U', hidden: false },
+      { ch: '', hidden: true },
+      { ch: 'M', hidden: false },
+    ]);
+    expect(maskCells('')).toEqual([]);
+  });
+  it('lists names the German way', () => {
+    expect(joinNames([])).toBe('');
+    expect(joinNames(['Anna'])).toBe('Anna');
+    expect(joinNames(['Anna', 'Ben'])).toBe('Anna und Ben');
+    expect(joinNames(['Anna', 'Ben', 'Cem'])).toBe('Anna, Ben und Cem');
+  });
+  it('knows a title for every stage', () => {
+    expect(stageTitle(base({ phase: 'hinweise' }))).toBe('1, 2, 3 … das ist es!');
+    expect(stageTitle(null)).toBe('Das Erbe');
+  });
+  it('has a rule text for the stages that need one', () => {
+    for (const p of ['fehler', 'hinweise', 'jahre', 'schlag', 'kopf', 'triell', 'duell'] as const) expect(ruleText(p).length).toBeGreaterThan(10);
+    expect(ruleText('hinweise')).toContain('10.000 €');
+  });
+});
+
+describe('clocks', () => {
+  it('runs only the runner\'s chess clock, from `since`', () => {
+    const s = base({ phase: 'kopf', kopf: kopf() });
+    expect(kopfLeft(s, 'a', 4000)).toBe(42000);
+    expect(kopfLeft(s, 'b', 4000)).toBe(45000);
+  });
+  it('freezes the clocks outside the ask step and never goes negative', () => {
+    expect(kopfLeft(base({ phase: 'kopf', step: 'reveal', kopf: kopf() }), 'a', 9000)).toBe(45000);
+    expect(kopfLeft(base({ phase: 'kopf', kopf: kopf() }), 'a', 999_999)).toBe(0);
+    expect(kopfLeft(base(), 'a', 0)).toBe(0);
+  });
+  it('runs the Duell clock', () => {
+    const d = { first: 'a', second: 'b', holder: 'a', jolly: null, steal: false, left: 100000, since: 5000, last: null };
+    expect(duellLeft(base({ phase: 'duell', duell: d }), 15000)).toBe(90000);
+    expect(duellLeft(base({ phase: 'duell', step: 'reveal', duell: d }), 15000)).toBe(100000);
+    expect(duellLeft(base(), 0)).toBe(0);
+  });
+  it('picks the clue prize', () => {
+    expect(cluePoints(0)).toBeNull();
+    expect(cluePoints(1)).toBe(ERBE.hinweisePoints[0]);
+    expect(cluePoints(3)).toBe(ERBE.hinweisePoints[2]);
+    expect(cluePoints(9)).toBe(ERBE.hinweisePoints[2]);
+  });
+});
+
+describe('screenOf', () => {
+  it('maps every phase and step to a screen', () => {
+    expect(screenOf(null)).toBe('generic');
+    expect(screenOf(base())).toBe('fehler');
+    expect(screenOf(base({ step: 'reveal' }))).toBe('fehler');
+    expect(screenOf(base({ step: 'intro' }))).toBe('intro');
+    expect(screenOf(base({ phase: 'hinweise' }))).toBe('hinweise');
+    expect(screenOf(base({ phase: 'jahre' }))).toBe('jahre');
+    expect(screenOf(base({ phase: 'schlag' }))).toBe('schlag');
+    expect(screenOf(base({ phase: 'risk' }))).toBe('risk');
+    expect(screenOf(base({ phase: 'cut', step: 'reveal' }))).toBe('cut');
+    expect(screenOf(base({ phase: 'done', step: 'reveal' }))).toBe('done');
+  });
+  it('splits the Triell by mode and the Kopf an Kopf by data', () => {
+    expect(screenOf(base({ phase: 'triell', triell: triell('tile') }))).toBe('triell-tile');
+    expect(screenOf(base({ phase: 'triell', triell: triell('count') }))).toBe('triell-count');
+    expect(screenOf(base({ phase: 'triell', triell: triell('answer') }))).toBe('triell-answer');
+    expect(screenOf(base({ phase: 'triell', step: 'reveal', triell: triell('answer') }))).toBe('triell-reveal');
+    expect(screenOf(base({ phase: 'triell', step: 'intro', triell: null }))).toBe('intro');
+    expect(screenOf(base({ phase: 'triell', triell: null }))).toBe('generic');
+    expect(screenOf(base({ phase: 'kopf', step: 'intro', kopf: kopf() }))).toBe('kopf');
+    expect(screenOf(base({ phase: 'kopf', kopf: null }))).toBe('generic');
+  });
+  it('falls back to generic when the data of a stage is missing', () => {
+    expect(screenOf(base({ q: null }))).toBe('generic');
+    expect(screenOf(base({ phase: 'duell', duell: null }))).toBe('generic');
+    expect(screenOf(base({ phase: 'duell', step: 'intro', duell: null }))).toBe('intro');
+    expect(screenOf(base({ phase: 'bogus' as never }))).toBe('generic');
+  });
+});
+
+describe('who types and who may act', () => {
+  it('lets only the actor type, only in typing stages, only while asking', () => {
+    expect(typingNow(base(), 'a')).toBe(true);
+    expect(typingNow(base(), 'b')).toBe(false);
+    expect(typingNow(base({ step: 'reveal' }), 'a')).toBe(false);
+    expect(typingNow(base({ phase: 'jahre' }), 'a')).toBe(false);
+    expect(typingNow(base({ phase: 'hinweise' }), 'a')).toBe(true);
+    expect(typingNow(base({ out: ['a'] }), 'a')).toBe(false);
+    expect(typingNow(null, 'a')).toBe(false);
+  });
+  it('uses the runner of the clock in the Kopf an Kopf', () => {
+    const s = base({ phase: 'kopf', turn: null, kopf: kopf({ runner: 'b' }) });
+    expect(actorOf(s)).toBe('b');
+    expect(typingNow(s, 'b')).toBe(true);
+    expect(typingNow(s, 'a')).toBe(false);
+  });
+  it('types in the Duell, not while the Triell question is answered by option', () => {
+    const d = { first: 'a', second: 'b', holder: 'a', jolly: 'a', steal: false, left: 1, since: 0, last: null };
+    expect(typingNow(base({ phase: 'duell', duell: d }), 'a')).toBe(true);
+    expect(typingNow(base({ phase: 'triell', triell: triell('answer') }), 'a')).toBe(false);
+  });
+  it('allows the Jolly only for its owner on a fresh question', () => {
+    const d = { first: 'a', second: 'b', holder: 'a', jolly: 'a', steal: false, left: 1, since: 0, last: null };
+    expect(canJolly(base({ phase: 'duell', duell: d }), 'a')).toBe(true);
+    expect(canJolly(base({ phase: 'duell', duell: d }), 'b')).toBe(false);
+    expect(canJolly(base({ phase: 'duell', duell: { ...d, steal: true } }), 'a')).toBe(false);
+    expect(canJolly(base({ phase: 'duell', duell: { ...d, jolly: null } }), 'a')).toBe(false);
+    expect(canJolly(base({ phase: 'duell', turn: 'b', duell: d }), 'a')).toBe(false);
+    expect(canJolly(base({ phase: 'duell', step: 'reveal', duell: d }), 'a')).toBe(false);
+    expect(canJolly(null, 'a')).toBe(false);
+  });
+  it('lists the opponents to choose from', () => {
+    expect(opponents(base({ out: ['c'] }), 'a')).toEqual(['b', 'd']);
+    expect(opponents(base({ players: ['a'] }), 'a')).toEqual([]);
+  });
+  it('ranks by Erbe, ties in table order', () => {
+    expect(standings(base())).toEqual(['b', 'c', 'a', 'd']);
+  });
+});
+
+describe('keys', () => {
+  it('reads digits from the top row and the numpad', () => {
+    expect(digitOf('Digit3')).toBe(3);
+    expect(digitOf('Numpad9')).toBe(9);
+    expect(digitOf('KeyJ')).toBeNull();
+    expect(digitOf('Digit10')).toBeNull();
+  });
+  it('picks a year with 1 to 4, only on my turn', () => {
+    const s = base({ phase: 'jahre', q: q({ opts: ['1900', '1910', '1920', '1930'] }) });
+    expect(keyAction(s, 'a', 'Digit3')).toEqual({ k: 'pick', i: 2 });
+    expect(keyAction(s, 'a', 'Digit5')).toBeNull();
+    expect(keyAction(s, 'b', 'Digit3')).toBeNull();
+    expect(keyAction({ ...s, step: 'reveal' }, 'a', 'Digit3')).toBeNull();
+  });
+  it('ignores digits in typing stages', () => {
+    expect(keyAction(base(), 'a', 'Digit1')).toBeNull();
+  });
+  it('skips taken Stromschlag options', () => {
+    const s = base({ phase: 'schlag', q: q({ opts: Array.from({ length: 9 }, (_, i) => `o${i}`) }), warm: { turns: 1, errors: {}, row: {}, picks: [{ i: 0, by: 'b' }] } });
+    expect(keyAction(s, 'a', 'Digit1')).toBeNull();
+    expect(keyAction(s, 'a', 'Digit9')).toEqual({ k: 'pick', i: 8 });
+  });
+  it('skips options already tried in the Triell', () => {
+    const s = base({ phase: 'triell', triell: triell('answer'), q: q({ opts: ['a', 'b', 'c', 'd'], tried: [1] }) });
+    expect(keyAction(s, 'a', 'Digit2')).toBeNull();
+    expect(keyAction(s, 'a', 'Digit4')).toEqual({ k: 'pick', i: 3 });
+  });
+  it('picks tiles that are not used, and the Überraschung count with 2, 3, 4', () => {
+    const t = base({ phase: 'triell', triell: triell('tile') });
+    expect(keyAction(t, 'a', 'Digit1')).toEqual({ k: 'tile', i: 0 });
+    expect(keyAction(t, 'a', 'Digit2')).toBeNull();
+    expect(keyAction(t, 'a', 'Digit3')).toEqual({ k: 'tile', i: 2 });
+    expect(keyAction(t, 'a', 'Digit6')).toBeNull();
+    const c = base({ phase: 'triell', triell: triell('count') });
+    expect(keyAction(c, 'a', 'Digit1')).toBeNull();
+    expect(keyAction(c, 'a', 'Digit4')).toEqual({ k: 'count', n: 4 });
+  });
+  it('chooses an opponent by number, never oneself or the eliminated', () => {
+    const s = base({ phase: 'risk', turn: 'a', risk: 'a', out: ['b'] });
+    expect(keyAction(s, 'a', 'Digit1')).toEqual({ k: 'opponent', id: 'c' });
+    expect(keyAction(s, 'a', 'Digit2')).toEqual({ k: 'opponent', id: 'd' });
+    expect(keyAction(s, 'a', 'Digit3')).toBeNull();
+    expect(keyAction(s, 'c', 'Digit1')).toBeNull();
+  });
+  it('plays the Jolly with J', () => {
+    const d = { first: 'a', second: 'b', holder: 'a', jolly: 'a', steal: false, left: 1, since: 0, last: null };
+    const s = base({ phase: 'duell', duell: d });
+    expect(keyAction(s, 'a', 'KeyJ')).toEqual({ k: 'jolly' });
+    expect(keyAction(s, 'b', 'KeyJ')).toBeNull();
+    expect(keyAction(base(), 'a', 'KeyJ')).toBeNull();
+  });
+  it('ignores everything for spectators, the eliminated and no state', () => {
+    const s = base({ phase: 'jahre', q: q({ opts: ['1', '2', '3', '4'] }), out: ['a'] });
+    expect(keyAction(s, 'a', 'Digit1')).toBeNull();
+    expect(keyAction(s, 'zz', 'Digit1')).toBeNull();
+    expect(keyAction(null, 'a', 'Digit1')).toBeNull();
+  });
+});
+
+describe('resultText', () => {
+  const rev = (over: Partial<NonNullable<ErbeState['reveal']>>): ErbeState['reveal'] => ({
+    who: 'a', ok: true, timeout: false, given: '', answer: '', full: '', pick: null, right: null, gain: 5000, gains: {}, ...over,
+  });
+  it('says what happened', () => {
+    expect(resultText(base({ reveal: rev({}) }), 'Anna', false)).toEqual({ tone: 'good', text: 'Anna hat es richtig: +5.000 €' });
+    expect(resultText(base({ reveal: rev({}) }), 'Anna', true).text).toBe('Du hast es richtig: +5.000 €');
+    expect(resultText(base({ reveal: rev({ ok: false, gain: 0 }) }), 'Anna', false)).toEqual({ tone: 'bad', text: 'Anna liegt falsch' });
+    expect(resultText(base({ reveal: rev({ ok: false, gain: 0 }) }), 'Anna', true).text).toBe('Du liegst falsch');
+    expect(resultText(base({ reveal: rev({ ok: false, timeout: true, who: null }) }), null, false).text).toBe('Die Zeit ist um');
+    expect(resultText(base(), null, false).text).toBe('');
+  });
+});

@@ -1,0 +1,1093 @@
+import { COLORS, ERBE } from '../../config';
+import { settings } from '../../ui/store';
+import { el, releaseMouse } from '../../ui/dom';
+import type { GameUi } from '../minigame';
+import { stepKey } from '../undo';
+import './erbe.css';
+import { formatEuro } from './lines';
+import { Presenter } from './presenter';
+import type { ErbeState, Kopf, Phase } from './types';
+
+// ---------------------------------------------------------------------------------------------
+// Pure helpers (no DOM): what is shown for a state, clocks, keys. Tested in tests/erbe-ui.test.ts.
+// ---------------------------------------------------------------------------------------------
+
+/** Which screen a state asks for. `generic` is the fallback for anything unexpected or incomplete. */
+export type Screen =
+  | 'intro'
+  | 'fehler'
+  | 'hinweise'
+  | 'jahre'
+  | 'schlag'
+  | 'risk'
+  | 'kopf'
+  | 'cut'
+  | 'triell-tile'
+  | 'triell-count'
+  | 'triell-answer'
+  | 'triell-reveal'
+  | 'duell'
+  | 'done'
+  | 'generic';
+
+export const STAGE_TITLE: Record<Phase, string> = {
+  fehler: 'Aus Fehlern lernt man',
+  hinweise: '1, 2, 3 … das ist es!',
+  jahre: 'Die Jahreszahlen',
+  schlag: 'Der Stromschlag',
+  risk: 'Gegnerwahl',
+  kopf: 'Kopf an Kopf',
+  cut: 'Ausgeschieden',
+  triell: 'Das Triell',
+  duell: 'Das Duell',
+  done: 'Das Erbe',
+};
+
+export function stageTitle(s: ErbeState | null): string {
+  return (s && STAGE_TITLE[s.phase]) || 'Das Erbe';
+}
+
+/** The euro amount as "12.500 €" (never empty, never NaN). */
+export function euro(n: unknown): string {
+  return formatEuro(typeof n === 'number' && Number.isFinite(n) ? n : 0) || '0 €';
+}
+
+/** A whole-second countdown for a host-ms deadline; '' without a deadline. */
+export function formatCountdown(deadline: number | null | undefined, now: number): string {
+  if (deadline === null || deadline === undefined || !Number.isFinite(deadline) || !Number.isFinite(now)) return '';
+  const s = Math.max(0, Math.ceil((deadline - now) / 1000));
+  return s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s} s`;
+}
+
+/** A chess clock: tenths below a minute ("44,3 s"), minutes above. */
+export function formatClock(ms: number): string {
+  const v = Number.isFinite(ms) ? Math.max(0, ms) : 0;
+  if (v >= 60000) return `${Math.floor(v / 60000)}:${String(Math.floor((v % 60000) / 1000)).padStart(2, '0')}`;
+  return `${(Math.floor(v / 100) / 10).toFixed(1).replace('.', ',')} s`;
+}
+
+/** Whose turn it is to act: in the Kopf an Kopf the runner of the clock, else `turn`. */
+export function actorOf(s: ErbeState): string | null {
+  if (s.phase === 'kopf' && s.kopf) return s.kopf.runner || s.turn;
+  return s.turn;
+}
+
+/** Time left on a player's chess clock; only the runner's clock runs, and only while a word is asked. */
+export function kopfLeft(s: ErbeState, id: string, now: number): number {
+  const k = s.kopf;
+  if (!k) return 0;
+  const base = k.left?.[id] ?? 0;
+  const running = s.step === 'ask' && id === k.runner;
+  return Math.max(0, running ? base - (now - k.since) : base);
+}
+
+/** Time left on the Duell clock, as of `now`. */
+export function duellLeft(s: ErbeState, now: number): number {
+  const d = s.duell;
+  if (!d) return 0;
+  return Math.max(0, s.step === 'ask' ? d.left - (now - d.since) : d.left);
+}
+
+/** The letter boxes of a mask: `_` is hidden. */
+export function maskCells(mask: string): { ch: string; hidden: boolean }[] {
+  return [...(mask ?? '')].map((ch) => ({ ch: ch === '_' ? '' : ch, hidden: ch === '_' }));
+}
+
+/** Active (not eliminated) players other than `me`, in table order: the choice of the at-risk player. */
+export function opponents(s: ErbeState, me: string): string[] {
+  return s.players.filter((p) => p !== me && !s.out.includes(p));
+}
+
+/** Players ranked by Erbe, highest first; ties keep the table order. */
+export function standings(s: ErbeState): string[] {
+  return s.players.map((p, i) => ({ p, i })).sort((a, b) => (s.scores[b.p] ?? 0) - (s.scores[a.p] ?? 0) || a.i - b.i).map((x) => x.p);
+}
+
+/** The screen a state asks for. */
+export function screenOf(s: ErbeState | null): Screen {
+  if (!s) return 'generic';
+  switch (s.phase) {
+    case 'done':
+      return 'done';
+    case 'cut':
+      return 'cut';
+    case 'risk':
+      return 'risk';
+    case 'kopf':
+      return s.kopf ? 'kopf' : 'generic';
+    case 'triell': {
+      if (s.step === 'intro') return 'intro';
+      if (!s.triell) return 'generic';
+      if (s.step === 'reveal') return 'triell-reveal';
+      if (s.triell.mode === 'tile') return 'triell-tile';
+      if (s.triell.mode === 'count') return 'triell-count';
+      if (s.triell.mode === 'answer') return 'triell-answer';
+      return 'generic';
+    }
+    case 'duell':
+      return s.step === 'intro' || !s.duell ? (s.step === 'intro' ? 'intro' : 'generic') : 'duell';
+    case 'fehler':
+    case 'hinweise':
+    case 'jahre':
+    case 'schlag':
+      return s.step === 'intro' ? 'intro' : s.q ? s.phase : 'generic';
+    default:
+      return 'generic';
+  }
+}
+
+/** True when `me` has to type an answer right now (the input is shown and focused). */
+export function typingNow(s: ErbeState | null, me: string): boolean {
+  if (!s || s.step !== 'ask' || !s.players.includes(me) || s.out.includes(me) || actorOf(s) !== me) return false;
+  const scr = screenOf(s);
+  return scr === 'fehler' || scr === 'hinweise' || scr === 'kopf' || scr === 'duell';
+}
+
+/** Whether the Jolly can be played: it is mine, the question is fresh (not a steal) and it is my turn. */
+export function canJolly(s: ErbeState | null, me: string): boolean {
+  const d = s?.duell;
+  return !!s && !!d && s.phase === 'duell' && s.step === 'ask' && d.jolly === me && !d.steal && s.turn === me && !s.out.includes(me);
+}
+
+/** Points shown for the current number of clues (index = clues - 1), null before the first clue. */
+export function cluePoints(clues: number): number | null {
+  if (!Number.isFinite(clues) || clues < 1) return null;
+  const p = ERBE.hinweisePoints;
+  return p[Math.min(clues, p.length) - 1] ?? null;
+}
+
+export type ErbeAction =
+  | { k: 'pick'; i: number }
+  | { k: 'tile'; i: number }
+  | { k: 'count'; n: 2 | 3 | 4 }
+  | { k: 'opponent'; id: string }
+  | { k: 'jolly' };
+
+/** 'Digit3' / 'Numpad3' -> 3, else null. */
+export function digitOf(code: string): number | null {
+  const m = /^(?:Digit|Numpad)([0-9])$/.exec(code);
+  return m ? Number(m[1]) : null;
+}
+
+/** What a key press (a `KeyboardEvent.code`) means for `me` in this state; null = ignore it. */
+export function keyAction(s: ErbeState | null, me: string, code: string): ErbeAction | null {
+  if (!s || s.step !== 'ask' || !s.players.includes(me) || s.out.includes(me)) return null;
+  if (code === 'KeyJ') return canJolly(s, me) ? { k: 'jolly' } : null;
+  const d = digitOf(code);
+  if (d === null || s.turn !== me) return null;
+  switch (screenOf(s)) {
+    case 'jahre': {
+      const n = s.q?.opts.length ?? 0;
+      return d >= 1 && d <= n ? { k: 'pick', i: d - 1 } : null;
+    }
+    case 'schlag': {
+      const n = s.q?.opts.length ?? 0;
+      if (d < 1 || d > n || s.warm?.picks.some((p) => p.i === d - 1)) return null;
+      return { k: 'pick', i: d - 1 };
+    }
+    case 'triell-answer': {
+      const n = s.q?.opts.length ?? 0;
+      if (d < 1 || d > n || s.q?.tried.includes(d - 1)) return null;
+      return { k: 'pick', i: d - 1 };
+    }
+    case 'triell-tile': {
+      const t = s.triell?.tiles[d - 1];
+      return t && !t.used ? { k: 'tile', i: d - 1 } : null;
+    }
+    case 'triell-count':
+      return d === 2 || d === 3 || d === 4 ? { k: 'count', n: d } : null;
+    case 'risk': {
+      const id = opponents(s, me)[d - 1];
+      return id ? { k: 'opponent', id } : null;
+    }
+    default:
+      return null;
+  }
+}
+
+/** The headline of a revealed answer: tone and text, for the player `name` (null = nobody answered). */
+export function resultText(s: ErbeState, name: string | null, you: boolean): { tone: 'good' | 'bad' | 'plain'; text: string } {
+  const r = s.reveal;
+  if (!r) return { tone: 'plain', text: '' };
+  const who = name ? (you ? 'Du' : name) : 'Niemand';
+  if (r.ok) return { tone: 'good', text: `${who} ${you ? 'hast' : 'hat'} es richtig${r.gain ? `: +${euro(r.gain)}` : ''}` };
+  if (r.timeout || !name) return { tone: 'bad', text: name ? `${who}: die Zeit ist um` : 'Die Zeit ist um' };
+  return { tone: 'bad', text: `${who} ${you ? 'liegst' : 'liegt'} falsch` };
+}
+
+/** "Anna, Ben und Cem". */
+export function joinNames(names: string[]): string {
+  return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} und ${names.at(-1)}`;
+}
+
+const RULES: Partial<Record<Phase, string>> = {
+  fehler: 'In der Redewendung steckt ein falsches Wort. Tippe das richtige Wort ein.',
+  hinweise: `Zu einem Thema erscheinen nach und nach bis zu drei Hinweise. Je früher du es errätst, desto mehr gibt es: ${ERBE.hinweisePoints.map(euro).join(', ')}.`,
+  jahre: 'Wann ist es passiert? Wähle aus vier Jahreszahlen die richtige.',
+  schlag: 'Neun Antworten, eine davon ist die richtige. Genau die willst du nicht erwischen: Sie gibt den Stromschlag.',
+  kopf: `Ein Begriff wird gesucht, alle ${Math.round(ERBE.kopfLetterMs / 1000)} Sekunden erscheint ein weiterer Buchstabe. Es läuft immer die Uhr des Spielers, der am Zug ist.`,
+  triell: 'Wähle ein Thema. Jede Frage hat vier Antworten, wer danebenliegt, gibt die Frage weiter.',
+  duell: `Eine gemeinsame Uhr läuft ${Math.round(ERBE.duellClockMs / 1000)} Sekunden. Wer richtig antwortet, bleibt dran, bei einer falschen Antwort darf der Gegner kontern. Der Führende hat einen Joker.`,
+};
+
+export function ruleText(phase: Phase): string {
+  return RULES[phase] ?? '';
+}
+
+// ---------------------------------------------------------------------------------------------
+// The screen
+// ---------------------------------------------------------------------------------------------
+
+/** What the screen needs from the game (the real `ErbeGame` satisfies it). */
+export interface ErbeGameView {
+  readonly selfId: string;
+  readonly state: ErbeState | null;
+  readonly loading: boolean;
+  readonly running: boolean;
+  onChange(f: () => void): () => void;
+  /** Date.now() corrected by the host's clock skew: compare with host-ms deadlines. */
+  hostNow(): number;
+  isHost(): boolean;
+  answer(text: string): void;
+  pick(i: number): void;
+  tile(i: number): void;
+  count(n: 2 | 3 | 4): void;
+  opponent(id: string): void;
+  jolly(): void;
+  endGame(): void;
+}
+
+export interface ErbeUiOptions {
+  /** Where the screens go (default `document.body`). */
+  host?: HTMLElement;
+  /** The "Durchsagen" slider (default: `settings.announceVolume`). */
+  volume?: () => number;
+  /** Seat (colour) of a player id; default: position at the table. */
+  seatOf?: (id: string) => number;
+  /** "Neue Runde" button of the end screen (the lobby's G key starts one as well). */
+  start?: () => void;
+  /** Host's name for the end screen of the others. */
+  hostName?: () => string;
+}
+
+const hex = (seat: number) => `#${(COLORS.players[seat] ?? 0x888888).toString(16).padStart(6, '0')}`;
+const isTyping = (e: KeyboardEvent) => e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement;
+
+/**
+ * "Das Erbe": the show on screen. A card at the top with the question (and the answer input for
+ * whoever is on turn), the Erbe column, the presenter's card with subtitles and the end screen.
+ * The state arrives whole on every change; the screen is rebuilt from it, only the input stays.
+ */
+export class ErbeUi implements GameUi {
+  private readonly bar = el('div', 'wi-bar er-bar');
+  private readonly head = el('div', 'sa-head');
+  private readonly eyebrow = el('span', 'eyebrow');
+  private readonly timer = el('span', 'sa-timer er-timer');
+  private readonly turnLine = el('div', 'er-turn');
+  private readonly body = el('div', 'gg-body er-body');
+  private readonly form = el('form', 'er-form');
+  private readonly input = el('input', 'text-input er-input');
+  private readonly send = el('button', 'btn big', 'Antworten');
+  private readonly foot = el('div', 'wi-actions er-foot');
+  private readonly board = el('aside', 'wi-board er-board');
+  private readonly done = el('section', 'wi-done er-done');
+  private readonly card = el('aside', 'er-host');
+  private readonly sub = el('p', 'er-sub');
+  private readonly presenter: Presenter;
+  private readonly off: () => void;
+  private readonly seatOf: (id: string) => number;
+
+  private visible = false;
+  private closedRound = '';
+  /** Per-frame updates of what changes with time (clocks), rebuilt with every render. */
+  private live: (() => void)[] = [];
+  private lastTurnKey = '';
+  private lastMiss = 0;
+  private primed = false;
+  private endAsk = 0;
+  private endTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor(
+    private readonly game: ErbeGameView,
+    private readonly opts: ErbeUiOptions = {},
+  ) {
+    const host = opts.host ?? document.body;
+    this.seatOf = opts.seatOf ?? ((id) => this.game.state?.players.indexOf(id) ?? -1);
+    this.presenter = new Presenter({ volume: opts.volume ?? (() => settings.announceVolume), important: true });
+    this.presenter.onLine = (text) => {
+      this.sub.textContent = text;
+    };
+    this.presenter.onSpeaking = (on) => this.card.classList.toggle('speaking', on);
+
+    this.input.type = 'text';
+    this.input.maxLength = ERBE.maxAnswerLen;
+    this.input.placeholder = 'Antwort eingeben…';
+    this.input.autocomplete = 'off';
+    this.input.spellcheck = false;
+    this.input.setAttribute('aria-label', 'Deine Antwort');
+    this.input.setAttribute('enterkeyhint', 'send');
+    this.send.type = 'submit';
+    this.form.append(this.input, this.send);
+    this.form.hidden = true;
+    this.form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      this.submit();
+    });
+    // Typed keys belong to the input: neither a global shortcut nor the mouse-look keys see them.
+    this.input.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') e.stopPropagation();
+    });
+
+    this.head.append(this.eyebrow, this.timer);
+    this.bar.append(this.head, this.turnLine, this.body, this.form, this.foot);
+    this.bar.setAttribute('role', 'status');
+
+    const badge = el('div', 'er-badge');
+    badge.setAttribute('aria-hidden', 'true');
+    const mouth = el('span', 'er-mouth');
+    badge.append(el('span', 'er-eye'), el('span', 'er-eye'), mouth);
+    const who = el('div', 'er-who');
+    who.append(el('span', 'eyebrow', 'Moderator'), el('strong', '', 'Der Moderator'));
+    const top = el('div', 'er-host-top');
+    top.append(badge, who);
+    this.sub.setAttribute('aria-live', 'polite');
+    this.card.append(top, this.sub);
+
+    for (const e of [this.bar, this.board, this.done, this.card]) {
+      e.hidden = true;
+      host.append(e);
+    }
+    this.off = game.onChange(() => this.render());
+    addEventListener('keydown', (e) => this.key(e));
+    // Chrome allows speech only after a first interaction: use the first click or key on the screen.
+    const prime = () => {
+      if (!this.visible || this.primed) return;
+      this.primed = true;
+      this.presenter.prime();
+    };
+    addEventListener('pointerdown', prime, true);
+    addEventListener('keydown', prime, true);
+  }
+
+  get doneOpen(): boolean {
+    const s = this.game.state;
+    return !this.done.hidden || (!!s && s.phase === 'done' && this.closedRound !== stepKey(s) && this.visible);
+  }
+
+  set shown(on: boolean) {
+    if (this.visible === on) return;
+    this.visible = on;
+    if (!on) {
+      this.presenter.stop(true);
+      this.sub.textContent = '';
+    }
+    this.render();
+  }
+
+  /** Stops the presenter and detaches from the game. */
+  dispose(): void {
+    this.off();
+    this.presenter.dispose();
+    for (const e of [this.bar, this.board, this.done, this.card]) e.remove();
+  }
+
+  close(): void {
+    const s = this.game.state;
+    if (s) this.closedRound = stepKey(s);
+    this.done.hidden = true;
+    this.presenter.stop();
+    document.body.classList.remove('wi-dialog');
+  }
+
+  tick(): void {
+    if (!this.visible) return;
+    const s = this.game.state;
+    if (!s) return;
+    const now = this.game.hostNow();
+    const text = s.step === 'ask' && s.phase !== 'done' ? formatCountdown(s.deadline, now) : '';
+    if (this.timer.textContent !== text) this.timer.textContent = text;
+    const low = text !== '' && s.deadline !== null && s.deadline - now <= 3000;
+    this.timer.classList.toggle('low', low);
+    for (const f of this.live) f();
+  }
+
+  // ----- helpers -----
+
+  private me(): string {
+    return this.game.selfId;
+  }
+
+  private nameOf(id: string | null | undefined): string {
+    const s = this.game.state;
+    return (id && s?.names?.[id]) || 'Jemand';
+  }
+
+  private colored(id: string | null | undefined, text?: string): HTMLElement {
+    const b = el('strong', 'er-name', text ?? (id === this.me() ? `${this.nameOf(id)} (du)` : this.nameOf(id)));
+    b.style.color = hex(this.seatOf(id ?? ''));
+    return b;
+  }
+
+  private btn(text: string, onClick: () => void, cls = ''): HTMLButtonElement {
+    const b = el('button', `btn ${cls}`.trim(), text);
+    b.type = 'button';
+    b.addEventListener('click', () => {
+      this.prime();
+      onClick();
+    });
+    return b;
+  }
+
+  private prime(): void {
+    if (this.primed) return;
+    this.primed = true;
+    this.presenter.prime();
+  }
+
+  private submit(): void {
+    const s = this.game.state;
+    const text = this.input.value.trim();
+    if (!s || !text || !typingNow(s, this.me())) return;
+    this.prime();
+    this.game.answer(text);
+    if (s.phase === 'kopf') {
+      // A wrong word stays in the box so it can be corrected; a right one ends the word anyway.
+      this.input.select();
+    } else this.input.value = '';
+  }
+
+  private act(a: ErbeAction): void {
+    this.prime();
+    switch (a.k) {
+      case 'pick':
+        return this.game.pick(a.i);
+      case 'tile':
+        return this.game.tile(a.i);
+      case 'count':
+        return this.game.count(a.n);
+      case 'opponent':
+        return this.game.opponent(a.id);
+      case 'jolly':
+        return this.game.jolly();
+    }
+  }
+
+  private key(e: KeyboardEvent): void {
+    if (e.repeat || !this.visible || isTyping(e) || e.ctrlKey || e.altKey || e.metaKey) return;
+    const a = keyAction(this.game.state, this.me(), e.code);
+    if (!a) return;
+    e.preventDefault();
+    this.act(a);
+  }
+
+  // ----- render -----
+
+  private render(): void {
+    const s = this.game.state;
+    const show = this.visible && (!!s || this.game.loading);
+    if (!show) {
+      for (const e of [this.bar, this.board, this.done, this.card]) e.hidden = true;
+      this.live = [];
+      this.input.blur();
+      document.body.classList.remove('wi-dialog');
+      return;
+    }
+    this.card.hidden = false;
+    if (!s) {
+      this.bar.hidden = false;
+      this.board.hidden = true;
+      this.done.hidden = true;
+      this.eyebrow.textContent = 'Das Erbe';
+      this.timer.textContent = '';
+      this.turnLine.replaceChildren();
+      this.body.replaceChildren(el('strong', 'er-big', 'Das Erbe wird vorbereitet …'));
+      this.form.hidden = true;
+      this.foot.replaceChildren();
+      return;
+    }
+    try {
+      this.presenter.feed(s.round, s.undo, s.says ?? []);
+    } catch {
+      /* the presenter must never break the screen */
+    }
+    if (!this.sub.textContent) this.sub.textContent = this.presenter.subtitle;
+    this.live = [];
+    this.renderBoard(s);
+    this.renderBar(s);
+    this.renderDone(s);
+    this.syncInput(s);
+    document.body.classList.toggle('wi-dialog', !this.done.hidden);
+  }
+
+  /** Shows, focuses or releases the input; clears it whenever the question or the actor changed. */
+  private syncInput(s: ErbeState): void {
+    const me = this.me();
+    const typing = typingNow(s, me);
+    const key = `${stepKey(s)}|${s.phase}|${s.step}|${s.q?.id ?? ''}|${actorOf(s) ?? ''}|${s.duell?.steal ? 's' : ''}`;
+    const fresh = key !== this.lastTurnKey;
+    if (fresh) {
+      this.lastTurnKey = key;
+      this.input.value = '';
+    }
+    const wasHidden = this.form.hidden;
+    this.form.hidden = !typing;
+    if (typing && (wasHidden || fresh)) {
+      // The input needs the mouse: let go of the mouse look.
+      releaseMouse();
+      requestAnimationFrame(() => {
+        if (!this.form.hidden) this.input.focus();
+      });
+    }
+    if (!typing && document.activeElement === this.input) this.input.blur();
+    // A wrong guess in the Kopf an Kopf: shake the box, keep the text.
+    const miss = s.kopf?.miss ?? 0;
+    if (s.phase === 'kopf' && miss > this.lastMiss && typing) {
+      this.input.classList.remove('shake');
+      void this.input.offsetWidth;
+      this.input.classList.add('shake');
+    }
+    this.lastMiss = s.phase === 'kopf' ? miss : 0;
+  }
+
+  private renderBoard(s: ErbeState): void {
+    const b = this.board;
+    b.hidden = false;
+    const actor = s.step === 'ask' ? actorOf(s) : null;
+    b.replaceChildren(el('span', 'eyebrow', 'Das Erbe'), el('strong', 'wi-phase', 'Wer erbt?'));
+    const ol = el('ol', 'wi-scores er-scores');
+    for (const id of s.players) {
+      const out = s.out.includes(id);
+      const li = el('li');
+      li.style.setProperty('--c', hex(this.seatOf(id)));
+      if (out) li.classList.add('out');
+      if (id === actor && !out) li.classList.add('turn');
+      if (id === s.winner) li.classList.add('winner');
+      li.append(el('span', 'pname', id === this.me() ? `${this.nameOf(id)} (du)` : this.nameOf(id)));
+      const limit = s.phase === 'fehler' ? ERBE.fehlerErrors : s.phase === 'jahre' ? ERBE.jahreErrors : 0;
+      const errs = s.warm?.errors?.[id] ?? 0;
+      if (limit && errs > 0 && !out) li.append(el('span', 'er-errs', `${'✗'.repeat(Math.min(errs, limit))}`));
+      if (id === s.winner) li.append(el('span', 'tag ok', 'Sieger'));
+      else if (out) li.append(el('span', 'tag', 'raus'));
+      else if (id === actor) li.append(el('span', 'tag hot', 'dran'));
+      li.append(el('b', '', euro(s.scores[id] ?? 0)));
+      ol.append(li);
+    }
+    b.append(ol);
+  }
+
+  private renderBar(s: ErbeState): void {
+    const scr = screenOf(s);
+    if (scr === 'done') {
+      this.bar.hidden = true;
+      return;
+    }
+    this.bar.hidden = false;
+    this.eyebrow.textContent = stageTitle(s);
+    this.tick();
+    this.turnLine.replaceChildren(...this.turnNote(s));
+    const parts = this.screen(s, scr);
+    this.body.replaceChildren(...parts);
+    this.renderFoot(s);
+  }
+
+  /** "Du bist dran" / "Anna ist dran", or why you only watch. */
+  private turnNote(s: ErbeState): HTMLElement[] {
+    const me = this.me();
+    if (s.phase === 'cut' || s.phase === 'done') return [];
+    if (!s.players.includes(me)) return [el('span', 'note', 'Du schaust zu.')];
+    if (s.out.includes(me)) return [el('span', 'note', 'Du bist ausgeschieden und schaust zu.')];
+    if (s.step !== 'ask') return [];
+    const actor = actorOf(s);
+    if (!actor) return [];
+    if (actor === me) return [el('strong', 'er-mine', 'Du bist dran!')];
+    const who = this.colored(actor, this.nameOf(actor));
+    const line = el('span', 'er-theirs');
+    line.append(who, el('span', '', ' ist dran'));
+    return [line];
+  }
+
+  private renderFoot(s: ErbeState): void {
+    this.foot.replaceChildren();
+    const me = this.me();
+    if (canJolly(s, me)) this.foot.append(this.btn('Joker einsetzen [J]', () => this.game.jolly(), 'big'));
+    else if (s.phase === 'duell' && s.step === 'ask' && s.duell?.jolly === me) this.foot.append(el('span', 'note', 'Dein Joker: gleich, bei der nächsten neuen Frage.'));
+    if (typingNow(s, me)) this.foot.append(el('span', 'note', 'Eingabetaste zum Absenden'));
+    if (this.game.isHost()) {
+      const end = el('button', 'btn small ghost danger er-end', this.endAsk ? 'Wirklich beenden?' : 'Spiel beenden');
+      end.type = 'button';
+      end.addEventListener('click', () => {
+        if (this.endAsk) {
+          this.endAsk = 0;
+          this.game.endGame();
+          return;
+        }
+        this.endAsk = 1;
+        end.textContent = 'Wirklich beenden?';
+        if (this.endTimer) clearTimeout(this.endTimer);
+        this.endTimer = setTimeout(() => {
+          this.endAsk = 0;
+          end.textContent = 'Spiel beenden';
+        }, 4000);
+      });
+      this.foot.append(end);
+    }
+  }
+
+  // ----- the screens -----
+
+  private screen(s: ErbeState, scr: Screen): HTMLElement[] {
+    try {
+      switch (scr) {
+        case 'intro':
+          return this.intro(s);
+        case 'fehler':
+          return this.fehler(s);
+        case 'hinweise':
+          return this.hinweise(s);
+        case 'jahre':
+          return this.jahre(s);
+        case 'schlag':
+          return this.schlag(s);
+        case 'risk':
+          return this.risk(s);
+        case 'kopf':
+          return this.kopf(s);
+        case 'cut':
+          return this.cut(s);
+        case 'triell-tile':
+          return this.triellTile(s);
+        case 'triell-count':
+          return this.triellCount(s);
+        case 'triell-answer':
+          return this.triellAnswer(s);
+        case 'triell-reveal':
+          return this.triellReveal(s);
+        case 'duell':
+          return this.duell(s);
+        default:
+          return this.generic(s);
+      }
+    } catch {
+      return this.generic(s);
+    }
+  }
+
+  private generic(s: ErbeState): HTMLElement[] {
+    const out: HTMLElement[] = [];
+    if (s.q?.text) out.push(el('strong', 'gg-question er-question', s.q.text));
+    else out.push(el('strong', 'er-big', stageTitle(s)));
+    return out;
+  }
+
+  private intro(s: ErbeState): HTMLElement[] {
+    const out: HTMLElement[] = [el('strong', 'er-big', stageTitle(s))];
+    const rule = ruleText(s.phase);
+    if (rule) out.push(el('p', 'note er-rule', rule));
+    return out;
+  }
+
+  /** Names of the two in a duel, with colours. */
+  private versus(a: string, b: string): HTMLElement {
+    const row = el('div', 'er-versus');
+    row.append(this.colored(a), el('span', 'er-vs', 'gegen'), this.colored(b));
+    return row;
+  }
+
+  private resultBox(s: ErbeState): HTMLElement | null {
+    const r = s.reveal;
+    if (!r || s.step !== 'reveal') return null;
+    const res = resultText(s, r.who, r.who === this.me());
+    const box = el('div', 'er-result');
+    box.dataset.tone = res.tone;
+    box.append(el('strong', '', res.text));
+    return box;
+  }
+
+  private fehler(s: ErbeState): HTMLElement[] {
+    const q = s.q!;
+    const out: HTMLElement[] = [el('span', 'er-lead', 'Welches Wort ist falsch?'), el('strong', 'gg-question er-question', q.text)];
+    const r = s.reveal;
+    if (s.step === 'reveal' && r) {
+      const box = this.resultBox(s);
+      if (box) out.push(box);
+      if (r.given) out.push(el('span', 'note', `Eingegeben: ${r.given}`));
+      if (r.answer) {
+        const a = el('div', 'er-answer');
+        a.append(el('span', 'note', 'Richtig ist'), el('strong', '', r.answer));
+        out.push(a);
+      }
+      if (r.full) out.push(el('span', 'er-full', r.full));
+    } else out.push(el('span', 'note', 'Tippe das richtige Wort ein.'));
+    return out;
+  }
+
+  private hinweise(s: ErbeState): HTMLElement[] {
+    const q = s.q!;
+    const out: HTMLElement[] = [];
+    if (q.text) out.push(el('strong', 'gg-question er-question', q.text));
+    const clues = q.clues ?? [];
+    const list = el('ol', 'er-clues');
+    const slots = Math.max(3, clues.length);
+    for (let i = 0; i < slots; i++) {
+      const li = el('li', clues[i] ? 'shown' : 'hidden', clues[i] ?? '?');
+      list.append(li);
+    }
+    out.push(list);
+    const n = clues.length;
+    const prize = el('div', 'er-prize');
+    ERBE.hinweisePoints.forEach((p, i) => {
+      const t = el('span', i === n - 1 ? 'on' : '', euro(p));
+      prize.append(t);
+    });
+    out.push(prize);
+    if (s.step === 'ask' && n === 0) out.push(el('span', 'note', 'Gleich kommt der erste Hinweis …'));
+    const r = s.reveal;
+    if (s.step === 'reveal' && r) {
+      const box = this.resultBox(s);
+      if (box) out.push(box);
+      if (r.given) out.push(el('span', 'note', `Eingegeben: ${r.given}`));
+      if (r.answer) {
+        const a = el('div', 'er-answer');
+        a.append(el('span', 'note', 'Gesucht war'), el('strong', '', r.answer));
+        out.push(a);
+      }
+    }
+    return out;
+  }
+
+  private optionButton(i: number, label: string, enabled: boolean, onClick: () => void, state = ''): HTMLButtonElement {
+    const b = el('button', 'er-opt');
+    b.type = 'button';
+    b.append(el('span', 'er-key', String(i + 1)), el('span', 'er-label', label));
+    if (state) b.dataset.state = state;
+    b.disabled = !enabled;
+    b.addEventListener('click', () => {
+      this.prime();
+      onClick();
+    });
+    return b;
+  }
+
+  private canPick(s: ErbeState): boolean {
+    const me = this.me();
+    return s.step === 'ask' && s.turn === me && s.players.includes(me) && !s.out.includes(me);
+  }
+
+  private jahre(s: ErbeState): HTMLElement[] {
+    const q = s.q!;
+    const r = s.reveal;
+    const rev = s.step === 'reveal' && !!r;
+    const out: HTMLElement[] = [el('span', 'er-lead', 'In welchem Jahr?'), el('strong', 'gg-question er-question', q.text)];
+    const grid = el('div', 'er-opts er-years');
+    const can = this.canPick(s);
+    (q.opts ?? []).forEach((o, i) => {
+      let state = '';
+      if (rev) state = i === r!.right ? 'right' : i === r!.pick ? 'wrong' : 'dim';
+      grid.append(this.optionButton(i, o, can, () => this.game.pick(i), state));
+    });
+    out.push(grid);
+    if (rev) {
+      const box = this.resultBox(s);
+      if (box) out.push(box);
+    }
+    return out;
+  }
+
+  private schlag(s: ErbeState): HTMLElement[] {
+    const q = s.q!;
+    const r = s.reveal;
+    const hit = r?.right ?? null;
+    const picks = s.warm?.picks ?? [];
+    const out: HTMLElement[] = [el('span', 'er-lead', 'Meide die richtige Antwort!'), el('strong', 'gg-question er-question', q.text)];
+    const grid = el('div', 'er-opts er-nine');
+    const can = this.canPick(s);
+    (q.opts ?? []).forEach((o, i) => {
+      const taken = picks.find((p) => p.i === i);
+      const isHit = hit === i;
+      const b = this.optionButton(i, o, can && !taken && !isHit, () => this.game.pick(i), isHit ? 'hit' : taken ? 'safe' : '');
+      if (taken || isHit) {
+        const by = isHit ? (r?.who ?? s.risk) : taken?.by;
+        if (by) {
+          const tag = el('span', 'er-by', this.nameOf(by));
+          tag.style.color = hex(this.seatOf(by));
+          b.append(tag);
+        }
+      }
+      grid.append(b);
+    });
+    out.push(grid);
+    if (hit !== null) {
+      const victim = r?.who ?? s.risk;
+      const box = el('div', 'er-result');
+      box.dataset.tone = 'bad';
+      box.append(el('strong', '', victim ? `Stromschlag! ${victim === this.me() ? 'Das war deine Antwort' : `${this.nameOf(victim)} hat sie erwischt`}` : 'Stromschlag!'));
+      out.push(box);
+    } else if (s.step === 'reveal') {
+      const box = this.resultBox(s);
+      if (box) out.push(box);
+    }
+    return out;
+  }
+
+  private risk(s: ErbeState): HTMLElement[] {
+    const me = this.me();
+    const who = s.risk ?? s.turn;
+    const out: HTMLElement[] = [el('strong', 'er-big er-bad', 'Stromschlag!')];
+    const line = el('div', 'er-lead');
+    line.append(who ? this.colored(who) : el('span', '', 'Jemand'), el('span', '', ' muss in den Kopf an Kopf'));
+    out.push(line);
+    if (s.turn === me && s.step === 'ask' && !s.out.includes(me)) {
+      out.push(el('span', 'er-pick', 'Wähle deinen Gegner:'));
+      const row = el('div', 'er-opts er-opps');
+      opponents(s, me).forEach((id, i) => {
+        const b = this.optionButton(i, `${this.nameOf(id)} · ${euro(s.scores[id] ?? 0)}`, true, () => this.game.opponent(id));
+        b.style.setProperty('--c', hex(this.seatOf(id)));
+        row.append(b);
+      });
+      out.push(row);
+    } else if (s.step === 'ask') out.push(el('span', 'note', `${this.nameOf(who)} wählt einen Gegner …`));
+    return out;
+  }
+
+  private clockBox(s: ErbeState, id: string): HTMLElement {
+    const k = s.kopf!;
+    const box = el('div', 'er-clock');
+    if (id === k.runner && s.step === 'ask') box.classList.add('run');
+    box.style.setProperty('--c', hex(this.seatOf(id)));
+    const t = el('span', 'er-time');
+    const upd = () => {
+      const left = kopfLeft(s, id, this.game.hostNow());
+      const text = formatClock(left);
+      if (t.textContent !== text) t.textContent = text;
+      box.classList.toggle('low', left < 10000 && s.step === 'ask');
+    };
+    upd();
+    this.live.push(upd);
+    box.append(this.colored(id, id === this.me() ? `${this.nameOf(id)} (du)` : this.nameOf(id)), t);
+    return box;
+  }
+
+  private kopf(s: ErbeState): HTMLElement[] {
+    const k: Kopf = s.kopf!;
+    const q = s.q;
+    const out: HTMLElement[] = [this.versus(k.first, k.second)];
+    const clocks = el('div', 'er-clocks');
+    clocks.append(this.clockBox(s, k.first), this.clockBox(s, k.second));
+    out.push(clocks);
+    if (s.step === 'intro') {
+      out.push(el('p', 'note er-rule', ruleText('kopf')));
+      return out;
+    }
+    if (q) {
+      out.push(el('span', 'er-lead', 'Gesucht ist …'), el('strong', 'gg-question er-question', q.text));
+      const reveal = s.step === 'reveal' && k.last?.word ? [...k.last.word.toUpperCase()] : null;
+      const cells = reveal ? reveal.map((ch) => ({ ch, hidden: false })) : maskCells(q.mask);
+      const row = el('div', 'er-letters');
+      row.setAttribute('aria-label', `Gesuchtes Wort mit ${cells.length} Buchstaben`);
+      for (const c of cells) row.append(el('span', c.hidden ? 'er-cell hidden' : 'er-cell', c.ch.toUpperCase()));
+      out.push(row);
+    }
+    if (s.step === 'ask' && k.last?.word) out.push(el('span', 'note', `Das letzte Wort war: ${k.last.word}`));
+    if (s.step === 'reveal' && k.result) {
+      const r = k.result;
+      const box = el('div', 'er-result');
+      box.dataset.tone = r.winner === this.me() ? 'good' : r.loser === this.me() ? 'bad' : 'plain';
+      const text =
+        r.amount > 0
+          ? `${this.nameOf(r.winner)} gewinnt ${euro(r.amount)} von ${this.nameOf(r.loser)}`
+          : `${this.nameOf(r.loser)} scheidet aus, ${this.nameOf(r.winner)} bleibt im Spiel`;
+      box.append(el('strong', '', text));
+      out.push(box);
+    } else if (s.step === 'reveal' && k.last) {
+      out.push(el('span', 'note', k.last.ok ? `${this.nameOf(k.last.by)} hat „${k.last.word}“ gefunden` : `Gesucht war: ${k.last.word}`));
+    }
+    return out;
+  }
+
+  private cut(s: ErbeState): HTMLElement[] {
+    const id = s.cut;
+    const you = id === this.me();
+    const out: HTMLElement[] = [el('strong', 'er-big er-bad', you ? 'Du scheidest aus' : `${this.nameOf(id)} scheidet aus`)];
+    if (id) out.push(el('span', 'note', `Erbe: ${euro(s.scores[id] ?? 0)}`));
+    const rest = s.players.filter((p) => !s.out.includes(p) && p !== id);
+    if (rest.length) out.push(el('span', 'er-lead', `Weiter geht es mit ${joinNames(rest.map((p) => this.nameOf(p)))}`));
+    return out;
+  }
+
+  private triellTile(s: ErbeState): HTMLElement[] {
+    const t = s.triell!;
+    const out: HTMLElement[] = [el('span', 'er-lead', 'Wähle ein Thema')];
+    const grid = el('div', 'er-tiles');
+    const can = this.canPick(s);
+    t.tiles.forEach((tile, i) => {
+      const b = el('button', 'er-tile');
+      b.type = 'button';
+      b.disabled = !can || tile.used;
+      if (tile.used) b.dataset.state = 'used';
+      if (tile.imp) b.dataset.imp = '1';
+      b.append(el('span', 'er-key', String(i + 1)), el('span', 'er-cat', tile.imp ? 'Überraschung' : tile.cat), el('strong', 'er-val', tile.imp ? '?' : euro(tile.value)));
+      b.addEventListener('click', () => {
+        this.prime();
+        this.game.tile(i);
+      });
+      grid.append(b);
+    });
+    out.push(grid);
+    return out;
+  }
+
+  private triellCount(s: ErbeState): HTMLElement[] {
+    const t = s.triell!;
+    const out: HTMLElement[] = [el('span', 'er-lead', 'Überraschung'), el('strong', 'gg-question er-question', t.topic || 'Überraschung')];
+    out.push(el('span', 'er-pick', 'Wie viele Antworten sollen zur Wahl stehen? Je mehr, desto mehr Erbe.'));
+    const row = el('div', 'er-opts er-counts');
+    const can = this.canPick(s);
+    for (const n of [2, 3, 4] as const) {
+      const b = el('button', 'er-opt');
+      b.type = 'button';
+      b.disabled = !can;
+      b.append(el('span', 'er-key', String(n)), el('span', 'er-label', `${n} Antworten`), el('span', 'er-by', euro(ERBE.triellImprevisto[n])));
+      b.addEventListener('click', () => {
+        this.prime();
+        this.game.count(n);
+      });
+      row.append(b);
+    }
+    out.push(row);
+    return out;
+  }
+
+  private triellHead(s: ErbeState): HTMLElement[] {
+    const t = s.triell;
+    const q = s.q;
+    const out: HTMLElement[] = [];
+    const meta = el('div', 'er-meta');
+    meta.append(el('span', 'tag', t?.imp ? 'Überraschung' : (q?.cat ?? '')), el('strong', 'er-value', euro(t?.value ?? 0)));
+    out.push(meta);
+    if (q?.text) out.push(el('strong', 'gg-question er-question', q.text));
+    return out;
+  }
+
+  private triellAnswer(s: ErbeState): HTMLElement[] {
+    const t = s.triell!;
+    const q = s.q;
+    const out = this.triellHead(s);
+    if (!q) return out;
+    const grid = el('div', 'er-opts er-four');
+    const can = this.canPick(s);
+    (q.opts ?? []).forEach((o, i) => {
+      const tried = q.tried?.includes(i);
+      grid.append(this.optionButton(i, o, can && !tried, () => this.game.pick(i), tried ? 'tried' : ''));
+    });
+    out.push(grid);
+    if (t.passed?.length) out.push(el('span', 'note', `Schon versucht: ${joinNames(t.passed.map((p) => this.nameOf(p)))}`));
+    if (q.tried?.length) out.push(el('span', 'note', 'Durchgestrichene Antworten sind falsch.'));
+    return out;
+  }
+
+  private triellReveal(s: ErbeState): HTMLElement[] {
+    const r = s.reveal;
+    const q = s.q;
+    const out = this.triellHead(s);
+    if (q) {
+      const grid = el('div', 'er-opts er-four');
+      (q.opts ?? []).forEach((o, i) => {
+        let state = q.tried?.includes(i) ? 'tried' : '';
+        if (r) {
+          if (r.right !== null && i === r.right) state = 'right';
+          else if (r.pick === i) state = r.ok ? 'right' : 'wrong';
+        }
+        grid.append(this.optionButton(i, o, false, () => {}, state));
+      });
+      out.push(grid);
+    }
+    const box = this.resultBox(s);
+    if (box) out.push(box);
+    if (r?.answer) {
+      const a = el('div', 'er-answer');
+      a.append(el('span', 'note', 'Richtig ist'), el('strong', '', r.answer));
+      out.push(a);
+    }
+    const gains = Object.entries(r?.gains ?? {}).filter(([, v]) => v);
+    if (gains.length) out.push(el('span', 'note', gains.map(([id, v]) => `${this.nameOf(id)}: +${euro(v)}`).join(' · ')));
+    return out;
+  }
+
+  private duell(s: ErbeState): HTMLElement[] {
+    const d = s.duell!;
+    const q = s.q;
+    const out: HTMLElement[] = [this.versus(d.first, d.second)];
+    const clock = el('div', 'er-duell-clock');
+    if (ERBE.duellShowClock) {
+      const t = el('strong', 'er-time');
+      const upd = () => {
+        const text = formatClock(duellLeft(s, this.game.hostNow()));
+        if (t.textContent !== text) t.textContent = text;
+      };
+      upd();
+      this.live.push(upd);
+      clock.append(t);
+    } else clock.append(el('span', 'note', `${Math.round(ERBE.duellClockMs / 1000)} Sekunden laufen …`));
+    out.push(clock);
+    const hold = el('div', 'er-holder');
+    hold.append(el('span', 'note', 'Am Zug bleibt'), this.colored(d.holder));
+    out.push(hold);
+    if (d.steal && s.step === 'ask') {
+      const k = el('div', 'er-result');
+      k.dataset.tone = 'bad';
+      k.append(el('strong', '', 'Konter! Die Frage geht an den Gegner.'));
+      out.push(k);
+    }
+    if (q?.text) out.push(el('strong', 'gg-question er-question', q.text));
+    const box = this.resultBox(s);
+    if (box) out.push(box);
+    if (s.step === 'reveal' && s.reveal?.answer) {
+      const a = el('div', 'er-answer');
+      a.append(el('span', 'note', 'Richtig ist'), el('strong', '', s.reveal.answer));
+      out.push(a);
+    }
+    if (d.last && s.step === 'ask') {
+      out.push(el('span', 'er-last', `Zuletzt: ${d.last.q} Antwort: ${d.last.answer} (${d.last.ok ? 'richtig' : 'falsch'}, ${this.nameOf(d.last.by)})`));
+    }
+    if (d.jolly) out.push(el('span', 'note', `Joker: ${this.nameOf(d.jolly)}`));
+    return out;
+  }
+
+  // ----- the end -----
+
+  private renderDone(s: ErbeState): void {
+    const open = s.phase === 'done' && this.closedRound !== stepKey(s);
+    if (!open) {
+      this.done.hidden = true;
+      return;
+    }
+    const wasHidden = this.done.hidden;
+    this.done.hidden = false;
+    if (wasHidden) releaseMouse();
+    const d = this.done;
+    const w = s.winner;
+    d.replaceChildren(el('span', 'eyebrow', 'Das Erbe · Ende'));
+    if (w) {
+      const you = w === this.me();
+      d.append(el('h2', 'er-win', you ? `Du gewinnst ein Erbe von ${euro(s.scores[w] ?? 0)}!` : `${this.nameOf(w)} gewinnt ein Erbe von ${euro(s.scores[w] ?? 0)}!`));
+    } else d.append(el('h2', 'er-win', 'Das Spiel ist vorbei'));
+    const ol = el('ol', 'wi-scores er-final');
+    for (const id of standings(s)) {
+      const li = el('li');
+      li.style.setProperty('--c', hex(this.seatOf(id)));
+      if (s.out.includes(id)) li.classList.add('out');
+      li.append(el('span', 'pname', id === this.me() ? `${this.nameOf(id)} (du)` : this.nameOf(id)));
+      if (id === w) li.append(el('span', 'tag ok', 'Sieger'));
+      li.append(el('b', '', euro(s.scores[id] ?? 0)));
+      ol.append(li);
+    }
+    d.append(ol);
+    const row = el('div', 'row');
+    if (this.game.isHost()) {
+      if (this.opts.start) row.append(this.btn('Neue Runde [G]', () => this.opts.start?.(), 'big'));
+      else row.append(el('span', 'note', 'Mit G in der Lobby startest du eine neue Runde.'));
+    } else row.append(el('span', 'note', `${this.opts.hostName?.() ?? 'Der Host'} kann eine neue Runde starten.`));
+    row.append(this.btn('Schließen', () => this.close(), 'ghost'));
+    d.append(row);
+  }
+}
