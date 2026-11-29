@@ -8,7 +8,7 @@
     "word": "Adler"
   },
   {
-    "def": "Kletternder Verwandter des Menschen, der gern Bananen schält",
+    "def": "Kletternder, behaarter Verwandter des Menschen, der im Zoo Grimassen schneidet",
     "word": "Affe"
   },
   {
@@ -72,11 +72,11 @@
     "word": "Abenteuer"
   },
   {
-    "def": "Das, was nach Gebrauch in der Tonne landet",
+    "def": "Wertlose Reste, die man nach Gebrauch wegwirft, etwa Verpackungen und Schalen",
     "word": "Abfall"
   },
   {
-    "def": "Textabschnitt, der durch eine neue Zeile eingeleitet wird",
+    "def": "Erhöhter hinterer Teil der Schuhsohle, auf dem die Ferse steht",
     "word": "Absatz"
   },
   {
@@ -212,8 +212,8 @@
     "word": "Ähre"
   },
   {
-    "def": "Flüchtige Flüssigkeit, die früher zur Narkose diente",
-    "word": "Äther"
+    "def": "Gedachte Linie rund um die Erde, die sie in Nord- und Südhalbkugel teilt",
+    "word": "Äquator"
   },
   {
     "def": "Mit Luft oder Helium gefüllte Hülle, die schweben kann",
@@ -296,7 +296,7 @@
     "word": "Balkon"
   },
   {
-    "def": "Gebogene gelbe Frucht, die man schält",
+    "def": "Gebogene gelbe Frucht in Büscheln, deren Schale auf dem Gehweg zum Ausrutschen führt",
     "word": "Banane"
   },
   {
@@ -492,7 +492,7 @@
     "word": "Chemie"
   },
   {
-    "def": "Elektronisches Gerät mit Bildschirm, Tastatur und Maus, an dem man surft und spielt",
+    "def": "Programmierbare Maschine für Büro, Spiele und Internet, die auf dem Schreibtisch oder den Knien steht",
     "word": "Computer"
   },
   {
@@ -536,8 +536,9 @@
     "word": "Decke"
   },
   {
-    "def": "Intelligenter Meeressäuger, der springt und klickende Laute von sich gibt",
-    "word": "Delfin"
+    "def": "Verspielter Meeressäuger mit Schnabelschnauze, der im Rudel durch die Wellen springt",
+    "word": "Delfin",
+    "alt": ["Delphin"]
   },
   {
     "def": "Kurzbeiniger Jagdhund mit langem Körper",
@@ -712,8 +713,8 @@
     "word": "Detail"
   },
   {
-    "def": "Unverdientes Glück",
-    "word": "Dusel"
+    "def": "Tanzlokal mit lauter Musik und Lichtshow, in dem man bis spät in die Nacht feiert",
+    "word": "Diskothek"
   },
   {
     "def": "Zirkusmann, der Löwen und Tiger vorführt",
@@ -732,7 +733,7 @@
     "word": "Eichhörnchen"
   },
   {
-    "def": "Größtes Landtier mit Rüssel und Stoßzähnen",
+    "def": "Graues Riesentier Afrikas und Asiens mit großen Ohren und Stoßzähnen",
     "word": "Elefant"
   },
   {
@@ -756,7 +757,7 @@
     "word": "Eimer"
   },
   {
-    "def": "Weißer Raubtierriese der Arktis",
+    "def": "Größtes Landraubtier der Erde mit weißem Fell, das am Eisloch auf Robben lauert",
     "word": "Eisbär"
   },
   {
@@ -784,7 +785,7 @@
     "word": "Erbse"
   },
   {
-    "def": "Einholen von Getreide, Obst und Kartoffeln vom Feld, wenn sie reif sind",
+    "def": "Das Einbringen von reifem Getreide, Obst und Gemüse im Spätsommer und Herbst",
     "word": "Ernte"
   },
   {
@@ -832,7 +833,7 @@
     "word": "Elster"
   },
   {
-    "def": "Anmeldung am Eingang eines Hotels",
+    "def": "Anlaufstelle in Hotel oder Firma, an der Gäste begrüßt und angemeldet werden",
     "word": "Empfang"
   },
   {
@@ -928,7 +929,7 @@
     "word": "Falke"
   },
   {
-    "def": "Prächtiger Jagdvogel mit langem Schwanz, dessen Hahn bunt schillernd gefärbt ist",
+    "def": "Hühnervogel mit langem Schwanz, dessen Hahn kupfern und grün schillert",
     "word": "Fasan"
   },
   {
@@ -1053,7 +1054,8 @@
   },
   {
     "def": "Berufsmann, der Bilder mit der Kamera macht",
-    "word": "Fotograf"
+    "word": "Fotograf",
+    "alt": ["Photograph"]
   },
   {
     "def": "Handwerker, der Haare schneidet",
@@ -1113,7 +1115,8 @@
   },
   {
     "def": "Warmer Fallwind der Alpen; auch ein Haartrockner",
-    "word": "Föhn"
+    "word": "Föhn",
+    "alt": ["Foen"]
   },
   {
     "def": "Schweizer Gericht, bei dem man Brot in geschmolzenen Käse taucht",
@@ -1176,11 +1179,11 @@
     "word": "Gespenst"
   },
   {
-    "def": "Unwetter mit Blitz, Donner und Platzregen",
+    "def": "Wetter mit Blitz, Donner und Platzregen an schwülen Sommertagen",
     "word": "Gewitter"
   },
   {
-    "def": "Tier mit dem längsten Hals der Welt",
+    "def": "Gefleckter Steppenbewohner, der Blätter von hohen Akazien frisst",
     "word": "Giraffe"
   },
   {
@@ -1308,7 +1311,7 @@
     "word": "Gift"
   },
   {
-    "def": "Netz aus Metallstäben, das einsperrt",
+    "def": "Reihe paralleler Stäbe, die vor Fenstern, Zellen oder Käfigen den Durchgang sperrt",
     "word": "Gitter"
   },
   {
@@ -1384,11 +1387,11 @@
     "word": "Hafen"
   },
   {
-    "def": "Männliches Federvieh, das morgens kräht",
+    "def": "Männlicher Hühnervogel mit Kamm, der den Morgen ankündigt",
     "word": "Hahn"
   },
   {
-    "def": "Werkzeug zum Einschlagen von Nägeln",
+    "def": "Schweres Werkzeug mit Stiel und Metallkopf, mit dem man Stifte ins Holz treibt",
     "word": "Hammer"
   },
   {
@@ -1604,7 +1607,7 @@
     "word": "Husky"
   },
   {
-    "def": "Stachliges Tier, das sich bei Gefahr zu einer Kugel einrollt",
+    "def": "Kleines Tier mit Stachelkleid, das im Laub überwintert und Schnecken frisst",
     "word": "Igel"
   },
   {
@@ -1660,7 +1663,7 @@
     "word": "Internet"
   },
   {
-    "def": "Verzeichnis aller Gegenstände eines Betriebs",
+    "def": "Gesamtheit aller Möbel und Ausrüstung eines Hauses oder Betriebs, einzeln aufgelistet",
     "word": "Inventar"
   },
   {
@@ -1668,7 +1671,7 @@
     "word": "Idol"
   },
   {
-    "def": "Gedachtes Höchstmaß an Vollkommenheit, dem man nachstrebt, ohne es je ganz zu erreichen",
+    "def": "Wunschbild von makelloser Vollkommenheit, dem man sein Leben lang nacheifert",
     "word": "Ideal"
   },
   {
@@ -1680,7 +1683,7 @@
     "word": "Import"
   },
   {
-    "def": "Plötzlicher innerer Antrieb",
+    "def": "Spontaner Drang, sofort etwas zu tun, ohne lange nachzudenken",
     "word": "Impuls"
   },
   {
@@ -1736,7 +1739,7 @@
     "word": "Jäger"
   },
   {
-    "def": "Zwölf Monate",
+    "def": "Zeitraum von 365 Tagen, in dem die Erde die Sonne einmal umrundet",
     "word": "Jahr"
   },
   {
@@ -1749,7 +1752,8 @@
   },
   {
     "def": "Gesäuerte Milch im Becher, oft mit Früchten",
-    "word": "Joghurt"
+    "word": "Joghurt",
+    "alt": ["Jogurt"]
   },
   {
     "def": "Artist, der Bälle in der Luft hält",
@@ -1816,7 +1820,7 @@
     "word": "Kabel"
   },
   {
-    "def": "Insekt mit harten Flügeldecken, zum Beispiel mit sieben Punkten auf rotem Rücken",
+    "def": "Sechsbeiniges Krabbeltier mit harten Flügeldecken, unter denen es noch Flügel verbirgt",
     "word": "Käfer"
   },
   {
@@ -1884,7 +1888,7 @@
     "word": "Kerze"
   },
   {
-    "def": "Aneinandergereihte Glieder",
+    "def": "Reihe verbundener Metallglieder, die am Fahrrad das Hinterrad antreibt",
     "word": "Kette"
   },
   {
@@ -1924,7 +1928,7 @@
     "word": "Knochen"
   },
   {
-    "def": "Australischer Baumbewohner, der Eukalyptus frisst",
+    "def": "Graues Beuteltier Australiens, das fast den ganzen Tag schläft und Blätter frisst",
     "word": "Koala"
   },
   {
@@ -1980,7 +1984,7 @@
     "word": "Kreide"
   },
   {
-    "def": "Grünes Panzerreptil mit riesigem Maul im Fluss",
+    "def": "Reptil mit Schuppenpanzer und gewaltigem Maul, das reglos im Fluss lauert",
     "word": "Krokodil"
   },
   {
@@ -2000,7 +2004,7 @@
     "word": "Kugel"
   },
   {
-    "def": "Orangefarbene Riesenfrucht zu Halloween",
+    "def": "Riesige orange Beere, aus der man zu Halloween Gesichter schnitzt",
     "word": "Kürbis"
   },
   {
@@ -2156,7 +2160,7 @@
     "word": "Humor"
   },
   {
-    "def": "Hinweis, der einen Verdacht stützt",
+    "def": "Umstand vor Gericht, der auf einen Täter deutet, aber noch kein Beweis ist",
     "word": "Indiz"
   },
   {
@@ -2169,7 +2173,8 @@
   },
   {
     "def": "Scharfe rote Schote",
-    "word": "Chili"
+    "word": "Chili",
+    "alt": ["Chilli"]
   },
   {
     "def": "Rinderhirte im Wilden Westen mit Hut und Lasso",
