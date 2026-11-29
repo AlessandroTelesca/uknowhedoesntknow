@@ -40,7 +40,7 @@
     "word": "Autobahn"
   },
   {
-    "def": "Schmuck, den man ums Handgelenk legt",
+    "def": "Biegsamer Schmuck am Handgelenk aus Leder, Perlen oder Gliedern; Uhren hängen oft daran",
     "word": "Armband"
   },
   {
@@ -236,7 +236,7 @@
     "word": "Bauer"
   },
   {
-    "def": "Reinigungsgerät mit langem Stiel und Borsten zum Kehren",
+    "def": "Langstieliges Gerät aus Reisig oder Borsten zum Fegen; Hexen sollen darauf reiten",
     "word": "Besen"
   },
   {
@@ -252,7 +252,7 @@
     "word": "Blume"
   },
   {
-    "def": "Untere Fläche eines Raums, auf der man läuft",
+    "def": "Fläche unter den Füßen im Zimmer, auf der Teppich oder Parkett liegt; Gegenstück zur Decke",
     "word": "Boden"
   },
   {
@@ -408,7 +408,7 @@
     "word": "Bürokratie"
   },
   {
-    "def": "Gegrillter Imbiss aus Brät im Darm, mit Senf serviert",
+    "def": "Gegrillter Imbiss aus gewürztem Hackfleisch im Darm, mit Senf serviert",
     "word": "Bratwurst"
   },
   {
@@ -476,8 +476,8 @@
     "word": "Clown"
   },
   {
-    "def": "Gepolstertes Sitzmöbel im Wohnzimmer, auf dem man lümmelt",
-    "word": "Couch"
+    "def": "Gemixtes Getränk aus Spirituosen und Saft, oft mit Schirmchen und Strohhalm",
+    "word": "Cocktail"
   },
   {
     "def": "Völliges Durcheinander ohne jede Ordnung",
@@ -492,7 +492,7 @@
     "word": "Chemie"
   },
   {
-    "def": "Elektronischer Rechner mit Tastatur und Maus",
+    "def": "Elektronisches Gerät mit Bildschirm, Tastatur und Maus, an dem man surft und spielt",
     "word": "Computer"
   },
   {
@@ -784,7 +784,7 @@
     "word": "Erbse"
   },
   {
-    "def": "Einbringen des Reifen vom Feld im Spätsommer",
+    "def": "Einholen von Getreide, Obst und Kartoffeln vom Feld, wenn sie reif sind",
     "word": "Ernte"
   },
   {
@@ -852,7 +852,7 @@
     "word": "Epoche"
   },
   {
-    "def": "Hülsenfrucht, die unter der Erde reift und gesalzen geknabbert wird",
+    "def": "Hülsenfrucht, die unterirdisch reift und gesalzen als Knabberei im Schälchen steht",
     "word": "Erdnuss"
   },
   {
@@ -920,7 +920,7 @@
     "word": "Eisberg"
   },
   {
-    "def": "Zweirädriges Gefährt, das man mit Pedalen antreibt und mit Lenker steuert",
+    "def": "Gerät mit Pedalen, Kette und Lenker, das man mit Muskelkraft antreibt",
     "word": "Fahrrad"
   },
   {
@@ -928,7 +928,7 @@
     "word": "Falke"
   },
   {
-    "def": "Buntes Hühnervogel-Männchen mit langem Schwanz, das gejagt wird",
+    "def": "Prächtiger Jagdvogel mit langem Schwanz, dessen Hahn bunt schillernd gefärbt ist",
     "word": "Fasan"
   },
   {
@@ -1068,7 +1068,7 @@
     "word": "Fundbüro"
   },
   {
-    "def": "Verkehrsteilnehmer, der zu Fuß unterwegs ist",
+    "def": "Verkehrsteilnehmer ohne Fahrzeug, der auf dem Bürgersteig läuft",
     "word": "Fußgänger"
   },
   {
@@ -1100,8 +1100,8 @@
     "word": "Flaschenpost"
   },
   {
-    "def": "Kabine an Seilen im Schacht, die Stockwerke verbindet",
-    "word": "Fahrstuhl"
+    "def": "Roter Zylinder im Treppenhaus, dessen Schaum oder Pulver kleine Brände erstickt",
+    "word": "Feuerlöscher"
   },
   {
     "def": "Wirtschaftsunternehmen, in dem Angestellte arbeiten",
@@ -1120,7 +1120,7 @@
     "word": "Fondue"
   },
   {
-    "def": "Großes Schiff für Ladung",
+    "def": "Großes Handelsschiff, das statt Passagieren Ladung über die Meere bringt",
     "word": "Frachter"
   },
   {
@@ -1240,7 +1240,7 @@
     "word": "Geschenk"
   },
   {
-    "def": "Brüder und Schwestern einer Familie zusammen",
+    "def": "Alle Kinder derselben Eltern zusammengenommen",
     "word": "Geschwister"
   },
   {
@@ -1280,7 +1280,7 @@
     "word": "Großvater"
   },
   {
-    "def": "Kleine Höhle, oft mit Tropfsteinen",
+    "def": "Kleiner Felsenraum, oft am Meer, etwa die Blaue auf Capri",
     "word": "Grotte"
   },
   {
@@ -1312,8 +1312,8 @@
     "word": "Gitter"
   },
   {
-    "def": "Kleiner bärtiger Wicht mit roter Mütze, der im Garten steht",
-    "word": "Gnom"
+    "def": "Rotglühende Reste im Kamin oder Grill, wenn die Flammen schon erloschen sind",
+    "word": "Glut"
   },
   {
     "def": "Hartes Gestein, aus dem Küchenarbeitsplatten sein können",
@@ -1400,7 +1400,7 @@
     "word": "Handschuh"
   },
   {
-    "def": "Langohriges Tier, das der Osterbrauch bringt",
+    "def": "Feldtier mit langen Löffeln, das Haken schlägt und im Märchen gegen den Igel läuft",
     "word": "Hase"
   },
   {
@@ -1456,7 +1456,7 @@
     "word": "Hecke"
   },
   {
-    "def": "Wärmespender unter dem Fenster",
+    "def": "Anlage mit Brenner im Keller, die im Winter das ganze Haus wärmt",
     "word": "Heizung"
   },
   {
@@ -1484,7 +1484,7 @@
     "word": "Hocker"
   },
   {
-    "def": "Natürlicher Hohlraum im Fels",
+    "def": "Natürlicher Raum im Fels oder unter der Erde, in dem Bären überwintern",
     "word": "Höhle"
   },
   {
@@ -1572,7 +1572,7 @@
     "word": "Hagebutte"
   },
   {
-    "def": "Fachmann, der mit Geschick Reparaturen erledigt",
+    "def": "Oberbegriff für Berufe wie Maurer, Tischler oder Klempner",
     "word": "Handwerker"
   },
   {
@@ -1584,11 +1584,11 @@
     "word": "Hausmeister"
   },
   {
-    "def": "Metallrippen unter dem Fenster",
+    "def": "Metallrippen unter dem Fenster, durch die warmes Wasser strömt und den Raum wärmt",
     "word": "Heizkörper"
   },
   {
-    "def": "Sehr hohes Gebäude mit vielen Etagen",
+    "def": "Gebäude mit dutzenden Etagen, das weit in den Himmel ragt",
     "word": "Hochhaus"
   },
   {
@@ -1664,11 +1664,11 @@
     "word": "Inventar"
   },
   {
-    "def": "Bewundertes Vorbild, dem Fans nacheifern",
+    "def": "Verehrter Star, dessen Poster Jugendliche an die Wand hängen",
     "word": "Idol"
   },
   {
-    "def": "Vollkommenes Muster, nach dem man strebt",
+    "def": "Gedachtes Höchstmaß an Vollkommenheit, dem man nachstrebt, ohne es je ganz zu erreichen",
     "word": "Ideal"
   },
   {
@@ -1720,7 +1720,7 @@
     "word": "Ironie"
   },
   {
-    "def": "Kurzer Mantel für Übergangszeit",
+    "def": "Kurzes Oberteil mit Ärmeln und Reißverschluss für Frühling und Herbst, kürzer als ein Mantel",
     "word": "Jacke"
   },
   {
@@ -1776,8 +1776,8 @@
     "word": "Jurist"
   },
   {
-    "def": "Kostbarer Edelstein oder Schmuckstück",
-    "word": "Juwel"
+    "def": "Duftender Strauch mit weißen Blüten, nach dem ein beliebter Tee benannt ist",
+    "word": "Jasmin"
   },
   {
     "def": "Händler für Schmuck und Uhren",
@@ -2052,8 +2052,8 @@
     "word": "Ausland"
   },
   {
-    "def": "Zirkuskünstler, der Kunststücke in der Manege zeigt",
-    "word": "Artist"
+    "def": "Wolliges Haustier der Anden mit langem Hals, ein Verwandter des Lamas",
+    "word": "Alpaka"
   },
   {
     "def": "Technisches Gerät; am Telefon das, was man abnimmt",
@@ -2068,16 +2068,16 @@
     "word": "Ausgang"
   },
   {
-    "def": "Blick von oben über die Landschaft",
-    "word": "Aussicht"
+    "def": "Lurch wie Frosch oder Molch, der als Kaulquappe im Wasser beginnt und später an Land lebt",
+    "word": "Amphibie"
   },
   {
     "def": "Intensiver Geschmack und Duft eines Lebensmittels",
     "word": "Aroma"
   },
   {
-    "def": "Süßer Gang am Ende eines Menüs",
-    "word": "Dessert"
+    "def": "Maßeinheit, in der man die Lautstärke angibt",
+    "word": "Dezibel"
   },
   {
     "def": "Schmutz an Schuhen nach dem Spaziergang im Regen",
@@ -2108,15 +2108,15 @@
     "word": "Fassade"
   },
   {
-    "def": "Person am Steuer eines Busses oder Autos",
-    "word": "Fahrer"
+    "def": "Völliger Misserfolg, bei dem alles schiefgeht, zum Beispiel eine verpatzte Premiere",
+    "word": "Fiasko"
   },
   {
-    "def": "Süßes Obst von Baum oder Strauch",
+    "def": "Reifer Teil einer Pflanze mit den Samen darin, etwa Apfel, Kirsche oder Banane",
     "word": "Frucht"
   },
   {
-    "def": "Vertrauter Mensch, auf den man sich verlassen kann",
+    "def": "Mensch, mit dem man eng vertraut ist; das Gegenteil eines Feindes",
     "word": "Freund"
   },
   {
@@ -2128,7 +2128,7 @@
     "word": "Feuerzeug"
   },
   {
-    "def": "Das, was die Waage anzeigt",
+    "def": "Schwere in Kilogramm, die man auf der Waage abliest",
     "word": "Gewicht"
   },
   {
@@ -2140,8 +2140,8 @@
     "word": "Geduld"
   },
   {
-    "def": "Bequeme Fußbekleidung für drinnen",
-    "word": "Hausschuh"
+    "def": "Vorhersage aus dem Stand der Sterne, die in Zeitschriften für jedes Tierkreiszeichen steht",
+    "word": "Horoskop"
   },
   {
     "def": "Rote, weiche Sammelfrucht mit vielen Kügelchen",
@@ -2184,7 +2184,7 @@
     "word": "Cafeteria"
   },
   {
-    "def": "Süße Masse zum Kauen, die Blasen werfen kann",
+    "def": "Süße Masse, die man minutenlang im Mund bewegt, aber nicht schluckt; mit ihr gelingen Blasen",
     "word": "Kaugummi"
   },
   {
@@ -2192,8 +2192,8 @@
     "word": "Kellner"
   },
   {
-    "def": "Weiche Unterlage, auf der der Schädel nachts ruht",
-    "word": "Kopfkissen"
+    "def": "Rohr mit Spiegeln und Glassteinchen, das beim Drehen immer neue bunte Muster zeigt",
+    "word": "Kaleidoskop"
   },
   {
     "def": "Stelle, an der sich zwei Straßen schneiden",
