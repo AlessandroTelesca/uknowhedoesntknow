@@ -42,6 +42,9 @@ import { ZeigUi } from './game/zeig/ui';
 import { AhnungBots } from './game/ahnungslos/bots';
 import { AhnungGame } from './game/ahnungslos/game';
 import { AhnungUi } from './game/ahnungslos/ui';
+import { ErbeBots } from './game/erbe/bots';
+import { ErbeGame } from './game/erbe/game';
+import { ErbeUi } from './game/erbe/ui';
 import { SlfBots } from './game/slf/bots';
 import { SlfGame } from './game/slf/game';
 import { SlfUi } from './game/slf/ui';
@@ -380,6 +383,7 @@ function launch(clock: SharedClock, session: Session | null, startCam: 'wagon' |
   const ahnRoom = { decks: () => roomOpts().decks, cards: roomCards, pidOf };
   const ahnung = new AhnungGame(gameNet, ahnRoom);
   const slf = new SlfGame(gameNet, slfRoom);
+  const erbe = new ErbeGame(gameNet);
   const hostName = () => gameNet.members().find((m) => m.id === gameNet.hostId())?.name || 'der Host';
   const micWarning = () => {
     if (!voice || !voice.roomVoice) return null;
@@ -393,6 +397,12 @@ function launch(clock: SharedClock, session: Session | null, startCam: 'wagon' |
   const zdUi = new ZeigUi(document.body, zeig, members, uiInfo('zeig'));
   const ahUi = new AhnungUi(document.body, ahnung, members, uiInfo('ahnungslos'));
   const slfUi = new SlfUi(document.body, slf, members, uiInfo('slf'));
+  const erbeUi = new ErbeUi(erbe, {
+    host: document.body,
+    seatOf: (id) => members().find((m) => m.id === id)?.seat ?? -1,
+    start: () => startGame('erbe'),
+    hostName,
+  });
   const games: GameEntry[] = [
     {
       id: 'whoami',
@@ -414,6 +424,7 @@ function launch(clock: SharedClock, session: Session | null, startCam: 'wagon' |
     { id: 'zeig', game: zeig, ui: zdUi, bots: botsFor((r, ids) => new ZeigBots(r, ids, zeigRoom)), closeOn: ['done'], fineable: () => zeig.running, board: (id) => zdUi.boardOf(id), gaze: zeig },
     { id: 'ahnungslos', game: ahnung, ui: ahUi, bots: botsFor((r, ids) => new AhnungBots(r, ids, ahnRoom)), closeOn: ['done'], fineable: () => ahnung.cluing, board: (id) => ahUi.boardOf(id), gaze: ahnung },
     { id: 'slf', game: slf, ui: slfUi, bots: botsFor((r, ids) => new SlfBots(r, ids, slfRoom)), closeOn: ['pick', 'write', 'done'], fineable: () => slf.writing, board: (id) => slfUi.boardOf(id) },
+    { id: 'erbe', game: erbe, ui: erbeUi, bots: botsFor((r, ids) => new ErbeBots(r, ids)), closeOn: ['done'], fineable: () => erbe.running && erbe.state?.step !== 'intro' },
   ];
   const entry = (id: GameId | null) => games.find((g) => g.id === id) ?? null;
   const runningGame = () => games.find((g) => g.game.running) ?? null;
@@ -452,7 +463,8 @@ function launch(clock: SharedClock, session: Session | null, startCam: 'wagon' |
           }
         : null,
     deckNote: (id) => {
-      if (id === 'whoami') return null;
+      // "Das Erbe" has its own, unsealed question bank: no deck, no password.
+      if (id === 'whoami' || id === 'erbe') return null;
       if (deckLock.unlocked) return 'Stapel: freigeschaltet';
       const nsfw = roomOpts().decks.includes('nsfw') ? ', NSFW gesperrt' : '';
       return `Stapel: gesperrt (Ersatzstapel${nsfw}) · Passwort: Esc → Eigene Listen`;

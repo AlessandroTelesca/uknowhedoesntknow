@@ -3,7 +3,7 @@
 Browser-Partyspiel für 2 bis 4 Freunde: Ihr sitzt euch in einem viel zu schnellen U-Bahn-Wagen gegenüber,
 draußen rast der Tunnel vorbei, drinnen flackert das Neon, und die Mitreisenden starren aufs Handy.
 Sechs Maps: Hypertrain (der U-Bahn-Wagen), Waschsalon, Bürgeramt, Späti 3 Uhr, WG-Wohnzimmer und Diner. Die Minigames
-sind „Wer bin ich?“, „Sag's anders“, „Gleich gedacht“, „Zeig drauf“, „Ahnungslos“ und „Stadt, Land, Fluss“.
+sind „Wer bin ich?“, „Sag's anders“, „Gleich gedacht“, „Zeig drauf“, „Ahnungslos“, „Stadt, Land, Fluss“ und „Das Erbe“.
 Nur PC, nur Browser, nur private Räume, kein Server.
 
 **Stand: M7 (alle Meilensteine aus dem Auftrag umgesetzt).** Details und offene Fragen: `teamlead/SUPERDOC.md`.
@@ -125,6 +125,25 @@ Leiste vor dem Start (Schreiben/Bilder) oder in den Raum-Einstellungen.
   anderen. Dann pro Kategorie: Bilder über den Köpfen, jeder sagt zu den anderen „zählt / zählt nicht“ (Mehrheit,
   Gleichstand zählt) und wählt das beste Bild (nicht das eigene). 10 pro Bild, das zählt, 5 extra fürs beste.
 - Am Ende eine Tabelle Kategorien × Spieler mit allen Antworten oder Bildern und Punkten.
+
+### Das Erbe
+
+Quizshow nach dem Vorbild der italienischen „L'Eredità“. Ab zwei Spielern, komplett auf Deutsch, mit einem Moderator, der
+per Sprachausgabe durch die Show führt. Seine Lautstärke ist der Regler „Durchsagen“; die Untertitel stehen immer da.
+Die Punkte sind Geld: jeder hat sein **Erbe**, am Ende gewinnt, wer das meiste hat.
+
+- **Aufwärmrunden:** vier Stück, jede mit eigenen Fragen: „Aus Fehlern lernt man“, „1, 2, 3 … das ist es!“,
+  „Die Jahreszahlen“ und „Der Stromschlag“. Antwort tippen und <kbd>Enter</kbd>; Antworten, Felder und Gegner lassen sich
+  auch mit den Zahlen <kbd>1</kbd> bis <kbd>9</kbd> wählen.
+- **Kopf an Kopf** nach jeder Aufwärmrunde: zwei Spieler, eine Definition, die Buchstaben der Lösung erscheinen nach und
+  nach, dazu eine Schachuhr mit 45 Sekunden pro Spieler. Der Sieger nimmt die Hälfte vom Erbe des Verlierers und bekommt
+  10.000 € dazu. Bei vier Spielern scheidet danach der Letzte aus.
+- **Das Triell:** Themenfelder mit Werten zum Aussuchen und eine Überraschung mit 2, 3 oder 4 Antworten
+  (<kbd>2</kbd>, <kbd>3</kbd>, <kbd>4</kbd>). Wer falsch antwortet, gibt die Frage weiter. Am Ende scheidet der Letzte aus.
+  Zu zweit entfällt das Triell.
+- **Das Duell:** 100 Sekunden, verdeckt. Wer am Ende der Uhr dran ist, gewinnt. Der Führende hat einen **Joker**
+  (<kbd>J</kbd>).
+- Die Fragenbank ist eigener, nicht versiegelter Inhalt: es braucht kein Passwort und keinen Stapel.
 
 ### Eigene Listen
 
