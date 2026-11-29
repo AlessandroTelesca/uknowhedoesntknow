@@ -1,7 +1,7 @@
-import { AHNUNG, ZEIG } from '../config';
+import { AHNUNG, ERBE, ZEIG } from '../config';
 import { el } from '../ui/dom';
 
-export type GameId = 'whoami' | 'sags' | 'gleich' | 'zeig' | 'ahnungslos' | 'slf';
+export type GameId = 'whoami' | 'sags' | 'gleich' | 'zeig' | 'ahnungslos' | 'slf' | 'erbe';
 
 export interface GameInfo {
   id: GameId;
@@ -18,6 +18,7 @@ export const GAMES: readonly GameInfo[] = [
   { id: 'zeig', title: 'Zeig drauf', blurb: 'Wer würde am ehesten …? Alle zeigen gleichzeitig, mit dem Blick.', min: ZEIG.minPlayers },
   { id: 'ahnungslos', title: 'Ahnungslos', blurb: 'Alle kennen das Wort, nur einer nicht. Reihum ein Wort dazu, dann: Wer ist ahnungslos?', min: AHNUNG.minPlayers },
   { id: 'slf', title: 'Stadt, Land, Fluss', blurb: 'Ein Buchstabe, sechs Kategorien. Oder: Bilder suchen statt schreiben.', min: 2 },
+  { id: 'erbe', title: 'Das Erbe', blurb: 'Quizshow mit Moderator: Aufwärmrunden, Kopf an Kopf, Triell und das 100-Sekunden-Duell.', min: ERBE.minPlayers },
 ];
 
 /** A game's own switch in the lobby bar (the host picks a mode right before starting). */
