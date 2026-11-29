@@ -77,6 +77,17 @@ describe('Erbe bank: malformed items are dropped, never thrown on', () => {
     expect(parseFile('begriffe', items).map((x) => x.word)).toEqual(['Haus', 'Äpfelchen', 'Strassenbahn']);
   });
 
+  it('begriffe: alt is optional, each spelling follows the same rule as the word', () => {
+    const it = (alt?: unknown) => ({ def: 'd', word: 'Delphin', ...(alt === undefined ? {} : { alt }) });
+    expect(parseFile('begriffe', [it()])[0].alt).toEqual([]);
+    expect(parseFile('begriffe', [it(['Delfin', 'Delphine'])])[0].alt).toEqual(['Delfin', 'Delphine']);
+    expect(parseFile('begriffe', [it(['Del fin'])])).toHaveLength(0);
+    expect(parseFile('begriffe', [it(['Abc'])])).toHaveLength(0);
+    expect(parseFile('begriffe', [it([''])])).toHaveLength(0);
+    expect(parseFile('begriffe', [it('Delfin')])).toHaveLength(0);
+    expect(parseFile('begriffe', [it([1])])).toHaveLength(0);
+  });
+
   it('hundert: alt is optional', () => {
     expect(parseFile('hundert', [{ cat: 'c', q: 'q', a: 'a' }, { cat: 'c', q: 'q', a: 'a', alt: ['b'] }, { cat: 'c', q: 'q' }])).toHaveLength(2);
   });
@@ -182,6 +193,7 @@ describe('Erbe bank: the shipped files', () => {
   it('begriffe: one word of 4 to 12 letters', () => {
     for (const it of bank.begriffe) {
       expect(WORD.test(it.word), `${it.id}: ${it.word}`).toBe(true);
+      for (const a of it.alt) expect(WORD.test(a), `${it.id}: alt ${a}`).toBe(true);
       expect(text(it.def), it.id).toBe(true);
       expect(it.def.toLowerCase().includes(it.word.toLowerCase()), `${it.id}: the definition gives the word away`).toBe(false);
     }

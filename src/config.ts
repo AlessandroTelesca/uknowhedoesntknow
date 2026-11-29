@@ -627,6 +627,14 @@ export const ERBE = {
   kopfLetterMs: 2000,
   kopfBonus: 10000,
   kopfTakeShare: 0.5,
+  /**
+   * Extra clock for the player whose clock starts first. Measured over the real word bank with equal players: the
+   * starter wins only about 31-38 % of the duels (the first clock to run is the first to run out), +2 s
+   * gives about 40 %, +4 s about 48 % (45 s and 30 s clocks alike), +6 s about 57 %.
+   */
+  kopfStarterBonusMs: 4000,
+  /** Passing a word that is not known costs this much of the runner's own clock and brings a new word (same runner). */
+  kopfPassMs: 4000,
   /** "Das Triell": values of the five topic tiles, and of the surprise tile by number of options. */
   triellValues: [10000, 15000, 20000, 25000, 30000],
   triellImprevisto: { 2: 20000, 3: 40000, 4: 60000 },

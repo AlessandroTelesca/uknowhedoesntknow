@@ -204,6 +204,8 @@ export type Intent =
   /** The at-risk player's opponent. */
   | { a: 'opponent'; id: string }
   | { a: 'jolly' }
+  /** Kopf an Kopf: give up the word on screen (costs `ERBE.kopfPassMs`), a new one comes. */
+  | { a: 'pass' }
   /** Host only: end the game. */
   | { a: 'end' };
 
@@ -232,6 +234,7 @@ export function parseIntent(v: unknown): Intent | null {
     case 'opponent':
       return typeof o.id === 'string' && o.id.length > 0 && o.id.length <= 64 ? { a: 'opponent', id: o.id } : null;
     case 'jolly':
+    case 'pass':
     case 'end':
       return { a: o.a };
     default:

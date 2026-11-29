@@ -250,14 +250,16 @@ export class ErbeHost {
     this.enterStage('duell', now);
   }
 
-  /** The one with the least Erbe is out; on a tie the first two of them (table order) have a Kopf an Kopf. */
+  /** The one with the least Erbe is out; on a tie the first two of them (table order) have a Kopf an Kopf, one of the two (seeded) starts. */
   cutNow(now: number): void {
     const act = this.active();
     const min = Math.min(...act.map((p) => this.s.scores[p]));
     const tied = act.filter((p) => this.s.scores[p] === min);
     if (tied.length === 1) return this.eliminate(tied[0], now);
     this.say('tie', { players: `${this.name(tied[0])} und ${this.name(tied[1])}` });
-    startKopf(this, 'tie', tied[0], tied[1], now);
+    // Who starts is a seeded coin, not table order (the starter bonus evens out the rest).
+    const first = this.pickOf([tied[0], tied[1]]);
+    startKopf(this, 'tie', first, first === tied[0] ? tied[1] : tied[0], now);
   }
 
   eliminate(id: string, now: number): void {

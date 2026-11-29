@@ -508,6 +508,49 @@ describe('Das Erbe bots', () => {
     expect([...seen].sort()).toEqual(['b', 'c']);
   });
 
+  it('in the Kopf an Kopf the brain answers with the word if it knows it and passes if not', () => {
+    const it = bank.begriffe[0];
+    const s = { step: 'ask', turn: 'x', phase: 'kopf', q: { id: it.id, kind: 'begriffe', cat: '', text: it.def, clues: [], opts: [], mask: '', at: 0, tried: [] } } as never;
+    const brain = new Brain(bank, mulberry32(5));
+    expect(brain.move(s, 'x', true)).toEqual({ k: 'answer', text: it.word });
+    expect(brain.move(s, 'x', false)).toEqual({ k: 'pass' });
+    expect(brain.move(s, 'y', false)).toBeNull();
+    let passes = 0;
+    for (let i = 0; i < 200; i++) if (brain.move(s, 'x')?.k === 'pass') passes++;
+    expect(passes).toBeGreaterThan(50);
+    expect(passes).toBeLessThan(150);
+  });
+
+  it('a bot that does not know the word passes it after 6 to 12 s, the clock pays for it', async () => {
+    const r = rig(['a', 'b']);
+    // rand 0.99: the bots never know a word, so they pass.
+    const bots = new ErbeBots(r.room, ['b'], { loadBank: r.loadBank, now: r.now, rand: () => 0.99 });
+    r.autopilot('a');
+    await r.start();
+    await flush();
+    let passed = false;
+    let i = 0;
+    let last: { q: string; left: number; runner: string } | null = null;
+    while (r.g.a.running && i++ < 40_000 && !passed) {
+      r.step(250);
+      bots.tick(r.now());
+      const s = r.g.a.state!;
+      if (s.phase !== 'kopf' || s.step !== 'ask' || !s.q) {
+        last = null;
+        continue;
+      }
+      const k = s.kopf!;
+      const cur = { q: s.q.id, left: k.left[k.runner], runner: k.runner };
+      if (last && last.runner === 'b' && cur.runner === 'b' && last.q !== cur.q && cur.left < last.left) {
+        passed = true;
+        expect(last.left - cur.left).toBeGreaterThanOrEqual(ERBE.kopfPassMs);
+        expect(k.left[k.runner]).toBeLessThan(last.left);
+      }
+      last = cur;
+    }
+    expect(passed).toBe(true);
+  });
+
   it('the brain gives right and wrong answers, never an invalid pick', () => {
     const brain = new Brain(bank, mulberry32(5));
     const q = (kind: string, id: string, opts: string[] = []) => ({ id, kind, cat: '', text: '', clues: [], opts, mask: '', at: 0, tried: [] as number[] });

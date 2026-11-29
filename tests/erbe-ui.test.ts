@@ -4,6 +4,7 @@ import type { ErbeState } from '../src/game/erbe/types';
 import {
   actorOf,
   canJolly,
+  canPass,
   cluePoints,
   digitOf,
   duellLeft,
@@ -222,6 +223,17 @@ describe('who types and who may act', () => {
     const d = { first: 'a', second: 'b', holder: 'a', jolly: 'a', steal: false, left: 1, since: 0, last: null };
     expect(typingNow(base({ phase: 'duell', duell: d }), 'a')).toBe(true);
     expect(typingNow(base({ phase: 'triell', triell: triell('answer') }), 'a')).toBe(false);
+  });
+  it('lets only the runner of the clock pass, while a word is up', () => {
+    const s = base({ phase: 'kopf', turn: null, kopf: kopf({ runner: 'b' }) });
+    expect(canPass(s, 'b')).toBe(true);
+    expect(canPass(s, 'a')).toBe(false);
+    expect(canPass({ ...s, step: 'reveal' }, 'b')).toBe(false);
+    expect(canPass({ ...s, step: 'intro' }, 'b')).toBe(false);
+    expect(canPass({ ...s, q: null }, 'b')).toBe(false);
+    expect(canPass({ ...s, out: ['b'] }, 'b')).toBe(false);
+    expect(canPass(base(), 'a')).toBe(false);
+    expect(canPass(null, 'a')).toBe(false);
   });
   it('allows the Jolly only for its owner on a fresh question', () => {
     const d = { first: 'a', second: 'b', holder: 'a', jolly: 'a', steal: false, left: 1, since: 0, last: null };

@@ -143,6 +143,11 @@ export function typingNow(s: ErbeState | null, me: string): boolean {
   return scr === 'fehler' || scr === 'hinweise' || scr === 'kopf' || scr === 'duell';
 }
 
+/** Whether the word on screen can be passed: the runner of the Kopf an Kopf clock, while a word is up. Tab in the answer box does it. */
+export function canPass(s: ErbeState | null, me: string): boolean {
+  return !!s && s.phase === 'kopf' && s.step === 'ask' && !!s.q && s.kopf?.runner === me && s.players.includes(me) && !s.out.includes(me);
+}
+
 /** Whether the Jolly can be played: it is mine, the question is fresh (not a steal) and it is my turn. */
 export function canJolly(s: ErbeState | null, me: string): boolean {
   const d = s?.duell;
@@ -225,7 +230,7 @@ const RULES: Partial<Record<Phase, string>> = {
   hinweise: `Zu einem Thema erscheinen nach und nach bis zu drei Hinweise. Je früher du es errätst, desto mehr gibt es: ${ERBE.hinweisePoints.map(euro).join(', ')}.`,
   jahre: 'Wann ist es passiert? Wähle aus vier Jahreszahlen die richtige.',
   schlag: 'Neun Antworten, eine davon ist die richtige. Genau die willst du nicht erwischen: Sie gibt den Stromschlag.',
-  kopf: `Ein Begriff wird gesucht, alle ${Math.round(ERBE.kopfLetterMs / 1000)} Sekunden erscheint ein weiterer Buchstabe. Es läuft immer die Uhr des Spielers, der am Zug ist.`,
+  kopf: `Ein Begriff wird gesucht, alle ${Math.round(ERBE.kopfLetterMs / 1000)} Sekunden erscheint ein weiterer Buchstabe. Es läuft immer die Uhr des Spielers, der am Zug ist. Wer ein Wort nicht kennt, kann passen (−${Math.round(ERBE.kopfPassMs / 1000)} Sekunden). Wer beginnt, bekommt ${Math.round(ERBE.kopfStarterBonusMs / 1000)} Sekunden extra.`,
   triell: 'Wähle ein Thema. Jede Frage hat vier Antworten, wer danebenliegt, gibt die Frage weiter.',
   duell: `Eine gemeinsame Uhr läuft ${Math.round(ERBE.duellClockMs / 1000)} Sekunden. Wer richtig antwortet, bleibt dran, bei einer falschen Antwort darf der Gegner kontern. Der Führende hat einen Joker.`,
 };
@@ -254,6 +259,7 @@ export interface ErbeGameView {
   count(n: 2 | 3 | 4): void;
   opponent(id: string): void;
   jolly(): void;
+  pass(): void;
   endGame(): void;
 }
 
@@ -336,6 +342,11 @@ export class ErbeUi implements GameUi {
     // Typed keys belong to the input: neither a global shortcut nor the mouse-look keys see them.
     this.input.addEventListener('keydown', (e) => {
       if (e.key !== 'Escape') e.stopPropagation();
+      // Tab passes the word in the Kopf an Kopf (Shift+Tab still leaves the box).
+      if (e.key === 'Tab' && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey && canPass(this.game.state, this.me())) {
+        e.preventDefault();
+        this.pass();
+      }
     });
 
     this.head.append(this.eyebrow, this.timer);
@@ -454,6 +465,12 @@ export class ErbeUi implements GameUi {
       // A wrong word stays in the box so it can be corrected; a right one ends the word anyway.
       this.input.select();
     } else this.input.value = '';
+  }
+
+  private pass(): void {
+    if (!canPass(this.game.state, this.me())) return;
+    this.prime();
+    this.game.pass();
   }
 
   private act(a: ErbeAction): void {
@@ -611,7 +628,15 @@ export class ErbeUi implements GameUi {
     const me = this.me();
     if (canJolly(s, me)) this.foot.append(this.btn('Joker einsetzen [J]', () => this.game.jolly(), 'big'));
     else if (s.phase === 'duell' && s.step === 'ask' && s.duell?.jolly === me) this.foot.append(el('span', 'note', 'Dein Joker: gleich, bei der nächsten neuen Frage.'));
-    if (typingNow(s, me)) this.foot.append(el('span', 'note', 'Eingabetaste zum Absenden'));
+    if (canPass(s, me)) {
+      const secs = Math.round(ERBE.kopfPassMs / 1000);
+      const pass = this.btn(`Passen (−${secs} s)`, () => this.pass(), 'small');
+      pass.title = 'Neues Wort, kostet Zeit (Tab)';
+      // The mouse must not take the focus (and the cursor) out of the answer box.
+      pass.addEventListener('mousedown', (e) => e.preventDefault());
+      this.foot.append(pass);
+    }
+    if (typingNow(s, me)) this.foot.append(el('span', 'note', canPass(s, me) ? 'Eingabetaste zum Absenden, Tab zum Passen' : 'Eingabetaste zum Absenden'));
     if (this.game.isHost()) {
       const end = el('button', 'btn small ghost danger er-end', this.endAsk ? 'Wirklich beenden?' : 'Spiel beenden');
       end.type = 'button';

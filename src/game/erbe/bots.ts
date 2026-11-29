@@ -8,6 +8,9 @@ import type { ErbeState } from './types';
 export const KNOWS = 0.55;
 /** How often the holder of the Jolly plays it when a new Duell question comes. */
 export const JOLLY_RATE = 0.06;
+/** A bot that does not know the word in the Kopf an Kopf passes it after this long (min, spread), instead of waiting for the letters. */
+export const PASS_MIN_MS = 6000;
+export const PASS_SPREAD_MS = 6000;
 
 /** What a bot does, through the public methods of `ErbeGame`. */
 export type Move =
@@ -16,7 +19,8 @@ export type Move =
   | { k: 'tile'; i: number }
   | { k: 'count'; n: 2 | 3 | 4 }
   | { k: 'opponent'; id: string }
-  | { k: 'jolly' };
+  | { k: 'jolly' }
+  | { k: 'pass' };
 
 export function play(game: ErbeGame, m: Move): void {
   switch (m.k) {
@@ -32,6 +36,8 @@ export function play(game: ErbeGame, m: Move): void {
       return game.opponent(m.id);
     case 'jolly':
       return game.jolly();
+    case 'pass':
+      return game.pass();
   }
 }
 
@@ -87,14 +93,21 @@ export class Brain {
     return pickOf(wrong.length ? wrong : free, this.rand);
   }
 
-  /** The move of `me` in `s`, or null when it is not their turn (or the bot cannot tell what to do). */
-  move(s: ErbeState, me: string): Move | null {
+  /**
+   * The move of `me` in `s`, or null when it is not their turn (or the bot cannot tell what to do). `know` says whether
+   * the bot knows the word of the Kopf an Kopf (it decides for itself when omitted): if not, it passes.
+   */
+  move(s: ErbeState, me: string, know: boolean = this.rand() < KNOWS): Move | null {
     if (s.step !== 'ask' || s.turn !== me || s.phase === 'done') return null;
     const q = s.q;
     switch (s.phase) {
-      case 'fehler':
-      case 'hinweise':
       case 'kopf': {
+        const it = q ? this.byId.get(q.id) : undefined;
+        if (!it || !('word' in it)) return null;
+        return know ? { k: 'answer', text: it.word } : { k: 'pass' };
+      }
+      case 'fehler':
+      case 'hinweise': {
         const text = this.typed(s);
         return text === null ? null : { k: 'answer', text };
       }
@@ -156,6 +169,7 @@ export function situation(s: ErbeState): string {
     s.triell?.passed.length,
     s.kopf?.runner,
     s.kopf?.miss,
+    s.kopf && s.kopf.left[s.kopf.runner],
     s.duell?.steal,
     s.duell?.holder,
   ].join('|');
@@ -170,7 +184,7 @@ export interface ErbeBotOptions extends ErbeDeps {
  * a human-like pause, only on their own turn. They load the bank themselves (to look answers up) and wait for it.
  */
 export class ErbeBots {
-  private bots: { game: ErbeGame; wait: number; key: string }[] = [];
+  private bots: { game: ErbeGame; wait: number; key: string; know: boolean }[] = [];
   private brain: Brain | null = null;
   private rand: () => number;
 
@@ -180,7 +194,7 @@ export class ErbeBots {
     opts: ErbeBotOptions = {},
   ) {
     this.rand = opts.rand ?? Math.random;
-    for (const id of ids) this.bots.push({ game: new ErbeGame(room.net(id), opts), wait: 0, key: '' });
+    for (const id of ids) this.bots.push({ game: new ErbeGame(room.net(id), opts), wait: 0, key: '', know: true });
     (opts.loadBank ?? loadRealBank)().then(
       (b) => (this.brain = new Brain(b, this.rand)),
       () => undefined,
@@ -196,11 +210,12 @@ export class ErbeBots {
       const key = situation(s);
       if (key !== b.key) {
         b.key = key;
-        b.wait = now + thinkMs(s, this.rand);
+        b.know = this.rand() < KNOWS;
+        b.wait = now + (s.phase === 'kopf' && !b.know ? PASS_MIN_MS + this.rand() * PASS_SPREAD_MS : thinkMs(s, this.rand));
       }
       if (now < b.wait) continue;
       b.wait = Infinity;
-      const m = this.brain.move(s, b.game.selfId);
+      const m = this.brain.move(s, b.game.selfId, b.know);
       if (m) play(b.game, m);
     }
   }
