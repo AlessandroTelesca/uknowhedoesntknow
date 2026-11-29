@@ -52,10 +52,11 @@ export interface TriellItem extends Base {
   wrong: [string, string, string];
 }
 
-/** "Kopf an Kopf": a definition and its word (letters only, 4 to 12). */
+/** "Kopf an Kopf": a definition and its word (letters only, 4 to 12). `alt`: other accepted spellings (same rule), e.g. Delfin / Delphin; the mask and the reveal show `word`. */
 export interface BegriffeItem extends Base {
   def: string;
   word: string;
+  alt: string[];
 }
 
 /** "Das Duell" (100 Sekunden). */
@@ -157,7 +158,8 @@ const PARSERS: { [K in Kind]: Parser<Bank[K][number]> } = {
   begriffe(o, id) {
     const def = str(o.def);
     const word = str(o.word);
-    return def && word && WORD.test(word) ? { id, def, word } : null;
+    const alt = alts(o.alt);
+    return def && word && WORD.test(word) && alt && alt.every((a) => WORD.test(a)) ? { id, def, word, alt } : null;
   },
   hundert(o, id) {
     const cat = str(o.cat);

@@ -630,11 +630,11 @@ describe('Erbe: Kopf an Kopf', () => {
     return { h, a: st(h).kopf!.first, b: st(h).kopf!.second, t };
   };
 
-  it('starts the at-risk player with a full clock for each, the first letter shown', () => {
+  it('starts the at-risk player with a full clock (plus the starter bonus) for each, the first letter shown', () => {
     const { h, a, b, t } = duel();
     const k = st(h).kopf!;
     expect(k).toMatchObject({ kind: 'warm', runner: a, since: t });
-    expect(k.left).toEqual({ [a]: ERBE.kopfClockMs, [b]: ERBE.kopfClockMs });
+    expect(k.left).toEqual({ [a]: ERBE.kopfClockMs + ERBE.kopfStarterBonusMs, [b]: ERBE.kopfClockMs });
     expect(st(h).turn).toBe(a);
     const it = h.item('begriffe', st(h).q!.id)!;
     expect(st(h).q!.text).toBe(it.def);
@@ -684,7 +684,7 @@ describe('Erbe: Kopf an Kopf', () => {
     const k = st(h).kopf!;
     expect(k.runner).toBe(b);
     expect(st(h).turn).toBe(b);
-    expect(k.left[a]).toBe(ERBE.kopfClockMs - 7000);
+    expect(k.left[a]).toBe(ERBE.kopfClockMs + ERBE.kopfStarterBonusMs - 7000);
     expect(k.left[b]).toBe(ERBE.kopfClockMs);
     expect(k.since).toBe(t + 7000);
     expect(st(h).q!.id).not.toBe(first);
@@ -700,12 +700,166 @@ describe('Erbe: Kopf an Kopf', () => {
   });
 
   it('long words forgive one slip, short ones none', () => {
-    const lng: Bank = { ...BANK, begriffe: [{ id: 'begriffe-9#0', def: 'lang', word: 'Schmetterling' }] };
+    const lng: Bank = { ...BANK, begriffe: [{ id: 'begriffe-9#0', def: 'lang', word: 'Schmetterling', alt: [] }] };
     const h = mk(2, lng);
     const t = wait(h, T0, (s) => s.phase === 'kopf' && s.step === 'ask');
     const a = st(h).kopf!.first;
     expect(act(h, a, { a: 'answer', text: 'Schmetterlxng' }, t + 5)).toBe(true);
     expect(st(h).kopf!.runner).not.toBe(a);
+  });
+
+  it('the starter bonus is on the starter clock only, in warm duels and in the tiebreak', () => {
+    expect(ERBE.kopfStarterBonusMs).toBeGreaterThan(0);
+    for (const kind of ['warm', 'tie'] as const) {
+      const { h, a, b } = duel(kind);
+      const clock = kind === 'tie' ? ERBE.kopfTieClockMs : ERBE.kopfClockMs;
+      expect(st(h).kopf!.left[a], kind).toBe(clock + ERBE.kopfStarterBonusMs);
+      expect(st(h).kopf!.left[b], kind).toBe(clock);
+    }
+  });
+
+  it('the tiebreak starter is one of the tied two, varies with the seed and is seeded', () => {
+    const starter = (seed: number) => {
+      const h = mk(4, BANK, seed);
+      const [a, b, c, d] = st(h).players;
+      st(h).scores = { [a]: 5000, [b]: 0, [c]: 0, [d]: 9000 };
+      st(h).warmLeft = [];
+      h.nextWarm(T0);
+      const k = st(h).kopf!;
+      expect([k.first, k.second].sort()).toEqual([b, c].sort());
+      expect(k.runner).toBe(k.first);
+      return k.first === b ? 'first of the tied' : 'second of the tied';
+    };
+    const firsts = new Set<string>();
+    for (let seed = 1; seed <= 30; seed++) firsts.add(starter(seed));
+    expect(firsts.size).toBe(2);
+    expect(starter(5)).toBe(starter(5));
+  });
+
+  describe('passing', () => {
+    it('costs the pass time, keeps the runner, brings a new word with a fresh mask, resets the miss count', () => {
+      const { h, a, t } = duel();
+      const q0 = st(h).q!;
+      const w0 = h.item('begriffe', q0.id)!.word;
+      act(h, a, { a: 'answer', text: 'Qqqq' }, t + 100);
+      expect(st(h).kopf!.miss).toBe(1);
+      h.tick(t + 5000);
+      expect(st(h).q!.mask).not.toBe(maskOf(w0, st(h).kopf!.order, 1));
+      expect(act(h, a, { a: 'pass' }, t + 6000)).toBe(true);
+      const k = st(h).kopf!;
+      expect(k.runner).toBe(a);
+      expect(st(h).turn).toBe(a);
+      expect(k.left[a]).toBe(ERBE.kopfClockMs + ERBE.kopfStarterBonusMs - 6000 - ERBE.kopfPassMs);
+      expect(k.since).toBe(t + 6000);
+      expect(k.miss).toBe(0);
+      expect(k.last).toEqual({ word: w0, by: a, ok: false });
+      const q1 = st(h).q!;
+      expect(q1.id).not.toBe(q0.id);
+      expect(q1.at).toBe(t + 6000);
+      const w1 = h.item('begriffe', q1.id)!.word;
+      expect(q1.mask).toBe(w1[0] + '_'.repeat(w1.length - 1));
+      expect(st(h).step).toBe('ask');
+      // The clock runs on from the pass: what is left now is all there is.
+      h.tick(t + 6000 + k.left[a] - 1);
+      expect(st(h).step).toBe('ask');
+      h.tick(t + 6000 + k.left[a]);
+      expect(st(h).step).toBe('reveal');
+    });
+
+    it('is undoable: the clock, the word and the runner come back', () => {
+      const { h, a, t } = duel();
+      const q0 = st(h).q!.id;
+      act(h, a, { a: 'pass' }, t + 3000);
+      expect(h.canUndo).toBe(true);
+      expect(st(h).q!.id).not.toBe(q0);
+      expect(h.undo(t + 3500)).toBe(true);
+      const k = st(h).kopf!;
+      expect(k.runner).toBe(a);
+      expect(k.left[a]).toBe(ERBE.kopfClockMs + ERBE.kopfStarterBonusMs);
+      // The clock runs on as it did at the pass: 3 s were gone when the pass came.
+      expect(k.since).toBe(t + 500);
+      expect(k.left[a] - (t + 3500 - k.since)).toBe(ERBE.kopfClockMs + ERBE.kopfStarterBonusMs - 3000);
+      expect(st(h).step).toBe('ask');
+      expect(st(h).q).not.toBeNull();
+    });
+
+    it('a pass that empties the clock loses the duel like a timeout; one more millisecond of clock does not', () => {
+      const edge = (extra: number) => {
+        const d = duel();
+        const word = h2word(d.h);
+        const ok = act(d.h, d.a, { a: 'pass' }, d.t + ERBE.kopfClockMs + ERBE.kopfStarterBonusMs - ERBE.kopfPassMs - extra);
+        return { ...d, word, ok };
+      };
+      const h2word = (h: ErbeHost) => h.item('begriffe', st(h).q!.id)!.word;
+      const alive = edge(1);
+      expect(alive.ok).toBe(true);
+      expect(st(alive.h).step).toBe('ask');
+      expect(st(alive.h).kopf!.left[alive.a]).toBe(1);
+      const dead = edge(0);
+      expect(dead.ok).toBe(true);
+      expect(st(dead.h).step).toBe('reveal');
+      expect(st(dead.h).kopf!.result).toMatchObject({ winner: dead.b, loser: dead.a });
+      expect(st(dead.h).kopf!.left[dead.a]).toBe(0);
+      expect(st(dead.h).kopf!.last).toEqual({ word: dead.word, by: dead.a, ok: false });
+      expect(st(dead.h).says.some((x) => x.kind === 'timeout' && x.args.answer === dead.word)).toBe(true);
+      expect(st(dead.h).says.at(-1)!.kind).toBe('kopfWin');
+      // Undo takes the lost duel back.
+      expect(dead.h.undo(dead.t + 60000)).toBe(true);
+      expect(st(dead.h).step).toBe('ask');
+      expect(st(dead.h).kopf!.runner).toBe(dead.a);
+    });
+
+    it('is refused from the other player, during the intro and outside the Kopf an Kopf', () => {
+      const { h, a, b, t } = duel();
+      const before0 = JSON.stringify(st(h));
+      expect(act(h, b, { a: 'pass' }, t + 10)).toBe(false);
+      expect(JSON.stringify(st(h))).toBe(before0);
+      expect(st(h).kopf!.left[a]).toBe(ERBE.kopfClockMs + ERBE.kopfStarterBonusMs);
+      const g = mk(4);
+      const [x, y] = st(g).players;
+      st(g).phase = 'risk';
+      st(g).step = 'ask';
+      st(g).turn = x;
+      st(g).risk = x;
+      st(g).deadline = T0 + 60000;
+      act(g, x, { a: 'opponent', id: y }, T0);
+      expect(st(g).step).toBe('intro');
+      expect(act(g, x, { a: 'pass' }, T0 + 10)).toBe(false);
+      const w = mk(2);
+      const t2 = wait(w, T0, (s) => s.step === 'ask');
+      const before = JSON.stringify(st(w));
+      expect(act(w, st(w).turn!, { a: 'pass' }, t2)).toBe(false);
+      expect(JSON.stringify(st(w))).toBe(before);
+    });
+
+    it('survives a new host (fromState) and a reload (replace)', () => {
+      const { h, a, b, t } = duel();
+      act(h, a, { a: 'pass' }, t + 1000);
+      const h2 = ErbeHost.fromState(st(h), BANK, t + 2000);
+      const left = st(h2).kopf!.left[a];
+      expect(act(h2, a, { a: 'pass' }, t + 2500)).toBe(true);
+      expect(st(h2).kopf!.left[a]).toBe(left - 500 - ERBE.kopfPassMs);
+      expect(h2.replace(a, 'z')).toBe(true);
+      expect(st(h2).kopf!.runner).toBe('z');
+      expect(act(h2, 'z', { a: 'pass' }, t + 3000)).toBe(true);
+      expect(act(h2, b, { a: 'pass' }, t + 3001)).toBe(false);
+    });
+
+    it('parseIntent knows it', () => {
+      expect(parseIntent({ a: 'pass' })).toEqual({ a: 'pass' });
+    });
+  });
+
+  it('accepts the alternative spellings of a word, the mask goes by the main one', () => {
+    const one = (alt: string[]): Bank => ({ ...BANK, begriffe: [{ id: 'begriffe-9#0', def: 'Zweirad ohne Motor', word: 'Fahrrad', alt }] });
+    for (const [alt, typed, ok] of [[['Velo'], 'velo', true], [['Velo'], 'Fahrrad', true], [[], 'Velo', false], [['Velo'], 'Auto', false]] as const) {
+      const h = mk(2, one([...alt]));
+      const t = wait(h, T0, (s) => s.phase === 'kopf' && s.step === 'ask');
+      const a = st(h).kopf!.first;
+      act(h, a, { a: 'answer', text: typed }, t + 5);
+      expect(st(h).kopf!.runner !== a, `${alt} ${typed}`).toBe(ok);
+      expect(st(h).q!.mask.length).toBe(7);
+    }
   });
 
   it('the money: the winner takes half the loser’s Erbe rounded down to 1,000, plus the bonus', () => {
@@ -725,7 +879,9 @@ describe('Erbe: Kopf an Kopf', () => {
   it('the one who runs out first loses even if they are the starter; the word they missed is shown', () => {
     const { h, a, b, t } = duel();
     const word = right(h);
-    h.tick(t + ERBE.kopfClockMs);
+    h.tick(t + ERBE.kopfClockMs + ERBE.kopfStarterBonusMs - 1);
+    expect(st(h).step).toBe('ask');
+    h.tick(t + ERBE.kopfClockMs + ERBE.kopfStarterBonusMs);
     expect(st(h).kopf!.result).toMatchObject({ winner: b, loser: a });
     expect(st(h).kopf!.last).toEqual({ word, by: a, ok: false });
     expect(st(h).says.some((x) => x.kind === 'timeout' && x.args.answer === word)).toBe(true);
@@ -741,7 +897,7 @@ describe('Erbe: Kopf an Kopf', () => {
     void t2;
   });
 
-  it('the tiebreak: 30 s clocks, the first two tied in table order, the loser is out, no money moves', () => {
+  it('the tiebreak: 30 s clocks, two of the tied start (seeded), the loser is out, no money moves', () => {
     const h = mk(4);
     const [a, b, c, d] = st(h).players;
     st(h).scores = { [a]: 5000, [b]: 0, [c]: 0, [d]: 9000 };
@@ -749,19 +905,23 @@ describe('Erbe: Kopf an Kopf', () => {
     st(h).warmLeft = [];
     st(h).phase = 'kopf';
     h.nextWarm(T0);
-    expect(st(h).kopf).toMatchObject({ kind: 'tie', first: b, second: c });
+    // Which of the two starts is seeded, not table order.
+    const k0 = st(h).kopf!;
+    expect(k0.kind).toBe('tie');
+    expect([k0.first, k0.second].sort()).toEqual([b, c]);
+    const [w, l] = [k0.first, k0.second];
     expect(st(h).says.map((x) => x.kind).slice(-2)).toEqual(['tie', 'intro']);
     expect(st(h).says.at(-2)!.args).toEqual({ players: `${NAMES[b]} und ${NAMES[c]}` });
     const t = wait(h, T0, (s) => s.step === 'ask');
-    expect(st(h).kopf!.left).toEqual({ [b]: ERBE.kopfTieClockMs, [c]: ERBE.kopfTieClockMs });
-    act(h, b, { a: 'answer', text: right(h) }, t + 500);
+    expect(st(h).kopf!.left).toEqual({ [w]: ERBE.kopfTieClockMs + ERBE.kopfStarterBonusMs, [l]: ERBE.kopfTieClockMs });
+    act(h, w, { a: 'answer', text: right(h) }, t + 500);
     h.tick(t + 500 + ERBE.kopfTieClockMs);
-    expect(st(h).kopf!.result).toEqual({ winner: b, loser: c, amount: 0 });
+    expect(st(h).kopf!.result).toEqual({ winner: w, loser: l, amount: 0 });
     expect(st(h).scores).toEqual({ [a]: 5000, [b]: 0, [c]: 0, [d]: 9000 });
     wait(h, t, (s) => s.phase === 'cut');
-    expect(st(h).out).toEqual([c]);
-    expect(st(h).cut).toBe(c);
-    expect(st(h).says.at(-1)).toMatchObject({ kind: 'cut', args: { player: NAMES[c] } });
+    expect(st(h).out).toEqual([l]);
+    expect(st(h).cut).toBe(l);
+    expect(st(h).says.at(-1)).toMatchObject({ kind: 'cut', args: { player: NAMES[l] } });
     wait(h, t, (s) => s.phase !== 'cut');
     // Three left: on to the Triell.
     expect(st(h).phase).toBe('triell');

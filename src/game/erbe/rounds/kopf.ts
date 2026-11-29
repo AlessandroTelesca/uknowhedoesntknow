@@ -19,6 +19,7 @@ function visibleAt(len: number, at: number, now: number): number {
   return Math.min(Math.max(1, len - 1), 1 + Math.floor(Math.max(0, now - at) / ERBE.kopfLetterMs));
 }
 
+/** `a` starts: their clock runs first and gets `kopfStarterBonusMs` on top (starting first is a measurable disadvantage). */
 export function startKopf(h: ErbeHost, kind: 'warm' | 'tie', a: string, b: string, now: number): void {
   const s = h.s;
   const clock = kind === 'tie' ? ERBE.kopfTieClockMs : ERBE.kopfClockMs;
@@ -30,7 +31,7 @@ export function startKopf(h: ErbeHost, kind: 'warm' | 'tie', a: string, b: strin
   s.reveal = null;
   s.warm = null;
   s.cut = null;
-  s.kopf = { kind, first: a, second: b, left: { [a]: clock, [b]: clock }, runner: a, since: now, order: [], len: 0, miss: 0, last: null, result: null };
+  s.kopf = { kind, first: a, second: b, left: { [a]: clock + ERBE.kopfStarterBonusMs, [b]: clock }, runner: a, since: now, order: [], len: 0, miss: 0, last: null, result: null };
   h.say('intro', { game: 'kopf' });
 }
 
@@ -77,10 +78,19 @@ export function kopfIntent(h: ErbeHost, from: string, i: Intent, now: number): b
   const s = h.s;
   const k = s.kopf!;
   const q = s.q;
-  if (i.a !== 'answer' || from !== k.runner || !q) return false;
+  if ((i.a !== 'answer' && i.a !== 'pass') || from !== k.runner || !q) return false;
   const it = h.item('begriffe', q.id);
   if (!it) return false;
-  if (!matches(i.text, it.word, [], { tight: true })) {
+  if (i.a === 'pass') {
+    h.snap(now);
+    k.left[from] = clockLeft(h, now) - ERBE.kopfPassMs;
+    k.since = now;
+    k.last = { word: it.word, by: from, ok: false };
+    if (k.left[from] <= 0) timeUp(h, now);
+    else present(h, now);
+    return true;
+  }
+  if (!matches(i.text, it.word, it.alt, { tight: true })) {
     // Unlimited guesses: a miss changes nothing but the counter the screen shakes on.
     k.miss++;
     return true;
@@ -103,13 +113,7 @@ export function kopfTick(h: ErbeHost, now: number): boolean {
   if (!q) return false;
   if (clockLeft(h, now) <= 0) {
     h.snap(now);
-    const loser = k.runner;
-    const winner = loser === k.first ? k.second : k.first;
-    const it = h.item('begriffe', q.id);
-    k.left[loser] = 0;
-    k.last = { word: it?.word ?? '', by: loser, ok: false };
-    h.say('timeout', { player: h.name(loser), answer: it?.word ?? '' });
-    end(h, winner, loser, now, true);
+    timeUp(h, now);
     return true;
   }
   const it = h.item('begriffe', q.id);
@@ -118,6 +122,18 @@ export function kopfTick(h: ErbeHost, now: number): boolean {
   if (mask === q.mask) return false;
   q.mask = mask;
   return true;
+}
+
+/** The runner's clock is empty (ran out, or a pass cost the rest): they lose the duel. */
+function timeUp(h: ErbeHost, now: number): void {
+  const k = h.s.kopf!;
+  const loser = k.runner;
+  const winner = loser === k.first ? k.second : k.first;
+  const it = h.s.q ? h.item('begriffe', h.s.q.id) : undefined;
+  k.left[loser] = 0;
+  k.last = { word: it?.word ?? '', by: loser, ok: false };
+  h.say('timeout', { player: h.name(loser), answer: it?.word ?? '' });
+  end(h, winner, loser, now, true);
 }
 
 /** The duel is decided. `settle` is false when the loser left: nothing to take from them. */

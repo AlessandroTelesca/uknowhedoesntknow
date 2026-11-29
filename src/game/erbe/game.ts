@@ -117,6 +117,11 @@ export class ErbeGame implements PlayableGame {
     this.toHost({ a: 'jolly' });
   }
 
+  /** Kopf an Kopf: pass the word on screen (costs time from the own clock), a new word comes. */
+  pass(): void {
+    this.toHost({ a: 'pass' });
+  }
+
   /** Host only (the host's rules ignore anyone else): end the game, the leader wins. */
   endGame(): void {
     this.toHost({ a: 'end' });
