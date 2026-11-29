@@ -22,21 +22,21 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Der Birne fällt nicht weit vom Stamm.",
+    "wrong": "Der Pilz fällt nicht weit vom Stamm.",
     "right": "Der Apfel fällt nicht weit vom Stamm.",
     "answer": "Apfel",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Aller Anhang ist schwer.",
+    "wrong": "Aller Montag ist schwer.",
     "right": "Aller Anfang ist schwer.",
     "answer": "Anfang",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Ohne Fleiß kein Reis.",
+    "wrong": "Ohne Fleiß kein Kuchen.",
     "right": "Ohne Fleiß kein Preis.",
     "answer": "Preis",
     "alt": []
@@ -64,7 +64,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Eile mit Beile.",
+    "wrong": "Eile mit Pudding.",
     "right": "Eile mit Weile.",
     "answer": "Weile",
     "alt": []
@@ -78,28 +78,28 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Gelegenheit macht Liebe.",
+    "wrong": "Gelegenheit macht Kekse.",
     "right": "Gelegenheit macht Diebe.",
     "answer": "Diebe",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Lügen haben kurze Leine.",
+    "wrong": "Lügen haben kurze Haare.",
     "right": "Lügen haben kurze Beine.",
     "answer": "Beine",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Ein Glück kommt selten allein.",
+    "wrong": "Ein Paket kommt selten allein.",
     "right": "Ein Unglück kommt selten allein.",
     "answer": "Unglück",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Ente gut, alles gut.",
+    "wrong": "Dessert gut, alles gut.",
     "right": "Ende gut, alles gut.",
     "answer": "Ende",
     "alt": []
@@ -120,7 +120,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Der frühe Vogel fängt den Turm.",
+    "wrong": "Der frühe Vogel fängt den Bus.",
     "right": "Der frühe Vogel fängt den Wurm.",
     "answer": "Wurm",
     "alt": []
@@ -130,7 +130,10 @@
     "wrong": "Wer den Pfeffer nicht ehrt, ist des Talers nicht wert.",
     "right": "Wer den Pfennig nicht ehrt, ist des Talers nicht wert.",
     "answer": "Pfennig",
-    "alt": []
+    "alt": [
+      "Groschen",
+      "Cent"
+    ]
   },
   {
     "cat": "Sprichwort",
@@ -141,7 +144,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Gut Ding will Weine haben.",
+    "wrong": "Gut Ding will Kaffee haben.",
     "right": "Gut Ding will Weile haben.",
     "answer": "Weile",
     "alt": []
@@ -151,7 +154,9 @@
     "wrong": "Keine Rose ohne Dosen.",
     "right": "Keine Rose ohne Dornen.",
     "answer": "Dornen",
-    "alt": []
+    "alt": [
+      "Stacheln"
+    ]
   },
   {
     "cat": "Sprichwort",
@@ -162,7 +167,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Was Hähnchen nicht lernt, lernt Hans nimmermehr.",
+    "wrong": "Was Fritzchen nicht lernt, lernt Hans nimmermehr.",
     "right": "Was Hänschen nicht lernt, lernt Hans nimmermehr.",
     "answer": "Hänschen",
     "alt": []
@@ -204,7 +209,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Nach Reigen folgt Sonnenschein.",
+    "wrong": "Nach Dienstag folgt Sonnenschein.",
     "right": "Nach Regen folgt Sonnenschein.",
     "answer": "Regen",
     "alt": []
@@ -260,7 +265,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Liebe geht durch den Wagen.",
+    "wrong": "Liebe geht durch den Tunnel.",
     "right": "Liebe geht durch den Magen.",
     "answer": "Magen",
     "alt": []
@@ -281,7 +286,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Wer wagt, beginnt.",
+    "wrong": "Wer wagt, niest.",
     "right": "Wer wagt, gewinnt.",
     "answer": "gewinnt",
     "alt": []
@@ -295,31 +300,34 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Der Zweck heiligt die Mittag.",
+    "wrong": "Der Zweck heiligt die Mücken.",
     "right": "Der Zweck heiligt die Mittel.",
     "answer": "Mittel",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Wissen ist Nacht.",
+    "wrong": "Wissen ist Salat.",
     "right": "Wissen ist Macht.",
     "answer": "Macht",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Zeit ist Gelb.",
+    "wrong": "Zeit ist Schnee.",
     "right": "Zeit ist Geld.",
     "answer": "Geld",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Ohne Mops nix los.",
+    "wrong": "Ohne Gurke nix los.",
     "right": "Ohne Moos nix los.",
     "answer": "Moos",
-    "alt": []
+    "alt": [
+      "Knete",
+      "Kohle"
+    ]
   },
   {
     "cat": "Sprichwort",
@@ -372,14 +380,14 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Schuster, bleib bei deinen Listen.",
+    "wrong": "Schuster, bleib bei deinen Schafen.",
     "right": "Schuster, bleib bei deinen Leisten.",
     "answer": "Leisten",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Auch ein blindes Hund findet mal ein Korn.",
+    "wrong": "Auch ein blindes Pferd findet mal ein Korn.",
     "right": "Auch ein blindes Huhn findet mal ein Korn.",
     "answer": "Huhn",
     "alt": []
@@ -393,14 +401,14 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Wo ein Wolle ist, ist auch ein Weg.",
+    "wrong": "Wo ein Hamster ist, ist auch ein Weg.",
     "right": "Wo ein Wille ist, ist auch ein Weg.",
     "answer": "Wille",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Alte Liebe rastet nicht.",
+    "wrong": "Alte Liebe schimmelt nicht.",
     "right": "Alte Liebe rostet nicht.",
     "answer": "rostet",
     "alt": []
@@ -428,14 +436,14 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Trautes Reim, Glück allein.",
+    "wrong": "Trautes Büro, Glück allein.",
     "right": "Trautes Heim, Glück allein.",
     "answer": "Heim",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Doppelt gemäht hält besser.",
+    "wrong": "Doppelt gekocht hält besser.",
     "right": "Doppelt genäht hält besser.",
     "answer": "genäht",
     "alt": []
@@ -465,7 +473,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Die Tatze lässt das Mausen nicht.",
+    "wrong": "Die Kuh lässt das Mausen nicht.",
     "right": "Die Katze lässt das Mausen nicht.",
     "answer": "Katze",
     "alt": []
@@ -479,7 +487,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Wie man in den Wand hineinruft, so schallt es heraus.",
+    "wrong": "Wie man in den Keller hineinruft, so schallt es heraus.",
     "right": "Wie man in den Wald hineinruft, so schallt es heraus.",
     "answer": "Wald",
     "alt": []
@@ -500,7 +508,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Es ist noch kein Meister vom Hammel gefallen.",
+    "wrong": "Es ist noch kein Meister vom Dach gefallen.",
     "right": "Es ist noch kein Meister vom Himmel gefallen.",
     "answer": "Himmel",
     "alt": []
@@ -514,14 +522,14 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Wer im Gasthaus sitzt, sollte nicht mit Steinen werfen.",
+    "wrong": "Wer im Wartezimmer sitzt, sollte nicht mit Steinen werfen.",
     "right": "Wer im Glashaus sitzt, sollte nicht mit Steinen werfen.",
     "answer": "Glashaus",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Wer sucht, der bindet.",
+    "wrong": "Wer sucht, der stolpert.",
     "right": "Wer sucht, der findet.",
     "answer": "findet",
     "alt": []
@@ -535,28 +543,28 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Zeit heilt alle Kunden.",
+    "wrong": "Zeit heilt alle Socken.",
     "right": "Zeit heilt alle Wunden.",
     "answer": "Wunden",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Auge um Auge, Zahl um Zahn.",
+    "wrong": "Auge um Auge, Zeh um Zahn.",
     "right": "Auge um Auge, Zahn um Zahn.",
     "answer": "Zahn",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Die Ausnahme bestätigt die Regen.",
+    "wrong": "Die Ausnahme bestätigt die Rechnung.",
     "right": "Die Ausnahme bestätigt die Regel.",
     "answer": "Regel",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Liebe macht blond.",
+    "wrong": "Liebe macht hungrig.",
     "right": "Liebe macht blind.",
     "answer": "blind",
     "alt": []
@@ -598,7 +606,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Wer zuerst kommt, malt zuerst.",
+    "wrong": "Wer zuerst kommt, backt zuerst.",
     "right": "Wer zuerst kommt, mahlt zuerst.",
     "answer": "mahlt",
     "alt": []
@@ -654,7 +662,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Jedes Ding hat zwei Saiten.",
+    "wrong": "Jedes Ding hat zwei Ohren.",
     "right": "Jedes Ding hat zwei Seiten.",
     "answer": "Seiten",
     "alt": []
@@ -675,14 +683,14 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Der Schwein trügt.",
+    "wrong": "Der Kuchen trügt.",
     "right": "Der Schein trügt.",
     "answer": "Schein",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Jeder Topf findet seinen Dackel.",
+    "wrong": "Jeder Topf findet seinen Löffel.",
     "right": "Jeder Topf findet seinen Deckel.",
     "answer": "Deckel",
     "alt": []
@@ -759,14 +767,14 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Wie gesponnen, so zerronnen.",
+    "wrong": "Wie gewaschen, so zerronnen.",
     "right": "Wie gewonnen, so zerronnen.",
     "answer": "gewonnen",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Weniger ist Meer.",
+    "wrong": "Weniger ist weniger.",
     "right": "Weniger ist mehr.",
     "answer": "mehr",
     "alt": []
@@ -794,10 +802,12 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Die Dose macht das Gift.",
+    "wrong": "Die Tablette macht das Gift.",
     "right": "Die Dosis macht das Gift.",
     "answer": "Dosis",
-    "alt": []
+    "alt": [
+      "Menge"
+    ]
   },
   {
     "cat": "Sprichwort",
@@ -808,7 +818,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Eigenlob singt.",
+    "wrong": "Eigenlob duftet.",
     "right": "Eigenlob stinkt.",
     "answer": "stinkt",
     "alt": []
@@ -850,7 +860,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Wo Rausch ist, ist auch Feuer.",
+    "wrong": "Wo Nebel ist, ist auch Feuer.",
     "right": "Wo Rauch ist, ist auch Feuer.",
     "answer": "Rauch",
     "alt": []
@@ -864,7 +874,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Eine Schwan macht noch keinen Sommer.",
+    "wrong": "Eine Ente macht noch keinen Sommer.",
     "right": "Eine Schwalbe macht noch keinen Sommer.",
     "answer": "Schwalbe",
     "alt": []
@@ -892,7 +902,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Beim Essen hört die Freundschaft auf.",
+    "wrong": "Beim Wetter hört die Freundschaft auf.",
     "right": "Beim Geld hört die Freundschaft auf.",
     "answer": "Geld",
     "alt": []
@@ -906,7 +916,7 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Lehrjahre sind keine Ferienjahre.",
+    "wrong": "Lehrjahre sind keine Urlaubsjahre.",
     "right": "Lehrjahre sind keine Herrenjahre.",
     "answer": "Herrenjahre",
     "alt": []
@@ -986,7 +996,9 @@
     "wrong": "Das ist mir Käse.",
     "right": "Das ist mir Wurst.",
     "answer": "Wurst",
-    "alt": []
+    "alt": [
+      "Wurscht"
+    ]
   },
   {
     "cat": "Redewendung",
@@ -1032,7 +1044,7 @@
   },
   {
     "cat": "Redewendung",
-    "wrong": "Jemandem ein Dorf im Auge sein.",
+    "wrong": "Jemandem ein Pickel im Auge sein.",
     "right": "Jemandem ein Dorn im Auge sein.",
     "answer": "Dorn",
     "alt": []
@@ -1046,14 +1058,14 @@
   },
   {
     "cat": "Redewendung",
-    "wrong": "Das Handschuh werfen.",
+    "wrong": "Das Handy werfen.",
     "right": "Das Handtuch werfen.",
     "answer": "Handtuch",
     "alt": []
   },
   {
     "cat": "Redewendung",
-    "wrong": "Zwei Fliesen mit einer Klappe schlagen.",
+    "wrong": "Zwei Wespen mit einer Klappe schlagen.",
     "right": "Zwei Fliegen mit einer Klappe schlagen.",
     "answer": "Fliegen",
     "alt": []
@@ -1126,7 +1138,9 @@
     "wrong": "Mit dem linken Arm zuerst aufgestanden sein.",
     "right": "Mit dem linken Fuß zuerst aufgestanden sein.",
     "answer": "Fuß",
-    "alt": []
+    "alt": [
+      "Bein"
+    ]
   },
   {
     "cat": "Redewendung",
@@ -1193,7 +1207,7 @@
   },
   {
     "cat": "Redewendung",
-    "wrong": "Mit jemandem ein Hähnchen rupfen.",
+    "wrong": "Mit jemandem ein Entchen rupfen.",
     "right": "Mit jemandem ein Hühnchen rupfen.",
     "answer": "Hühnchen",
     "alt": []
@@ -1270,10 +1284,12 @@
   },
   {
     "cat": "Redewendung",
-    "wrong": "Einen Zaun zulegen.",
+    "wrong": "Einen Hut zulegen.",
     "right": "Einen Zahn zulegen.",
     "answer": "Zahn",
-    "alt": []
+    "alt": [
+      "Gang"
+    ]
   },
   {
     "cat": "Redewendung",
@@ -1322,7 +1338,9 @@
     "wrong": "Perlen vor die Kühe werfen.",
     "right": "Perlen vor die Säue werfen.",
     "answer": "Säue",
-    "alt": []
+    "alt": [
+      "Schweine"
+    ]
   },
   {
     "cat": "Redewendung",
@@ -1347,7 +1365,7 @@
   },
   {
     "cat": "Redewendung",
-    "wrong": "Ein Bett vor dem Kopf haben.",
+    "wrong": "Ein Teller vor dem Kopf haben.",
     "right": "Ein Brett vor dem Kopf haben.",
     "answer": "Brett",
     "alt": []
@@ -1417,7 +1435,7 @@
   },
   {
     "cat": "Redewendung",
-    "wrong": "Jemandem ans Herd wachsen.",
+    "wrong": "Jemandem ans Knie wachsen.",
     "right": "Jemandem ans Herz wachsen.",
     "answer": "Herz",
     "alt": []
@@ -1515,7 +1533,7 @@
   },
   {
     "cat": "Redewendung",
-    "wrong": "Zwischen den Zeiten lesen.",
+    "wrong": "Zwischen den Wolken lesen.",
     "right": "Zwischen den Zeilen lesen.",
     "answer": "Zeilen",
     "alt": []
@@ -1564,14 +1582,14 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Der Herr der Ringer",
+    "wrong": "Der Herr der Socken",
     "right": "Der Herr der Ringe",
     "answer": "Ringe",
     "alt": []
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Der Pater",
+    "wrong": "Der Papst",
     "right": "Der Pate",
     "answer": "Pate",
     "alt": []
@@ -1599,7 +1617,7 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Der Club der toten Richter",
+    "wrong": "Der Club der toten Hosen",
     "right": "Der Club der toten Dichter",
     "answer": "Dichter",
     "alt": []
@@ -1620,7 +1638,7 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Ein Tisch namens Wanda",
+    "wrong": "Ein Papagei namens Wanda",
     "right": "Ein Fisch namens Wanda",
     "answer": "Fisch",
     "alt": []
@@ -1662,7 +1680,7 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Der Schah des Manitu",
+    "wrong": "Der Hut des Manitu",
     "right": "Der Schuh des Manitu",
     "answer": "Schuh",
     "alt": []
@@ -1697,21 +1715,21 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Das Brot",
+    "wrong": "Das Auto",
     "right": "Das Boot",
     "answer": "Boot",
     "alt": []
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Die endliche Geschichte",
+    "wrong": "Die kurze Geschichte",
     "right": "Die unendliche Geschichte",
     "answer": "unendliche",
     "alt": []
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Der Name der Hose",
+    "wrong": "Der Name der Katze",
     "right": "Der Name der Rose",
     "answer": "Rose",
     "alt": []
@@ -1739,7 +1757,7 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Harry Potter und der Stein der Weißen",
+    "wrong": "Harry Potter und der Stein der Dummen",
     "right": "Harry Potter und der Stein der Weisen",
     "answer": "Weisen",
     "alt": []
@@ -1788,14 +1806,14 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Krieg der Steine",
+    "wrong": "Krieg der Nudeln",
     "right": "Krieg der Sterne",
     "answer": "Sterne",
     "alt": []
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Das Imperium schläft zurück",
+    "wrong": "Das Imperium tanzt zurück",
     "right": "Das Imperium schlägt zurück",
     "answer": "schlägt",
     "alt": []
@@ -1900,7 +1918,7 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Die Wolle",
+    "wrong": "Die Brille",
     "right": "Die Welle",
     "answer": "Welle",
     "alt": []
@@ -1914,7 +1932,7 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Vincent will Mehr",
+    "wrong": "Vincent will Pizza",
     "right": "Vincent will Meer",
     "answer": "Meer",
     "alt": []
@@ -2008,7 +2026,9 @@
     "wrong": "Die glorreichen Sechs",
     "right": "Die glorreichen Sieben",
     "answer": "Sieben",
-    "alt": []
+    "alt": [
+      "7"
+    ]
   },
   {
     "cat": "Filmtitel",
@@ -2040,7 +2060,7 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Der kleine Eisbein",
+    "wrong": "Der kleine Eistee",
     "right": "Der kleine Eisbär",
     "answer": "Eisbär",
     "alt": []
@@ -2061,14 +2081,14 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Wer zu spät kommt, den belohnt das Leben.",
-    "right": "Wer zu spät kommt, den bestraft das Leben.",
-    "answer": "bestraft",
+    "wrong": "Was der Hamster nicht kennt, das frisst er nicht.",
+    "right": "Was der Bauer nicht kennt, das frisst er nicht.",
+    "answer": "Bauer",
     "alt": []
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Gleich und gleich gestellt sich gern.",
+    "wrong": "Gleich und gleich streitet sich gern.",
     "right": "Gleich und gleich gesellt sich gern.",
     "answer": "gesellt",
     "alt": []
@@ -2124,7 +2144,7 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Einer flog über das Kuckucksuhr",
+    "wrong": "Einer flog über das Kuckucksei",
     "right": "Einer flog über das Kuckucksnest",
     "answer": "Kuckucksnest",
     "alt": []
@@ -2173,7 +2193,7 @@
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Die Verhandlung",
+    "wrong": "Die Verspätung",
     "right": "Die Verwandlung",
     "answer": "Verwandlung",
     "alt": []
@@ -2229,7 +2249,7 @@
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Der Vorbeter",
+    "wrong": "Der Versager",
     "right": "Der Vorleser",
     "answer": "Vorleser",
     "alt": []
@@ -2353,7 +2373,9 @@
     "wrong": "Die vier Musketiere",
     "right": "Die drei Musketiere",
     "answer": "drei",
-    "alt": []
+    "alt": [
+      "3"
+    ]
   },
   {
     "cat": "Buchtitel",
@@ -2364,7 +2386,7 @@
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Gullivers Reifen",
+    "wrong": "Gullivers Ferien",
     "right": "Gullivers Reisen",
     "answer": "Reisen",
     "alt": []
@@ -2441,7 +2463,7 @@
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Die Kongress der Tiere",
+    "wrong": "Die Kegelrunde der Tiere",
     "right": "Die Konferenz der Tiere",
     "answer": "Konferenz",
     "alt": []
@@ -2476,7 +2498,7 @@
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Die kleine Hase",
+    "wrong": "Die kleine Hummel",
     "right": "Die kleine Hexe",
     "answer": "Hexe",
     "alt": []
@@ -2490,7 +2512,7 @@
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Die Vermehrung der Welt",
+    "wrong": "Die Verwaltung der Welt",
     "right": "Die Vermessung der Welt",
     "answer": "Vermessung",
     "alt": []
@@ -2511,7 +2533,7 @@
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Der Schwamm",
+    "wrong": "Der Alarm",
     "right": "Der Schwarm",
     "answer": "Schwarm",
     "alt": []
@@ -2553,7 +2575,7 @@
   },
   {
     "cat": "Märchen & Sagen",
-    "wrong": "Frau Halle",
+    "wrong": "Frau Müller",
     "right": "Frau Holle",
     "answer": "Holle",
     "alt": []
@@ -2602,7 +2624,7 @@
   },
   {
     "cat": "Märchen & Sagen",
-    "wrong": "Der süße Brie",
+    "wrong": "Der süße Senf",
     "right": "Der süße Brei",
     "answer": "Brei",
     "alt": []
@@ -2672,14 +2694,14 @@
   },
   {
     "cat": "Märchen & Sagen",
-    "wrong": "Sindbad der Skifahrer",
+    "wrong": "Sindbad der Busfahrer",
     "right": "Sindbad der Seefahrer",
     "answer": "Seefahrer",
     "alt": []
   },
   {
     "cat": "Märchen & Sagen",
-    "wrong": "Fischlein deck dich",
+    "wrong": "Bettlein deck dich",
     "right": "Tischlein deck dich",
     "answer": "Tischlein",
     "alt": []
@@ -2973,7 +2995,7 @@
   },
   {
     "cat": "Liedtitel",
-    "wrong": "Komm, hol das Lasagne raus",
+    "wrong": "Komm, hol das Handy raus",
     "right": "Komm, hol das Lasso raus",
     "answer": "Lasso",
     "alt": []
@@ -3141,7 +3163,7 @@
   },
   {
     "cat": "Zitat",
-    "wrong": "Wo viel Licht ist, ist starker Schnitzel.",
+    "wrong": "Wo viel Licht ist, ist starker Kaffee.",
     "right": "Wo viel Licht ist, ist starker Schatten.",
     "answer": "Schatten",
     "alt": []
@@ -3169,7 +3191,7 @@
   },
   {
     "cat": "Zitat",
-    "wrong": "Freude, schöner Götterspeise",
+    "wrong": "Freude, schöner Gartenzwerg",
     "right": "Freude, schöner Götterfunken",
     "answer": "Götterfunken",
     "alt": []
@@ -3190,16 +3212,16 @@
   },
   {
     "cat": "Zitat",
-    "wrong": "Durch diese hohle Tasse muss er kommen.",
+    "wrong": "Durch diese hohle Nuss muss er kommen.",
     "right": "Durch diese hohle Gasse muss er kommen.",
     "answer": "Gasse",
     "alt": []
   },
   {
     "cat": "Zitat",
-    "wrong": "Wir wollen sein ein einzig Volk von Bäckern.",
-    "right": "Wir wollen sein ein einzig Volk von Brüdern.",
-    "answer": "Brüdern",
+    "wrong": "Es war, als hätt der Postbote die Erde still geküsst.",
+    "right": "Es war, als hätt der Himmel die Erde still geküsst.",
+    "answer": "Himmel",
     "alt": []
   },
   {
@@ -3211,9 +3233,9 @@
   },
   {
     "cat": "Zitat",
-    "wrong": "Denk ich an Deutschland in der Nacht, dann bin ich um den Schnaps gebracht.",
-    "right": "Denk ich an Deutschland in der Nacht, dann bin ich um den Schlaf gebracht.",
-    "answer": "Schlaf",
+    "wrong": "Du bist wie eine Tomate, so hold und schön und rein.",
+    "right": "Du bist wie eine Blume, so hold und schön und rein.",
+    "answer": "Blume",
     "alt": []
   },
   {
@@ -3246,7 +3268,7 @@
   },
   {
     "cat": "Zitat",
-    "wrong": "Wes das Bauch voll ist, des geht der Mund über.",
+    "wrong": "Wes das Glas voll ist, des geht der Mund über.",
     "right": "Wes das Herz voll ist, des geht der Mund über.",
     "answer": "Herz",
     "alt": []
@@ -3295,9 +3317,9 @@
   },
   {
     "cat": "Zitat",
-    "wrong": "Die Politik ist die Lehre vom Unmöglichen.",
-    "right": "Die Politik ist die Lehre vom Möglichen.",
-    "answer": "Möglichen",
+    "wrong": "Drum prüfe, wer sich ewig bindet, ob sich das Hirn zum Herzen findet.",
+    "right": "Drum prüfe, wer sich ewig bindet, ob sich das Herz zum Herzen findet.",
+    "answer": "Herz",
     "alt": []
   },
   {
@@ -3423,7 +3445,7 @@
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Nathan der Waise",
+    "wrong": "Nathan der Dumme",
     "right": "Nathan der Weise",
     "answer": "Weise",
     "alt": []
