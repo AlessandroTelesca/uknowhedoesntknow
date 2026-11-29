@@ -479,7 +479,6 @@
   {"def":"Fettgebackener Ring mit Zuckerguss und Loch","word":"Donut","alt":["Doughnut"]},
   {"def":"Betrieb, der Zeitungen und Bücher herstellt","word":"Druckerei"},
   {"def":"Zauberwesen aus arabischen Märchen, das aus einer Flasche oder Lampe erscheint","word":"Dschinn"},
-  {"def":"Lokal zum Tanzen mit lauter Musikanlage und Lichteffekten","word":"Diskothek"},
   {"def":"Klettergewächs, das Mauern und Bäume bedeckt","word":"Efeu"},
   {"def":"Gefrorene Fläche zum Schlittschuhlaufen","word":"Eisbahn"},
   {"def":"Plissierter Kragen im 16. Jahrhundert","word":"Halskrause"},
@@ -494,5 +493,5 @@
   {"def":"Berittener Rennfahrer bei Pferderennen","word":"Jockey"},
   {"def":"Quelle, die ewige Jugend schenkt, in Märchen","word":"Jungbrunnen"},
   {"def":"Kampfsportler mit weißem Anzug und Gürtel","word":"Judoka"},
-  {"def":"Motorisiertes Sportgerät, auf dem man stehend oder sitzend über den See rast","word":"Jetski","alt":["Jetski"]}
+  {"def":"Motorisiertes Sportgerät, auf dem man stehend oder sitzend über den See rast","word":"Jetski"}
 ]
