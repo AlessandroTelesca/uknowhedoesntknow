@@ -3,8 +3,8 @@
 A minigame is a host-authoritative state machine that rides on the room's `mg` channel, plus a DOM screen, plus
 (solo only) bots. The coach (`src/main.ts`) drives all games through the same few small interfaces, so adding a game
 touches the game's own folder plus one registry entry, not the networking or the scene. Read this page before touching
-any game; the per-game rules live in [minigames-whoami-sags-gleich.md](minigames-whoami-sags-gleich.md) and
-[minigames-zeig-ahnungslos-slf.md](minigames-zeig-ahnungslos-slf.md). Transport, rooms and host election are in
+any game; the per-game rules live in [minigames-whoami-sags-gleich.md](minigames-whoami-sags-gleich.md),
+[minigames-zeig-ahnungslos-slf.md](minigames-zeig-ahnungslos-slf.md) and [minigames-erbe.md](minigames-erbe.md). Transport, rooms and host election are in
 [networking.md](networking.md); terms (Host, Coach, Schaffner, Zug zurück) in [TERMINOLOGY](../meta/TERMINOLOGY.md); the
 module map in [overview](../architecture/overview.md).
 
@@ -23,7 +23,7 @@ module map in [overview](../architecture/overview.md).
   `running`, `onChange`, `rejoin`, `penalize`, `canUndo`, `undo`.
 - `src/game/minigame.ts:GameUi`: `shown` (setter), `doneOpen`, `close`, `tick`. One game's screens are visible at a time
   (`own()` in `launch()`); the others step aside.
-- Message types are prefixed per game (`wi:`, `sa:`, `gg:`, `sf:` for the Schaffner call, ...). Every game instance on
+- Message types are prefixed per game (`wi:`, `sa:`, `gg:`, `sf:` for the Schaffner call, `eb:` for Das Erbe, ...). Every game instance on
   a client hears every `mg` message and ignores the ones that are not its own.
 
 ### The game pattern (copy it)
@@ -47,7 +47,7 @@ Every game folder has the same four files:
 - **`publish()`** sends `{...structuredClone(host.state), sentAt}`, then applies the same state locally. `sentAt` lets
   clients estimate `hostSkew`, so deadlines (host wall-clock ms) render right on other clocks.
 - **Rounds.** `start()` (host, at least 2 members) sorts members with `byTableOrder(a.seat, b.seat)` to get turn order,
-  carries `scores` over from the previous host state and bumps `round`. All six games and the roster in the menu
+  carries `scores` over from the previous host state and bumps `round`. All seven games and the roster in the menu
   use the same comparator.
 - **Table order** (`src/game/tableOrder.ts`). Turn order is counter-clockwise around the table seen from above,
   starting top right (top right, top left, bottom left, bottom right). `tableOrder(seats)` computes it from seat
@@ -164,7 +164,7 @@ Two shared tools make a reload or a host change survivable. Nothing asks or stor
 - **Host transfer (demotion on purpose).** The host can hand the role to a living player
   ([Networking](networking.md), "Host transfer"). For the games it is a host takeover in which the old host stays
   in the room: the target builds its host object from the last public state in its next `tick()`, and the old host
-  drops its own in the same `tick()` (`if (this.host && !this.isHost) this.host = null`, present in all six games).
+  drops its own in the same `tick()` (`if (this.host && !this.isHost) this.host = null`, present in all seven games).
   Nothing else is needed per game: `publish()` and the intents go through `net.isHost()` / `net.hostId()`, which
   follow the session at once, and every game accepts its state only from `net.hostId()`. Same losses as any
   takeover (undo history; Wer bin ich? cancels a running vote), but the old host is still there as a player, so its
@@ -216,6 +216,7 @@ Two shared tools make a reload or a host change survivable. Nothing asks or stor
 
 - [Whoami / Sag's anders / Gleich gedacht](minigames-whoami-sags-gleich.md)
 - [Zeig drauf / Ahnungslos / Stadt, Land, Fluss](minigames-zeig-ahnungslos-slf.md)
+- [Das Erbe](minigames-erbe.md) (the seventh game: quiz show with a speaking presenter, own question bank)
 - [Networking](networking.md)
 - [Architecture overview](../architecture/overview.md)
 - [Terminology](../meta/TERMINOLOGY.md)

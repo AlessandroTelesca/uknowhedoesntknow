@@ -2,6 +2,15 @@
 
 What changed, day by day, newest first (date-based, see the [version policy](claude-instructions/documentation-version-policy.md)). Add a few lines to today's block after each work session; the details belong in the feature pages and in the commits.
 
+## 2026-11-30
+
+- New minigame "Das Erbe" (the seventh): a quiz show for two to four players, played for money (the Erbe). Four warm-ups ("Aus Fehlern lernt man", "1, 2, 3 … das ist es!", "Die Jahreszahlen", "Der Stromschlag"), each followed by a "Kopf an Kopf" duel of the player at risk against a chosen opponent; then a cut, "Das Triell" (six tiles, Überraschung with 2/3/4 options) and "Das Duell" (one hidden 100 s clock, Joker for the leader). Typed answers checked by `src/game/erbe/answer.ts` with typo tolerance; no human judge. Rules, flow per player count, state and takeover: [Minigame: Das Erbe](features/minigames-erbe.md).
+- Das Erbe has a presenter ("Der Moderator"): German lines rendered on every client from a seeded event, spoken through `speechSynthesis` with the Durchsagen volume and the Schaffner floor, subtitles always ([Voice and audio](features/voice-audio.md)).
+- Kopf an Kopf fairness: the starter gets +4 s (measured with simulated equal players: the starter won only 31 to 38 % without it, about 48 % with it) and a word can be passed with Tab or "Passen (−4 s)".
+- Question bank of about 8,700 original items in `src/words/erbe/` (seven kinds, 21 JSON files), loaded lazily as separate chunks, validated strictly by `tests/erbe-bank.test.ts`. Not sealed on purpose: [0003](decisions/0003-erbe-bank-unsealed.md); [Built-in decks](features/content-decks.md) points to it.
+- Main bundle is now about 704 kB (was about 604 kB), so over Vite's 600 kB warning; see [Architecture overview](architecture/overview.md), "Known open areas". Open points (play test, browser QA, `used` limit of 256, hard-tier Kopf words guessable from the definition) are F11 to F14 in [Project status](project/status.md).
+- Docs: new feature page, decision 0003, entries in the overview, framework page, terminology (Das Erbe, Erbe, Moderator, Aufwärmrunde, Kopf an Kopf, Passen, Stromschlag, Triell, Überraschung, Duell, Joker/Jolly, Fragenbank) and the README section "Das Erbe" (keys checked against `src/game/erbe/ui.ts:keyAction`; the Kopf an Kopf cut and the winner rule corrected).
+
 ## 2026-11-09
 
 - "Wer bin ich?": who makes whose card is shuffled anew every round instead of following the turn order; a player leaving during the card phase only changes their own author's target (issue #2, [Wer bin ich?](features/minigames-whoami-sags-gleich.md)).

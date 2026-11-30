@@ -6,7 +6,7 @@ Sechs Maps: Hypertrain (der U-Bahn-Wagen), Waschsalon, Bürgeramt, Späti 3 Uhr,
 sind „Wer bin ich?“, „Sag's anders“, „Gleich gedacht“, „Zeig drauf“, „Ahnungslos“, „Stadt, Land, Fluss“ und „Das Erbe“.
 Nur PC, nur Browser, nur private Räume, kein Server.
 
-**Stand: M7 (alle Meilensteine aus dem Auftrag umgesetzt).** Details und offene Fragen: `teamlead/SUPERDOC.md`.
+**Stand: M7 (alle Meilensteine aus dem Auftrag umgesetzt).** Details und offene Fragen: `superdoc/README.md`.
 
 ## Spielen
 
@@ -130,14 +130,18 @@ Leiste vor dem Start (Schreiben/Bilder) oder in den Raum-Einstellungen.
 
 Quizshow nach dem Vorbild der italienischen „L'Eredità“. Ab zwei Spielern, komplett auf Deutsch, mit einem Moderator, der
 per Sprachausgabe durch die Show führt. Seine Lautstärke ist der Regler „Durchsagen“; die Untertitel stehen immer da.
-Die Punkte sind Geld: jeder hat sein **Erbe**, am Ende gewinnt, wer das meiste hat.
+Die Punkte sind Geld: jeder hat sein **Erbe**. Das Geld entscheidet, wer wie lange im Spiel bleibt; wer am Ende übrig
+ist, gewinnt.
 
 - **Aufwärmrunden:** vier Stück, jede mit eigenen Fragen: „Aus Fehlern lernt man“, „1, 2, 3 … das ist es!“,
   „Die Jahreszahlen“ und „Der Stromschlag“. Antwort tippen und <kbd>Enter</kbd>; Antworten, Felder und Gegner lassen sich
   auch mit den Zahlen <kbd>1</kbd> bis <kbd>9</kbd> wählen.
-- **Kopf an Kopf** nach jeder Aufwärmrunde: zwei Spieler, eine Definition, die Buchstaben der Lösung erscheinen nach und
-  nach, dazu eine Schachuhr mit 45 Sekunden pro Spieler. Der Sieger nimmt die Hälfte vom Erbe des Verlierers und bekommt
-  10.000 € dazu. Bei vier Spielern scheidet danach der Letzte aus.
+- **Kopf an Kopf** nach jeder Aufwärmrunde: zwei Spieler (wer in der Runde danebenlag, wählt den Gegner), eine
+  Definition, die Buchstaben der Lösung erscheinen nach und nach, dazu eine Schachuhr mit 45 Sekunden pro Spieler; es
+  läuft nur die Uhr dessen, der gerade rät. Wer beginnt, bekommt 4 Sekunden extra. Ein Wort, das du nicht kennst, gibst
+  du mit <kbd>Tab</kbd> im Antwortfeld oder dem Knopf „Passen (−4 s)“ ab: neues Wort, 4 Sekunden von deiner Uhr weg.
+  Wessen Uhr abläuft, verliert; der Sieger nimmt die Hälfte vom Erbe des Verlierers und bekommt 10.000 € dazu. Nach den
+  vier Aufwärmrunden scheidet bei vier Spielern der mit dem wenigsten Erbe aus.
 - **Das Triell:** Themenfelder mit Werten zum Aussuchen und eine Überraschung mit 2, 3 oder 4 Antworten
   (<kbd>2</kbd>, <kbd>3</kbd>, <kbd>4</kbd>). Wer falsch antwortet, gibt die Frage weiter. Am Ende scheidet der Letzte aus.
   Zu zweit entfällt das Triell.

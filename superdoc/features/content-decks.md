@@ -2,6 +2,8 @@
 
 The built-in content of the word games (word cards, "Gleich gedacht" questions, "Zeig drauf" endings, "Stadt, Land, Fluss" categories, each with a Normal and an NSFW part) ships only in encrypted form. A password unlocks it once per browser; after that, one unlocked player can hand the key to everyone in the room.
 
+**Not covered here:** the question bank of "Das Erbe" is separate and deliberately not sealed (plain JSON in `src/words/erbe/`, no password, no deck choice). *Why:* [0003](../decisions/0003-erbe-bank-unsealed.md); the bank and its rules are on [minigames-erbe.md](minigames-erbe.md).
+
 ## How it works
 
 - **Why sealed.** The repo is public and the bundle is deployed, so neither may carry the decks in plain text. `src/words/vault.json` holds only ciphertext. Plaintext lives in the gitignored `private/` folder and nowhere else.
@@ -43,6 +45,7 @@ Player: `src/ui/deckLockView.ts:DeckLockView` is the unlock box ("Eingebaute Sta
 ## Related links
 
 - [Custom lists](custom-lists.md) (own entries work whether locked or not)
+- [Minigame: Das Erbe](minigames-erbe.md) (its question bank is a separate, unsealed JSON bank; see [0003](../decisions/0003-erbe-bank-unsealed.md))
 - [Networking](networking.md) (member-to-member messages via `GameNet`)
 - [Menu and settings](menu-settings.md)
 - [Architecture overview](../architecture/overview.md)
