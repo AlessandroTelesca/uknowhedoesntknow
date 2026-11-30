@@ -17,7 +17,7 @@ Fixed choices from the brief: three.js, Trystero, host authority, WebRTC mesh vo
 
 ## Status
 
-M1–M7 are done and live. The game has six minigames on six maps. A play test with friends is still to come; game rules (F4) are tuned after it.
+M1–M8 are done. The game has seven minigames on six maps. A play test with friends is still to come; game rules (F4) are tuned after it.
 
 ## Milestones
 
@@ -30,6 +30,7 @@ M1–M7 are done and live. The game has six minigames on six maps. A play test w
 | M5 | NPCs, rolling bottles, stickers, announcements, synthetic sound | done |
 | M6 | "Wer bin ich?": cards, secrecy, majority vote, Schaffner, points | done; play test pending |
 | M7 | Performance, reconnect, error cases, README | done |
+| M8 | "Das Erbe": quiz show with stages, Kopf an Kopf, Triell and Duell, a speaking presenter and a bank of about 8,700 original items ([Minigame: Das Erbe](../features/minigames-erbe.md), [0003](../decisions/0003-erbe-bank-unsealed.md)) | done; play test pending, browser QA in progress |
 
 ## Backlog (wishes)
 
@@ -54,6 +55,10 @@ Open:
 | F4 | Rules and points of "Wer bin ich?" (and the other games) | Rules stay until the first play test, then adjust. |
 | F8 | Public Nostr relays are partly rate-limited, joining takes ≈ 10 s. Own relay list or other signaling? | Watch; change only if it becomes a problem. |
 | F9 | Voice when someone walks away or gets thrown out: needs positions that only moving characters have. | Postponed until a minigame with movement exists. |
+| F11 | Das Erbe: timings, amounts and the +4 s starter bonus of the Kopf an Kopf come from simulations and a desk check, not from a play test; browser QA of the screens, the presenter voices and takeover is still running. | Tune after the first play test, like F4. |
+| F12 | Das Erbe, Kopf an Kopf: in the hard tier of the word bank about half of the words can be guessed from the definition alone, before any letter shows. | Open; rewrite those definitions or move the words out of the hard tier. |
+| F13 | Das Erbe: the client shape check (`parseState`) accepts at most 256 entries in `used`; a very long, fast game could pass that and clients would ignore the state. | Not seen in play yet; raise the limit or trim `used` if it ever shows ([Das Erbe](../features/minigames-erbe.md), "Known limits"). |
+| F14 | Das Erbe adds about 100 kB to the main bundle (about 704 kB, Vite warns above 600 kB). | Accepted for now; splitting the game code into its own chunk would fix it ([overview](../architecture/overview.md), "Known open areas"). |
 
 Answered (kept for the reasoning):
 

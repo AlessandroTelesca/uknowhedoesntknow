@@ -6,3 +6,4 @@ Big decisions with context and consequences. Smaller ones live as `Why:` notes n
 | --- | --- | --- |
 | [0001](0001-static-hosting.md) | Static hosting on GitHub Pages, no own server | accepted |
 | [0002](0002-sealed-decks.md) | Built-in decks only sealed in the repo (password, history rewrite) | accepted |
+| [0003](0003-erbe-bank-unsealed.md) | The "Das Erbe" question bank is not sealed (plain JSON, no password) | accepted |

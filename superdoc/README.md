@@ -1,11 +1,11 @@
 # uknowhedoesntknow — Documentation
 
-A browser party game for up to four players in a 3D night-train coach (and five other places), German UI, peer-to-peer rooms. Start with [architecture/overview.md](architecture/overview.md).
+A browser party game for up to four players in a 3D night-train coach (and five other places), German UI, peer-to-peer rooms, seven minigames. Start with [architecture/overview.md](architecture/overview.md).
 
 ## project/ and decisions/ — where it stands and why
 
 - [Status](project/status.md) — goal, milestones, backlog, open questions, content rules.
-- [Decisions](decisions/README.md) — numbered decisions with context and consequences.
+- [Decisions](decisions/README.md) — numbered decisions with context and consequences. Latest: [0003](decisions/0003-erbe-bank-unsealed.md), the Das Erbe bank is not sealed.
 - [Changelog](CHANGELOG.md) — what changed, newest day first.
 
 ## architecture/ — how the code fits together
@@ -24,7 +24,8 @@ A browser party game for up to four players in a 3D night-train coach (and five 
 - [Minigame framework](features/minigame-framework.md) — the contract every game plugs into.
 - [Wer bin ich? / Sag's anders / Gleich gedacht](features/minigames-whoami-sags-gleich.md) — three word-and-guess games.
 - [Zeig drauf / Ahnungslos / Stadt, Land, Fluss](features/minigames-zeig-ahnungslos-slf.md) — gaze-pick games and the category game.
-- [Built-in decks](features/content-decks.md) — sealed vault, unlocking, sealing.
+- [Das Erbe](features/minigames-erbe.md) — the quiz show with a speaking presenter: stages, Kopf an Kopf, Triell, Duell, answer matching, question bank.
+- [Built-in decks](features/content-decks.md) — sealed vault, unlocking, sealing (not the Das Erbe bank).
 - [Custom lists](features/custom-lists.md) — Eigene Listen: own words, questions, categories.
 - [Debug tools, build and deploy](features/debug-build.md) — URL flags, benchmark, npm scripts, Pages.
 

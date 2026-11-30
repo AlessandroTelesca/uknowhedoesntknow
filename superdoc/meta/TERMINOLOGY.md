@@ -40,7 +40,7 @@ Project-specific vocabulary. When the user uses a term defined here, use the sam
 
 ### Games and content
 
-- **Minigame** — one of the six games a room can play: "Wer bin ich?", "Sag's anders", "Gleich gedacht", "Zeig drauf", "Ahnungslos", "Stadt, Land, Fluss" (`src/game/lobby.ts`). See [minigame-framework](../features/minigame-framework.md).
+- **Minigame** — one of the seven games a room can play: "Wer bin ich?", "Sag's anders", "Gleich gedacht", "Zeig drauf", "Ahnungslos", "Stadt, Land, Fluss", "Das Erbe" (`src/game/lobby.ts`). See [minigame-framework](../features/minigame-framework.md).
 - **Kategorienwahl / Vorschlag** — the step "Kategorien" before every "Stadt, Land, Fluss" round (phase `pick`): the host changes the category list directly, everyone else makes a *Vorschlag* (proposal) the host accepts or rejects. **Klassisch** is the preset Stadt, Land, Fluss plus the classic fallback categories. See [minigames-zeig-ahnungslos-slf](../features/minigames-zeig-ahnungslos-slf.md).
 - **Ahnungslos** — both a minigame and a role in it: everyone knows the word except one player, "der Ahnungslose" (the clueless one), who only learns "Du bist ahnungslos". See [minigames-zeig-ahnungslos-slf](../features/minigames-zeig-ahnungslos-slf.md).
 - **Stapel / Wortstapel** — a content deck that words, questions and categories are drawn from. Three can be switched on per room: Normal, NSFW, Eigene. See [content-decks](../features/content-decks.md).
@@ -49,6 +49,18 @@ Project-specific vocabulary. When the user uses a term defined here, use the sam
 - **Freischalten** — entering the password in the unlock box (`src/ui/deckLockView.ts:DeckLockView`) so the vault opens and NSFW and the full built-in decks become available.
 - **Versiegeln** — encrypting the plaintext decks into the vault with `npm run seal` (`scripts/seal-content.mjs`). The plaintext lives only in the gitignored `private/` folder.
 - **Zug zurück** — undo: the host takes back a wrong decision of the game shown last (`src/main.ts`, `src/game/undo.ts`).
+- **Das Erbe** — the seventh minigame, a German quiz show with a speaking presenter (id `erbe`, `src/game/erbe/`), for two to four players; money is the score. The name is neutral on purpose (no-brands rule); the README says what show it follows. See [minigames-erbe](../features/minigames-erbe.md).
+- **Erbe** (the money) — a player's score in "Das Erbe", in euros ("Wer erbt?" is the column that shows it). Everybody starts every game at 0; the winner is the last player standing, not necessarily the richest (the Duell decides). Not the game's name; context shows which is meant.
+- **Moderator** ("Der Moderator") — the presenter of "Das Erbe": announces stages, reads questions and comments on results through `speechSynthesis`, with always-on subtitles (`src/game/erbe/presenter.ts`, `lines.ts`). Volume is the Durchsagen slider with the Schaffner floor. See [voice-audio](../features/voice-audio.md).
+- **Aufwärmrunde** — one of the four warm-up stages of "Das Erbe": "Aus Fehlern lernt man", "1, 2, 3 … das ist es!", "Die Jahreszahlen", "Der Stromschlag". Whoever trips a stage's limit is at risk and picks an opponent for a Kopf an Kopf.
+- **Kopf an Kopf** — the duel after every Aufwärmrunde: two players, a chess clock each, a word hidden behind a definition whose letters appear one by one; whoever's clock runs out loses (`src/game/erbe/rounds/kopf.ts`). The player who starts gets +4 s. Also used (with shorter clocks) to break a tie for the lowest Erbe at a cut.
+- **Passen** — giving up the word on screen in the Kopf an Kopf: a new word, −4 s on one's own clock (Tab in the answer box, or the button "Passen (−4 s)"). Not the same as "P" in "Wer bin ich?", which passes the turn.
+- **Stromschlag** — the fourth Aufwärmrunde: nine options to a question, and the one **right** option is the shock; whoever picks it is at risk.
+- **Triell** — "Das Triell", the stage for the last three players of "Das Erbe": a board of six tiles (five topics and one Überraschung); the player with the least Erbe chooses first. Not played with two players.
+- **Überraschung** — the special tile of the Triell (code name `imprevisto`): the chooser picks 2, 3 or 4 answer options for 20,000 / 40,000 / 60,000 € and answers alone; a miss gives the money to the others.
+- **Duell (Erbe)** — "Das Duell", the last stage of "Das Erbe": the last two players, one hidden 100 s clock that never stops; the holder who has the turn when it hits zero wins. A different stage from the Kopf an Kopf, which is also a duel between two players.
+- **Joker / Jolly** — the leader's once-per-game skip in the Duell (UI: "Joker", key <kbd>J</kbd>; code: `jolly`).
+- **Fragenbank** — the question bank of "Das Erbe": plain JSON in `src/words/erbe/<kind>-<n>.json`, not sealed ([0003](../decisions/0003-erbe-bank-unsealed.md)), lazily loaded.
 - **Gaze / Kopfblick** — picking a player by looking at their head with the camera ray, used by "Zeig drauf" and "Ahnungslos" (`src/game/gaze.ts:Gaze`). "Kopfblick" is the German name used in conversation; it does not appear in the code.
 
 ### Tools and code names
