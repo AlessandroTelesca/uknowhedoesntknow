@@ -359,6 +359,38 @@ describe('presenter: dedupe', () => {
     expect(synth.spoken[1].text).toContain('Dora');
   });
 
+  it('after "Zug zurück" the subtitle shows the newest restored line, without speaking it', () => {
+    const { p, synth } = setup();
+    const lines: string[] = [];
+    p.onLine = (text) => lines.push(text);
+    p.feed(1, 0, [T(1), T(2, 'Ben'), T(3, 'Cem')]);
+    synth.end();
+    expect(p.subtitle).toBe(renderSay(T(3, 'Cem')).text);
+    // undo: the screen is back at Ben's turn, the subtitle must follow
+    p.feed(1, 1, [T(1), T(2, 'Ben')]);
+    const ben = renderSay(T(2, 'Ben')).text;
+    expect(p.subtitle).toBe(ben);
+    expect(lines.at(-1)).toBe(ben);
+    expect(synth.spoken).toHaveLength(1);
+    expect(p.speaking).toBe(false);
+    // a heartbeat does not repeat it, and a later line still replaces it
+    p.feed(1, 1, [T(1), T(2, 'Ben')]);
+    expect(lines.filter((l) => l === ben)).toHaveLength(1);
+    p.feed(1, 1, [T(1), T(2, 'Ben'), T(3, 'Dora')]);
+    expect(p.subtitle).toBe(renderSay(T(3, 'Dora')).text);
+  });
+
+  it('an undo to an empty history or an unknown line leaves the subtitle alone', () => {
+    const { p, synth } = setup();
+    p.feed(1, 0, [T(1), T(2, 'Ben')]);
+    synth.end();
+    const sub = p.subtitle;
+    p.feed(1, 1, []);
+    expect(p.subtitle).toBe(sub);
+    p.feed(1, 2, [T(1), say('mystery', {}, 0, 2)]);
+    expect(p.subtitle).toBe(sub);
+  });
+
   it('an undo drops lines that were still waiting', () => {
     const { p, synth } = setup();
     p.feed(1, 0, [T(1)]);

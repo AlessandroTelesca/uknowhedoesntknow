@@ -1,5 +1,5 @@
 import type { PersonState } from '../characters/person';
-import { COLORS, NET } from '../config';
+import { COLORS, ERBE, NET } from '../config';
 import { parseName, NAME_MAX, type RoomOpts } from '../net/protocol';
 import { formatRoomCode, newRoomCode, normalizeRoomCode } from '../net/roomCode';
 import { el } from './dom';
@@ -344,6 +344,46 @@ export interface VolumeControl {
   set(id: string, v: number): void;
 }
 
+/** Window event fired after the Esc menu closed, for screens that want to take the focus back. */
+export const MENU_CLOSE_EVENT = 'menu:close';
+
+/** A text field you type into: the only focus worth giving back after the menu (a button would fire on Space/Enter). */
+function isTextField(n: Element | null): n is HTMLElement {
+  if (!(n instanceof HTMLElement)) return false;
+  if (n instanceof HTMLTextAreaElement) return true;
+  if (n instanceof HTMLInputElement) return !['button', 'checkbox', 'radio', 'range', 'submit', 'reset', 'file', 'color', 'image'].includes(n.type);
+  return n.isContentEditable;
+}
+
+/** Whether a field can take the focus right now: in the page, not disabled, not hidden. */
+function canFocus(n: HTMLElement): boolean {
+  if (!n.isConnected) return false;
+  if ((n instanceof HTMLInputElement || n instanceof HTMLTextAreaElement) && (n.disabled || n.readOnly)) return false;
+  return n.getClientRects().length > 0 && getComputedStyle(n).visibility !== 'hidden';
+}
+
+type KeyRow = readonly [key: string, text: string];
+
+/** Keys that only work while that game runs. Games without keyboard shortcuts have no entry. */
+const GAME_KEYS: Record<string, { title: string; keys: readonly KeyRow[] }> = {
+  whoami: {
+    title: 'Wer bin ich?',
+    keys: [
+      ['F / R / P', 'fragen, raten, weitergeben (wenn du dran bist)'],
+      ['1 / 2 / 3 oder A / S / D', 'Ja, Nein, Weiß nicht'],
+    ],
+  },
+  erbe: {
+    title: 'Das Erbe',
+    keys: [
+      ['1–9 (auch Ziffernblock)', 'Antwort, Thema oder Gegner wählen (wenn du dran bist)'],
+      ['2 / 3 / 4', 'Überraschung: Zahl der Antwortmöglichkeiten'],
+      ['Eingabetaste', 'Antwort absenden'],
+      ['Tab (im Antwortfeld)', `Kopf an Kopf: Passen (−${Math.round(ERBE.kopfPassMs / 1000)} s)`],
+    ],
+  },
+};
+
 /** Esc menu in the game, like in Minecraft: the game keeps running behind it (it's multiplayer). */
 export class PauseMenu extends MenuShell {
   private room: RoomInfo | null = null;
@@ -357,7 +397,11 @@ export class PauseMenu extends MenuShell {
   gameControls: (() => HTMLElement | null) | null = null;
   /** Solo: switch the map right here (in a room it's part of the host's room settings). */
   onMap: ((id: MapId) => void) | null = null;
+  /** Id of the minigame that runs right now (null: none), so the key list can show its keys. */
+  runningGameId: (() => string | null) | null = null;
   private kicker: HTMLElement;
+  /** The text field that had the focus when the menu opened, to give it back on close. */
+  private returnFocus: HTMLElement | null = null;
 
   constructor(
     private host: HTMLElement,
@@ -382,13 +426,28 @@ export class PauseMenu extends MenuShell {
 
   open(): void {
     if (this.isOpen) return;
+    const active = document.activeElement;
+    this.returnFocus = isTextField(active) ? active : null;
     this.mount(this.host);
     this.show('play');
     this.tabs.get('play')!.focus();
   }
 
+  /**
+   * Closes the menu and hands the focus back to the text field that had it before (an answer box),
+   * as long as it is still there and usable. Why: opening moves the focus to the "Spiel" tab, and
+   * without this the box stayed unfocused afterwards, so typed letters reached the global shortcuts
+   * and Tab walked into the bench buttons. A screen that gets its field only while the menu is
+   * open (a turn that starts meanwhile) listens for `MENU_CLOSE_EVENT` and takes the focus itself.
+   */
   close(): void {
-    if (this.isOpen) this.unmount();
+    if (!this.isOpen) return;
+    const back = this.returnFocus;
+    this.returnFocus = null;
+    this.unmount();
+    // Someone else (a field that appeared while the menu was open) may hold the focus already.
+    if (back && canFocus(back) && !isTextField(document.activeElement)) back.focus();
+    window.dispatchEvent(new Event(MENU_CLOSE_EVENT));
   }
 
   /** The map changed (host or solo): title and room box follow. */
@@ -556,13 +615,18 @@ export class PauseMenu extends MenuShell {
       ['Mittlere Maustaste', 'Maus freigeben'],
       ['M', 'Mikro stumm an/aus'],
       ['V', 'halten zum Sprechen (bei Push-to-talk)'],
-      ['G', 'Wer bin ich? starten (Host)'],
-      ['F / R / P', 'fragen, raten, weitergeben (wenn du dran bist)'],
-      ['1 / 2 / 3 oder A / S / D', 'Ja, Nein, Weiß nicht'],
+      ['G', 'Runde starten (Host, zwischen den Runden)'],
+      ['T', 'Spiel wechseln (Host, zwischen den Runden)'],
       ['Esc', 'dieses Menü'],
     ];
     for (const [k, v] of keys) help.append(el('dt', '', k), el('dd', '', v));
     this.panel.append(help);
+    const own = GAME_KEYS[this.runningGameId?.() ?? ''];
+    if (own) {
+      const gameHelp = el('dl', 'keys');
+      for (const [k, v] of own.keys) gameHelp.append(el('dt', '', k), el('dd', '', v));
+      this.panel.append(el('span', 'eyebrow', `Tasten: ${own.title}`), gameHelp);
+    }
 
   }
 }

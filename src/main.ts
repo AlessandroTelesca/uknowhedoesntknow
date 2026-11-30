@@ -527,6 +527,7 @@ function launch(clock: SharedClock, session: Session | null, startCam: 'wagon' |
     tags.picked = seat;
     cards.picked = seat;
   };
+  pause.runningGameId = () => runningGame()?.id ?? null;
   pause.gameControls = () => {
     const box = el('div', 'room-box');
     box.append(el('span', 'eyebrow', 'Minigame'));

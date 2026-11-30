@@ -10,7 +10,8 @@ Everything the player touches outside the 3D scene: the main menu before a room,
 - Tab ids (`TabId`): `play` (label `Spielen` in the main menu, `Spiel` in the Esc menu), `character` (`Charakter`), `words` (`Eigene Listen`, see [custom-lists.md](custom-lists.md)), `settings` (`Einstellungen`). Left/Right arrows move between tabs (roving `tabindex`).
 - `MenuShell.show` rebuilds the panel from scratch on every tab switch and disposes the previous `SettingsView` and `ListsView`. Views hold no state across tab switches, except `lastSection` in `src/ui/settingsView.ts` (the last settings sub-tab, this page load only).
 - `src/ui/menu.ts:MainMenu` is the start screen. `choose()` returns a promise of a `LobbyChoice` (`create`, `join` or `bench`); `src/main.ts:start` awaits it. `connecting`, `message` and `close` are driven by `main.ts` while the transport connects.
-- `src/ui/menu.ts:PauseMenu` is the in-game Esc menu. The game keeps running behind it (multiplayer, nothing to pause). It adds resume/leave buttons, the room box (code, players, per-player voice sliders, ping), the host's room-settings button, the minigame block (`gameControls`, supplied by the game) and the key list. `onResume`, `onRoomOpts`, `onHandover`, `onMap`, `volume` and `gameControls` are callbacks wired in `main.ts`.
+- `src/ui/menu.ts:PauseMenu` is the in-game Esc menu. The game keeps running behind it (multiplayer, nothing to pause). It adds resume/leave buttons, the room box (code, players, per-player voice sliders, ping), the host's room-settings button, the minigame block (`gameControls`, supplied by the game) and the key list. `onResume`, `onRoomOpts`, `onHandover`, `onMap`, `volume`, `gameControls` and `runningGameId` are callbacks wired in `main.ts`.
+- **Focus on close.** `PauseMenu.open` remembers the text field that had the focus (`isTextField`: input, textarea, contenteditable; never buttons) and `close` gives it back if it is still connected, enabled and visible, unless another text field holds the focus by then. After every close the window event `menu:close` (`MENU_CLOSE_EVENT`) fires. *Why:* `open` focuses the "Spiel" tab, so before this the answer box of a game (Das Erbe) stayed unfocused after Esc: typed letters hit the global shortcuts (M, G, T, V) and Tab walked to the bench buttons. Only text fields are restored, because a restored button would fire on Space/Enter. A field that is shown only while the menu is open (a turn that starts meanwhile) cannot be restored from the remembered element; its screen listens for `menu:close` and focuses itself.
 - **Host übergeben.** In a room the host sees a small ghost button "Host übergeben" (`PauseMenu.handoverButton`, `btn small ghost`) on every other player's row, after the volume slider; guests and the solo/bench menu never see it (the player list is only built for rooms, and the button only when `role === 'host'` and `onHandover` is set). The list holds connected players only, since a seat held for an absent player is not in the roster. The first click turns the button into "Wirklich?" for 4 s, the second calls `onHandover(id)` (`main.ts:connect` → `Session.handOver`, which returns whether the request was accepted). If it was, the button shows "Übergebe …" until the next refresh, which shows the new roles (tag "Host" moves, "du bist Gast"); if not (the player just left, or a handover is still running) it flashes "Nicht möglich" and goes back to normal. *Why the two clicks:* the button sits in a list you reach for while adjusting volumes, and a wrong click would silently take the game controls away. Protocol and edge cases: [Networking](networking.md), "Host transfer".
 - Leaving is `location.reload()` after clearing the hash (`history.replaceState`). *Why:* tearing down a Trystero room cleanly and starting over is simplest as a fresh page.
 - A nameless player is never blocked: `MainMenu.pick` assigns `fallbackName` (`src/ui/names.ts:randomName`, e.g. "Taube 42") when the name field is empty.
@@ -91,7 +92,7 @@ Everything the player touches outside the 3D scene: the main menu before a room,
 
 ### Controls list
 
-`PauseMenu.renderPlay` builds a `dl.keys` from a literal array in `src/ui/menu.ts`. Current entries:
+`PauseMenu.renderPlay` builds a `dl.keys` from a literal array in `src/ui/menu.ts`: the keys that work in every game and in the lobby, and below it, while a minigame runs, a second list "Tasten: <Spiel>" taken from `GAME_KEYS` (looked up by `runningGameId()`). Current entries:
 
 | Key | Text shown |
 | --- | --- |
@@ -100,10 +101,22 @@ Everything the player touches outside the 3D scene: the main menu before a room,
 | Mittlere Maustaste | Maus freigeben |
 | M | Mikro stumm an/aus |
 | V | halten zum Sprechen (bei Push-to-talk) |
-| G | Wer bin ich? starten (Host) |
-| F / R / P | fragen, raten, weitergeben (wenn du dran bist) |
-| 1 / 2 / 3 oder A / S / D | Ja, Nein, Weiß nicht |
+| G | Runde starten (Host, zwischen den Runden) |
+| T | Spiel wechseln (Host, zwischen den Runden) |
 | Esc | dieses Menü |
+
+Per game (`GAME_KEYS`; games without keyboard shortcuts have no entry and show no second list):
+
+| Game | Key | Text shown |
+| --- | --- | --- |
+| Wer bin ich? | F / R / P | fragen, raten, weitergeben (wenn du dran bist) |
+| Wer bin ich? | 1 / 2 / 3 oder A / S / D | Ja, Nein, Weiß nicht |
+| Das Erbe | 1–9 (auch Ziffernblock) | Antwort, Thema oder Gegner wählen (wenn du dran bist) |
+| Das Erbe | 2 / 3 / 4 | Überraschung: Zahl der Antwortmöglichkeiten |
+| Das Erbe | Eingabetaste | Antwort absenden |
+| Das Erbe | Tab (im Antwortfeld) | Kopf an Kopf: Passen (−4 s) |
+
+*Why per game:* the list used to be the "Wer bin ich?" keys only, which was wrong while another game ran (Das Erbe showed F/R/P and Ja/Nein/Weiß nicht, but nothing about the digits or Tab). G and T belong to the lobby bar (`src/game/lobby.ts:KEYS`) and work for the host between rounds in every game.
 
 This list is text only. The real handling lives with each game and with `VOICE.pttKey`/`VOICE.muteKey` in `src/config.ts` (see [voice-audio.md](voice-audio.md)), so update the list by hand when a binding changes.
 

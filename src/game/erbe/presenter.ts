@@ -199,6 +199,14 @@ export class Presenter {
         // Restored history: drop whatever was waiting, let the current line finish.
         this.queue = [];
         for (const s of sorted) this.seen.add(s.seq);
+        // The subtitle must match the restored screen, not the undone timeline: show the newest
+        // line (the current question) without speaking it. The UI follows `onLine`, not the getter.
+        const last = sorted[sorted.length - 1];
+        const text = last ? renderSay(last).text : '';
+        if (text) {
+          this._subtitle = text;
+          this.onLine?.(text, last);
+        }
         return;
       }
       const newest = sorted[sorted.length - 1];
