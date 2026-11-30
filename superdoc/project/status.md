@@ -57,7 +57,6 @@ Open:
 | F9 | Voice when someone walks away or gets thrown out: needs positions that only moving characters have. | Postponed until a minigame with movement exists. |
 | F11 | Das Erbe: timings, amounts and the +4 s starter bonus of the Kopf an Kopf come from simulations and a desk check, not from a play test; browser QA of the screens, the presenter voices and takeover is still running. | Tune after the first play test, like F4. |
 | F12 | Das Erbe, Kopf an Kopf: in the hard tier of the word bank about half of the words can be guessed from the definition alone, before any letter shows. | Open; rewrite those definitions or move the words out of the hard tier. |
-| F13 | Das Erbe: the client shape check (`parseState`) accepts at most 256 entries in `used`; a very long, fast game could pass that and clients would ignore the state. | Not seen in play yet; raise the limit or trim `used` if it ever shows ([Das Erbe](../features/minigames-erbe.md), "Known limits"). |
 | F14 | Das Erbe adds about 100 kB to the main bundle (about 704 kB, Vite warns above 600 kB). | Accepted for now; splitting the game code into its own chunk would fix it ([overview](../architecture/overview.md), "Known open areas"). |
 
 Answered (kept for the reasoning):
@@ -71,6 +70,7 @@ Answered (kept for the reasoning):
 | F6 | Add the prototype's six other character styles? | No, "Mensch" is enough. |
 | F7 | Reconnect after a dropped connection | Tab token and browser id hashes in the roster, every peer remembers who left for 30 min, unique name as fallback (other browser), two hosts after a split agree. Since then extended by host epochs and recovery ([Networking](../features/networking.md)). |
 | F10 | Chrome echo cancellation without headphones (play Web Audio over a WebRTC loopback?) | No loopback (more latency and effort); Chromium shows "Kopfhörer empfohlen" when a room has voice chat. |
+| F13 | Das Erbe: `used` accepted at most 256 entries, so a very long game could make clients ignore the state (2026-11-30). | Fixed: clients accept up to 1024 ids (`USED_MAX`, `src/game/erbe/types.ts`); the host trims `used` to 768 (`USED_KEEP`), dropping the oldest Kopf-an-Kopf word ids first, so a Kopf word can come back in a very long game but asked questions do not. |
 
 ## Content rules (owner's decisions)
 
