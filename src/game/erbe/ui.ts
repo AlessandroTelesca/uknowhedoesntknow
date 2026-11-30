@@ -304,6 +304,26 @@ export interface ErbeUiOptions {
 const hex = (seat: number) => `#${(COLORS.players[seat] ?? 0x888888).toString(16).padStart(6, '0')}`;
 const isTyping = (e: KeyboardEvent) => e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement;
 
+/** The part of an element `mayTakeFocus` reads (a structural type, so the rule runs without a DOM). */
+export interface FocusProbe {
+  tagName?: string;
+  isContentEditable?: boolean;
+  closest?(selector: string): unknown;
+}
+
+/**
+ * May the answer box grab the focus now? Not while the focus sits in the Esc menu (the menu's own
+ * class `pause`) or in a text field of someone else (the menu's name or room code field): a turn
+ * that starts meanwhile must not eat the typing. The box then waits for `menu:close`.
+ * `own`: the active element is the answer box itself or inside the Erbe bar.
+ */
+export function mayTakeFocus(active: FocusProbe | null | undefined, own: boolean): boolean {
+  if (!active || own) return true;
+  if (active.closest?.('.pause')) return false;
+  const tag = (active.tagName ?? '').toUpperCase();
+  return !(tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active.isContentEditable === true);
+}
+
 /**
  * "Das Erbe": the show on screen. A card at the top with the question (and the answer input for
  * whoever is on turn), the Erbe column, the presenter's card with subtitles and the end screen.
@@ -342,6 +362,16 @@ export class ErbeUi implements GameUi {
   private primed = false;
   private endAsk = 0;
   private endTimer: ReturnType<typeof setTimeout> | null = null;
+  /** Window listeners, kept so `dispose` can remove them. */
+  private readonly onKey = (e: KeyboardEvent) => this.key(e);
+  private readonly onMenuClose = () => {
+    if (!this.form.hidden && document.activeElement !== this.input) this.input.focus();
+  };
+  private readonly onFirstGesture = () => {
+    if (!this.visible || this.primed) return;
+    this.primed = true;
+    this.presenter.prime();
+  };
 
   constructor(
     private readonly game: ErbeGameView,
@@ -403,19 +433,12 @@ export class ErbeUi implements GameUi {
       host.append(e);
     }
     this.off = game.onChange(() => this.render());
-    addEventListener('keydown', (e) => this.key(e));
+    addEventListener('keydown', this.onKey);
     // A turn that began while the Esc menu was open: the answer box gets the focus back when it closes.
-    addEventListener('menu:close', () => {
-      if (!this.form.hidden && document.activeElement !== this.input) this.input.focus();
-    });
+    addEventListener('menu:close', this.onMenuClose);
     // Chrome allows speech only after a first interaction: use the first click or key on the screen.
-    const prime = () => {
-      if (!this.visible || this.primed) return;
-      this.primed = true;
-      this.presenter.prime();
-    };
-    addEventListener('pointerdown', prime, true);
-    addEventListener('keydown', prime, true);
+    addEventListener('pointerdown', this.onFirstGesture, true);
+    addEventListener('keydown', this.onFirstGesture, true);
   }
 
   get doneOpen(): boolean {
@@ -436,6 +459,13 @@ export class ErbeUi implements GameUi {
   /** Stops the presenter and detaches from the game. */
   dispose(): void {
     this.off();
+    removeEventListener('keydown', this.onKey);
+    removeEventListener('menu:close', this.onMenuClose);
+    removeEventListener('pointerdown', this.onFirstGesture, true);
+    removeEventListener('keydown', this.onFirstGesture, true);
+    if (this.endTimer !== null) clearTimeout(this.endTimer);
+    this.endTimer = null;
+    this.visible = false;
     this.presenter.dispose();
     for (const e of [this.bar, this.board, this.done, this.card]) e.remove();
     document.body.classList.remove('wi-dialog', 'er-on');
@@ -590,7 +620,9 @@ export class ErbeUi implements GameUi {
       // The input needs the mouse: let go of the mouse look.
       releaseMouse();
       requestAnimationFrame(() => {
-        if (!this.form.hidden) this.input.focus();
+        const active = document.activeElement;
+        if (this.form.hidden || !mayTakeFocus(active, !!active && this.bar.contains(active))) return;
+        this.input.focus();
       });
     }
     if (!typing && document.activeElement === this.input) this.input.blur();

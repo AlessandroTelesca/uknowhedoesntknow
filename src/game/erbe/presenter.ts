@@ -199,13 +199,18 @@ export class Presenter {
         // Restored history: drop whatever was waiting, let the current line finish.
         this.queue = [];
         for (const s of sorted) this.seen.add(s.seq);
-        // The subtitle must match the restored screen, not the undone timeline: show the newest
-        // line (the current question) without speaking it. The UI follows `onLine`, not the getter.
+        // The subtitle must match the restored screen, not the undone timeline. An undo that
+        // redraws a question leaves that question as the newest line: show it without speaking
+        // it. Any other newest line (a pick, a tile, the opponent) belongs to the step that was
+        // just undone, so the subtitle is cleared instead. The UI follows `onLine`, not the getter.
         const last = sorted[sorted.length - 1];
-        const text = last ? renderSay(last).text : '';
-        if (text) {
-          this._subtitle = text;
-          this.onLine?.(text, last);
+        if (last) {
+          const text = last.kind === 'question' ? renderSay(last).text : '';
+          const changes = last.kind === 'question' ? text !== '' : this._subtitle !== '';
+          if (changes) {
+            this._subtitle = text;
+            this.onLine?.(text, last);
+          }
         }
         return;
       }

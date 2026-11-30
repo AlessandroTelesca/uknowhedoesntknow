@@ -297,6 +297,7 @@ function setup(over: { volume?: () => number; important?: boolean; voices?: Voic
   return { p, synth, timers };
 }
 
+const Q = (seq: number, q = 'Frage?'): Say => say('question', { q }, 0, seq);
 const T = (seq: number, player = 'Anna'): Say => say('turn', { player }, 0, seq);
 
 describe('presenter: dedupe', () => {
@@ -359,28 +360,52 @@ describe('presenter: dedupe', () => {
     expect(synth.spoken[1].text).toContain('Dora');
   });
 
-  it('after "Zug zurück" the subtitle shows the newest restored line, without speaking it', () => {
+  it('after "Zug zurück" the subtitle shows the redrawn question, without speaking it', () => {
     const { p, synth } = setup();
     const lines: string[] = [];
     p.onLine = (text) => lines.push(text);
-    p.feed(1, 0, [T(1), T(2, 'Ben'), T(3, 'Cem')]);
+    p.feed(1, 0, [T(1), Q(2, 'Wie heißt die Hauptstadt?'), say('correct', {}, 0, 3)]);
     synth.end();
-    expect(p.subtitle).toBe(renderSay(T(3, 'Cem')).text);
-    // undo: the screen is back at Ben's turn, the subtitle must follow
-    p.feed(1, 1, [T(1), T(2, 'Ben')]);
-    const ben = renderSay(T(2, 'Ben')).text;
-    expect(p.subtitle).toBe(ben);
-    expect(lines.at(-1)).toBe(ben);
-    expect(synth.spoken).toHaveLength(1);
+    expect(p.subtitle).toBe(renderSay(say('correct', {}, 0, 3)).text);
+    const spoken = synth.spoken.length;
+    // undo: the question is drawn anew and is the newest line
+    const redrawn = [T(1), Q(2, 'Wie heißt die Hauptstadt?'), say('correct', {}, 0, 3), Q(4, 'Wie heißt die Hauptstadt?')];
+    p.feed(1, 1, redrawn);
+    const q = renderSay(Q(4, 'Wie heißt die Hauptstadt?')).text;
+    expect(p.subtitle).toBe(q);
+    expect(lines.at(-1)).toBe(q);
+    expect(synth.spoken).toHaveLength(spoken);
     expect(p.speaking).toBe(false);
     // a heartbeat does not repeat it, and a later line still replaces it
-    p.feed(1, 1, [T(1), T(2, 'Ben')]);
-    expect(lines.filter((l) => l === ben)).toHaveLength(1);
-    p.feed(1, 1, [T(1), T(2, 'Ben'), T(3, 'Dora')]);
-    expect(p.subtitle).toBe(renderSay(T(3, 'Dora')).text);
+    p.feed(1, 1, redrawn);
+    expect(lines.filter((l) => l === q)).toHaveLength(1);
+    p.feed(1, 1, [...redrawn, T(5, 'Dora')]);
+    expect(p.subtitle).toBe(renderSay(T(5, 'Dora')).text);
   });
 
-  it('an undo to an empty history or an unknown line leaves the subtitle alone', () => {
+  it('after undoing a step without a question (pick, tile, opponent) the subtitle is cleared', () => {
+    for (const kind of ['correct', 'topic', 'challenge', 'atRisk']) {
+      const { p, synth } = setup();
+      const lines: string[] = [];
+      p.onLine = (text) => lines.push(text);
+      const newest = say(kind, { player: 'Ben', topic: 'Zug', opponent: 'Cem' }, 0, 2);
+      p.feed(1, 0, [T(1), newest]);
+      synth.end();
+      expect(p.subtitle).not.toBe('');
+      p.feed(1, 1, [T(1), newest]);
+      expect(p.subtitle).toBe('');
+      expect(lines.at(-1)).toBe('');
+      expect(synth.spoken).toHaveLength(1);
+      // a heartbeat does not call back again, and the next line shows as usual
+      const n = lines.length;
+      p.feed(1, 1, [T(1), newest]);
+      expect(lines).toHaveLength(n);
+      p.feed(1, 1, [T(1), newest, T(3, 'Dora')]);
+      expect(p.subtitle).toBe(renderSay(T(3, 'Dora')).text);
+    }
+  });
+
+  it('an undo to an empty history leaves the subtitle alone, an unknown newest line clears it', () => {
     const { p, synth } = setup();
     p.feed(1, 0, [T(1), T(2, 'Ben')]);
     synth.end();
@@ -388,7 +413,7 @@ describe('presenter: dedupe', () => {
     p.feed(1, 1, []);
     expect(p.subtitle).toBe(sub);
     p.feed(1, 2, [T(1), say('mystery', {}, 0, 2)]);
-    expect(p.subtitle).toBe(sub);
+    expect(p.subtitle).toBe('');
   });
 
   it('an undo drops lines that were still waiting', () => {

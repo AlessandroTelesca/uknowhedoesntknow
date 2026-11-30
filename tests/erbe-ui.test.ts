@@ -17,6 +17,7 @@ import {
   kopfLeft,
   kopfWinText,
   maskCells,
+  mayTakeFocus,
   opponents,
   resultText,
   resultTextFor,
@@ -353,5 +354,33 @@ describe('texts from the browser test', () => {
   it('duellLastText shows the right answer first, then who got it wrong', () => {
     expect(duellLastText({ q: 'Welches Gas?', answer: 'Kohlenmonoxid', ok: false }, 'Deniz')).toBe('Zuletzt: Welches Gas? Richtig: Kohlenmonoxid – Deniz lag falsch');
     expect(duellLastText({ q: 'F', answer: 'A', ok: true }, 'Deniz')).toBe('Zuletzt: F Richtig: A – Deniz hatte recht');
+  });
+});
+
+describe('mayTakeFocus', () => {
+  const field = (tagName: string, inMenu = false, isContentEditable = false) => ({
+    tagName,
+    isContentEditable,
+    closest: (sel: string) => (inMenu && sel === '.pause' ? {} : null),
+  });
+  it('takes the focus when nothing or something harmless has it', () => {
+    expect(mayTakeFocus(null, false)).toBe(true);
+    expect(mayTakeFocus(undefined, false)).toBe(true);
+    expect(mayTakeFocus(field('BODY'), false)).toBe(true);
+    expect(mayTakeFocus(field('BUTTON'), false)).toBe(true);
+    expect(mayTakeFocus({}, false)).toBe(true);
+  });
+  it('leaves a text field of someone else alone', () => {
+    expect(mayTakeFocus(field('INPUT'), false)).toBe(false);
+    expect(mayTakeFocus(field('input'), false)).toBe(false);
+    expect(mayTakeFocus(field('TEXTAREA'), false)).toBe(false);
+    expect(mayTakeFocus(field('DIV', false, true), false)).toBe(false);
+  });
+  it('leaves the open Esc menu alone, buttons included', () => {
+    expect(mayTakeFocus(field('BUTTON', true), false)).toBe(false);
+    expect(mayTakeFocus(field('INPUT', true), false)).toBe(false);
+  });
+  it('the own answer box and bar are always fine', () => {
+    expect(mayTakeFocus(field('INPUT'), true)).toBe(true);
   });
 });
