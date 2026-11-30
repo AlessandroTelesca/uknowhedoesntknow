@@ -63,9 +63,23 @@ let order = tableOrder([
   { x: 1.17, z: 0.45 },
 ]);
 
-/** The world calls this with the map's seats whenever it builds a map (start and map change). */
-export function setTableSeats(seats: readonly Pos[]): void {
-  order = tableOrder(seats);
+/**
+ * The world calls this with the map's seats whenever it builds a map (start and map change). A map
+ * whose seats do not sit around a table (a row of chairs facing one way) hands in its own
+ * `turnOrder`, which wins over the computed one when it is a permutation of the seats.
+ */
+export function setTableSeats(seats: readonly Pos[], turnOrder?: readonly number[]): void {
+  order = turnOrder && isPermutation(turnOrder, seats.length) ? [...turnOrder] : tableOrder(seats);
+}
+
+/** Whether `order` lists every number 0..n-1 exactly once. */
+export function isPermutation(order: readonly number[], n: number): boolean {
+  return order.length === n && order.every((s, i) => Number.isInteger(s) && s >= 0 && s < n && order.indexOf(s) === i);
+}
+
+/** Fill order of a map: its own `fillOrder` when it has one (a permutation of its seats), else computed from the seats. */
+export function mapFillOrder(map: { seats: readonly (Pos & { yaw: number })[]; fillOrder?: readonly number[] }): number[] {
+  return map.fillOrder && isPermutation(map.fillOrder, map.seats.length) ? [...map.fillOrder] : fillOrder(map.seats);
 }
 
 /** Comparator over seat indices: `players.sort((a, b) => byTableOrder(a.seat, b.seat))`. Unknown seats go last. */

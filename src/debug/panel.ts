@@ -220,7 +220,7 @@ export class DebugPanel {
     });
   }
 
-  /** Another world (map change): the same seats with new people. */
+  /** Another world (map change): the same people on new seats (the seat count may differ). */
   setPlayers(players: Players): void {
     this.players = players;
     this.syncButtons();
@@ -298,7 +298,11 @@ export class DebugPanel {
   private syncButtons(): void {
     for (const b of this.camBtns) b.setAttribute('aria-pressed', String(b.dataset.cam === this.state.cam));
     for (const b of this.sightBtns) b.setAttribute('aria-pressed', String(b.dataset.sight === String(this.state.sight)));
-    this.playerBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(i === this.players.active)));
+    this.playerBtns.forEach((b, i) => {
+      b.setAttribute('aria-pressed', String(i === this.players.active));
+      // One swatch per seat of the current map (four or more).
+      b.hidden = i >= this.players.people.length;
+    });
     const me = this.players.me;
     for (const id of ITEM_IDS) this.itemBtns.get(id)!.setAttribute('aria-pressed', String(me.items[ITEMS[id].slot] === id));
     this.accWho.textContent = `Spieler ${this.players.active + 1}${this.netRole ? ' (ich)' : ''}`;

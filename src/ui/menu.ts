@@ -11,7 +11,7 @@ import { SettingsView } from './settingsView';
 import { settings, updateSettings } from './store';
 import { ListsView } from './listsView';
 import { deckLock } from '../words/content';
-import { mapDef, mapList } from '../maps';
+import { mapDef, mapFits, mapGreyNote, mapLimitHint, mapList, mapSeats, seatsNeeded } from '../maps';
 import { byTableOrder } from '../game/tableOrder';
 import type { MapId } from '../maps/types';
 
@@ -397,6 +397,8 @@ export class PauseMenu extends MenuShell {
   gameControls: (() => HTMLElement | null) | null = null;
   /** Solo: switch the map right here (in a room it's part of the host's room settings). */
   onMap: ((id: MapId) => void) | null = null;
+  /** Seats the room needs (solo: the bots too, see `seatsNeeded`); the host's map picker greys out maps with fewer seats. */
+  seatsNeeded: () => number = () => (this.room ? seatsNeeded(this.room.players) : 1);
   /** Id of the minigame that runs right now (null: none), so the key list can show its keys. */
   runningGameId: (() => string | null) | null = null;
   private kicker: HTMLElement;
@@ -530,10 +532,16 @@ export class PauseMenu extends MenuShell {
     const maps = el('div', 'seg');
     maps.setAttribute('role', 'group');
     maps.setAttribute('aria-label', 'Map');
+    const players = this.seatsNeeded();
     for (const m of mapList()) {
       const b = el('button', '', m.name);
       b.type = 'button';
       b.setAttribute('aria-pressed', String(m.id === this.mapId));
+      // Not enough seats for everyone in the room: grey, with the reason.
+      if (!mapFits(m, players)) {
+        b.disabled = true;
+        b.title = mapLimitHint(m);
+      }
       b.addEventListener('click', () => {
         // Focus inside the panel would block the refresh that marks the new map.
         b.blur();
@@ -541,7 +549,8 @@ export class PauseMenu extends MenuShell {
       });
       maps.append(b);
     }
-    row.append(el('span', 'field-label', 'Map'), maps, el('span', 'note', mapDef(this.mapId).blurb));
+    const grey = mapGreyNote(players);
+    row.append(el('span', 'field-label', 'Map'), maps, el('span', 'note', grey ? `${mapDef(this.mapId).blurb} ${grey}.` : mapDef(this.mapId).blurb));
     return row;
   }
 
@@ -576,7 +585,7 @@ export class PauseMenu extends MenuShell {
       const list = el('ul', 'players');
       for (const p of [...r.players].sort((a, b) => byTableOrder(a.seat, b.seat))) {
         const li = el('li');
-        li.style.setProperty('--c', `#${COLORS.players[p.seat].toString(16).padStart(6, '0')}`);
+        li.style.setProperty('--c', `#${(COLORS.players[p.seat] ?? 0x888888).toString(16).padStart(6, '0')}`);
         li.append(el('span', 'pname', p.name || 'Ohne Namen'));
         if (p.me) li.append(el('span', 'tag', 'Du'));
         if (p.host) li.append(el('span', 'tag', 'Host'));
@@ -584,7 +593,7 @@ export class PauseMenu extends MenuShell {
         if (!p.me && r.role === 'host' && this.onHandover) li.append(this.handoverButton(p.id, p.name, !this.volume));
         list.append(li);
       }
-      const meta = [`${r.players.length}/${NET.maxPlayers} im Raum`, r.role === 'host' ? 'du bist Host' : 'du bist Gast'];
+      const meta = [`${r.players.length}/${mapSeats(mapDef(this.mapId))} im Raum`, r.role === 'host' ? 'du bist Host' : 'du bist Gast'];
       if (r.role === 'client' && Number.isFinite(r.rttMs)) meta.push(`Ping ${Math.round(r.rttMs)} ms`);
       sec.append(el('span', 'eyebrow', 'Raum'), codeRow, list, el('p', 'note', meta.join(' · ')));
       const vrow = el('div', 'row');
@@ -594,7 +603,7 @@ export class PauseMenu extends MenuShell {
         t.addEventListener('click', () => {
           // Focus inside the panel blocks the refresh (volume sliders); this button may refresh.
           t.blur();
-          openRoomDialog(document.body, r.opts, (o) => this.onRoomOpts?.(o), 'Raum-Einstellungen (für alle)', true);
+          openRoomDialog(document.body, r.opts, (o) => this.onRoomOpts?.(o), 'Raum-Einstellungen (für alle)', true, this.seatsNeeded());
         });
         vrow.append(t);
       }

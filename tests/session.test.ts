@@ -97,6 +97,44 @@ describe('Session', () => {
     expect(ps[0].s.roster.size).toBe(4);
   });
 
+  it('with an eight-seat order players five to eight join and a ninth gets "full"', () => {
+    const hub = new MemoryHub();
+    const t = { ms: 1_000_000 };
+    const ids = ['h', 'p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'];
+    const ps = ids.map((id, i) => peer(hub, id, i === 0, 0, t));
+    // The order is set before anyone is seated (join messages arrive on flush).
+    ps[0].s.setSeatOrder([0, 1, 2, 3, 4, 5, 6, 7]);
+    hub.flush();
+    expect(ps.slice(0, 8).map((p) => p.s.mySeat)).toEqual([0, 1, 2, 3, 4, 5, 6, 7]);
+    expect(ps[8].events).toContain('full');
+    expect(ps[0].s.seatCount).toBe(8);
+    // Everyone sees all eight.
+    for (const p of ps.slice(0, 8)) expect(p.s.roster.size).toBe(8);
+  });
+
+  it('the seat order of n seats is the cap: six seats take six players', () => {
+    const hub = new MemoryHub();
+    const t = { ms: 1_000_000 };
+    const ps = ['h', 'a', 'b', 'c', 'd', 'e', 'f'].map((id, i) => peer(hub, id, i === 0, 0, t));
+    ps[0].s.setSeatOrder([0, 3, 1, 4, 2, 5]);
+    hub.flush();
+    expect(ps.slice(0, 6).map((p) => p.s.mySeat)).toEqual([0, 3, 1, 4, 2, 5]);
+    expect(ps[6].events).toContain('full');
+  });
+
+  it('setSeatOrder takes any permutation of 0..n-1 for 4 <= n <= 8 and ignores the rest', () => {
+    const seats = (o: number[]) => {
+      const a = peer(new MemoryHub(), 'a', true);
+      a.s.setSeatOrder(o);
+      return a.s.seatCount;
+    };
+    for (let n = 4; n <= 8; n++) expect(seats(Array.from({ length: n }, (_, i) => n - 1 - i)), String(n)).toBe(n);
+    // Too short, too long, duplicates, gaps, negatives, fractions: the default four-seat order stays.
+    for (const bad of [[0, 1, 2], [0, 1, 2, 3, 4, 5, 6, 7, 8], [0, 1, 2, 2], [1, 2, 3, 4], [0, 1, 2, 3, 4, 5, 6, 8], [0, 1, 2, -1], [0, 1, 2, 3.5]]) {
+      expect(seats(bad), bad.join()).toBe(4);
+    }
+  });
+
   it('poses go peer to peer and map to seats', () => {
     const hub = new MemoryHub();
     const a = peer(hub, 'a', true);

@@ -11,6 +11,7 @@ export function placeholderMap(id: MapId, name: string, blurb: string): MapDef {
     id,
     name,
     blurb,
+    seats: 4,
     build(scene: THREE.Scene): MapScene {
       scene.background = new THREE.Color(0x0b0d12);
       scene.fog = new THREE.Fog(0x0b0d12, 6, 18);

@@ -1,8 +1,11 @@
 import * as THREE from 'three';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { byTableOrder, fillOrder, setTableSeats, tableOrder } from '../src/game/tableOrder';
-import { MAPS } from '../src/maps';
+import { byTableOrder, fillOrder, isPermutation, mapFillOrder, setTableSeats, tableOrder } from '../src/game/tableOrder';
+import { MAPS, mapSeats } from '../src/maps';
 import { MAP_IDS } from '../src/maps/types';
+
+/** The maps with the classic four seats (the order assertions below are about those). */
+const FOUR_SEAT = MAP_IDS.filter((id) => mapSeats(MAPS[id]) === 4);
 
 // The maps paint their textures on <canvas>; node has none, so a canvas that swallows every call is enough to build them.
 const swallow = (): unknown => new Proxy(function () {}, { get: (_t, k) => (k === 'width' || k === 'height' ? 0 : swallow()), set: () => true, apply: () => swallow() });
@@ -23,7 +26,7 @@ const corner = (p: { x: number; z: number }, all: { x: number; z: number }[]) =>
 
 describe('table order', () => {
   it('runs top right, top left, bottom left, bottom right on every map', () => {
-    for (const id of MAP_IDS) {
+    for (const id of FOUR_SEAT) {
       const seats = MAPS[id].build(new THREE.Scene(), 1).seats;
       const order = tableOrder(seats);
       expect(order.map((i) => corner(seats[i], [...seats])), id).toEqual(['TR', 'TL', 'BL', 'BR']);
@@ -32,7 +35,7 @@ describe('table order', () => {
   }, 30_000);
 
   it('turns counter-clockwise seen from above on every map', () => {
-    for (const id of MAP_IDS) {
+    for (const id of FOUR_SEAT) {
       const seats = MAPS[id].build(new THREE.Scene(), 1).seats;
       const p = tableOrder(seats).map((i) => seats[i]);
       // Looking down -y (x right, z down the picture) the screen cross product is -(dx1*dz2 - dz1*dx2); positive = left turn.
@@ -66,7 +69,7 @@ describe('seat fill order', () => {
   // Seen from above, the first two players must sit on opposite sides of the table, looking at each other.
   it('puts the first two seats across the table from each other on every map', () => {
     const expected: Record<string, number[]> = { hypertrain: [0, 2, 1, 3], waschsalon: [0, 1, 2, 3], buergeramt: [0, 1, 2, 3], spaeti: [0, 1, 2, 3], wg: [0, 1, 2, 3], diner: [0, 1, 2, 3] };
-    for (const id of MAP_IDS) {
+    for (const id of FOUR_SEAT) {
       const seats = MAPS[id].build(new THREE.Scene(), 1).seats;
       const order = fillOrder(seats);
       expect(order, id).toEqual(expected[id]);
@@ -103,5 +106,46 @@ describe('seat fill order', () => {
     expect([0, 1, 2, 3].sort(byTableOrder)).toEqual([2, 0, 1, 3]);
     setTableSeats(MAPS.waschsalon.build(new THREE.Scene(), 1).seats);
     expect([0, 1, 2, 3].sort(byTableOrder)).toEqual([1, 0, 2, 3]);
+  });
+});
+
+describe('a map with its own orders (seats in a row)', () => {
+  // Eight chairs in a row along x, all facing +z: no "across", so the computed fill order is meaningless.
+  const row = Array.from({ length: 8 }, (_, i) => ({ x: i - 3.5, z: 0, yaw: 0 }));
+  const all = [0, 1, 2, 3, 4, 5, 6, 7];
+
+  it('uses its fillOrder when it is a permutation of the seats, else computes one', () => {
+    const own = [3, 4, 2, 5, 1, 6, 0, 7];
+    expect(mapFillOrder({ seats: row, fillOrder: own })).toEqual(own);
+    expect(mapFillOrder({ seats: row })).toEqual(fillOrder(row));
+    // Broken overrides (wrong length, duplicate, out of range) fall back to the computed order.
+    for (const bad of [[0, 1, 2], [0, 0, 1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 5, 6, 8]]) {
+      expect(mapFillOrder({ seats: row, fillOrder: bad })).toEqual(fillOrder(row));
+    }
+    expect([...mapFillOrder({ seats: row })].sort()).toEqual(all);
+  });
+
+  it('uses its turnOrder for the table order, and the computed one without', () => {
+    const own = [7, 6, 5, 4, 3, 2, 1, 0];
+    setTableSeats(row, own);
+    expect([...all].sort(byTableOrder)).toEqual(own);
+    setTableSeats(row);
+    expect([...all].sort(byTableOrder)).toEqual(tableOrder(row));
+    // A broken override is ignored.
+    setTableSeats(row, [0, 1, 2]);
+    expect([...all].sort(byTableOrder)).toEqual(tableOrder(row));
+  });
+
+  it('recognises permutations', () => {
+    expect(isPermutation([2, 0, 1], 3)).toBe(true);
+    expect(isPermutation([0, 1], 3)).toBe(false);
+    expect(isPermutation([0, 1, 1], 3)).toBe(false);
+    expect(isPermutation([0, 1, 3], 3)).toBe(false);
+  });
+
+  it('keeps working for eight seats around a table (computed order)', () => {
+    const ring = Array.from({ length: 8 }, (_, i) => ({ x: Math.cos((i * Math.PI) / 4), z: -Math.sin((i * Math.PI) / 4) }));
+    // Counter-clockwise seen from above, starting at +x: simply 0..7 here.
+    expect(tableOrder(ring)).toEqual(all);
   });
 });

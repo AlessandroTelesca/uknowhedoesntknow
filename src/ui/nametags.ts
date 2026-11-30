@@ -25,20 +25,31 @@ export class NameTags {
   ) {
     this.size = trackSize(stage);
     this.root.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < players.people.length; i++) {
+    this.build();
+    host.append(this.root);
+  }
+
+  /** One tag per seat of the current map. */
+  private build(): void {
+    for (let i = 0; i < this.players.people.length; i++) {
       const t = el('span', 'nametag');
-      t.style.setProperty('--c', `#${COLORS.players[i].toString(16).padStart(6, '0')}`);
+      t.style.setProperty('--c', `#${(COLORS.players[i] ?? 0x888888).toString(16).padStart(6, '0')}`);
       this.root.append(t);
       this.tags.push(t);
       this.placers.push(new Placer(t));
     }
-    host.append(this.root);
   }
 
-  /** Another world (map change): same seats, new people and camera. */
+  /** Another world (map change): new people and camera; the tags are rebuilt when the new map has another number of seats. */
   setView(players: Players, camera: THREE.PerspectiveCamera): void {
+    const resize = players.people.length !== this.tags.length;
     this.players = players;
     this.camera = camera;
+    if (!resize) return;
+    this.root.replaceChildren();
+    this.tags = [];
+    this.placers = [];
+    this.build();
   }
 
   /** `level(i)`: current voice level of seat i, to highlight who is speaking. */

@@ -1,5 +1,5 @@
 import { ROOM } from '../config';
-import { mapDef, mapList } from '../maps';
+import { mapDef, mapFits, mapGreyNote, mapLimitHint, mapList } from '../maps';
 import type { RoomOpts, SchaffnerMode } from '../net/protocol';
 import { DECK_NAMES } from '../words';
 import { deckLock } from '../words/content';
@@ -21,8 +21,9 @@ export function roomSummary(o: RoomOpts): string {
  * Room settings as a modal dialog: before creating a room (saved for next time) and for the host
  * in the Esc menu (applies to everyone at once). Every click is applied immediately.
  * `withMap`: the map choice too (in a running room; the main menu has its own map row).
+ * `players`: seats the room needs (`seatsNeeded`); maps with fewer seats are greyed out ("Nur bis 4 Spieler").
  */
-export function openRoomDialog(host: HTMLElement, current: RoomOpts, onChange: (o: RoomOpts) => void, title = 'Raum-Einstellungen', withMap = false): void {
+export function openRoomDialog(host: HTMLElement, current: RoomOpts, onChange: (o: RoomOpts) => void, title = 'Raum-Einstellungen', withMap = false, players = 1): void {
   let opts = { ...current };
   const dlg = el('dialog', 'room-dialog');
   dlg.setAttribute('aria-label', title);
@@ -84,7 +85,14 @@ export function openRoomDialog(host: HTMLElement, current: RoomOpts, onChange: (
   const map = () => {
     const row = seg('Map', 'map', mapList().map((m) => [m.name, m.id] as const), '');
     const hint = row.querySelector('.field-hint')!;
-    syncs.push(() => (hint.textContent = `${mapDef(opts.map).blurb} Runde und Punkte bleiben beim Wechsel.`));
+    const grey = mapGreyNote(players);
+    syncs.push(() => (hint.textContent = `${mapDef(opts.map).blurb} Runde und Punkte bleiben beim Wechsel.${grey ? ` ${grey}.` : ''}`));
+    mapList().forEach((m, i) => {
+      const b = row.querySelectorAll('button')[i];
+      if (mapFits(m, players) || !b) return;
+      b.disabled = true;
+      b.title = mapLimitHint(m);
+    });
     return row;
   };
   const done = el('button', 'btn big', 'Fertig');

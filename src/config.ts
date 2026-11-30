@@ -34,7 +34,8 @@ export const COLORS = {
   gangway: 0x24272d,
   seat: 0x8f8878,
   seatFoot: 0x6e695c,
-  players: [0xffb224, 0x4fd8ff, 0xff5fa8, 0x9bff7a],
+  /** One colour per seat (8: the most any map seats). The first four are the original four-seat colours and must not change. */
+  players: [0xffb224, 0x4fd8ff, 0xff5fa8, 0x9bff7a, 0xb48cff, 0xff6a4d, 0xf0f0f0, 0x5f86ff],
 } as const;
 
 /**
@@ -198,11 +199,15 @@ export const TEXTURE_SEED = 7311;
 export const NET = {
   /** Namespace on the relays; the room code is the room inside it. */
   appId: 'uknowhedoesntknow',
-  maxPlayers: 4,
+  /** Seats a map has when it does not say (all the original maps). A room never holds more players than its map has seats. */
+  defaultSeats: 4,
+  /** Most seats any map may have: the join cap of the roomiest map, and what the wire format accepts. */
+  maxSeats: 8,
   /**
-   * Default seat fill order (the hypertrain's). Every map has its own, derived from where its seats
-   * really are (`game/tableOrder.ts:fillOrder`) and handed to the session by main.ts; this is what
-   * the session uses until then, and the seat set the per-map order must be a permutation of.
+   * Default seat fill order (the hypertrain's, four seats). Every map has its own, derived from where
+   * its seats really are (`game/tableOrder.ts:fillOrder`, or the map's own `MapScene.fillOrder`) and
+   * handed to the session by main.ts; this is what the session uses until then. The per-map order is
+   * any permutation of 0..n-1 for the map's n seats (4 to `maxSeats`).
    */
   seatOrder: [0, 2, 1, 3] as readonly number[],
   /** Room code length (without the dash). 31 symbols, 8 chars ≈ 40 bits: the code is the only secret. */

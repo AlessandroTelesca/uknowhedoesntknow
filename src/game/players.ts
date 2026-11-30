@@ -13,10 +13,15 @@ const START_LOOKS: Partial<Look>[] = [
   { female: true, hair: 'lang' },
   { female: false, hair: 'locken' },
   { female: true, hair: 'dutt' },
+  // Seats 5 to 8 (maps with more than four seats).
+  { female: true, hair: 'irokese' },
+  { female: false, hair: 'mittelscheitel' },
+  { female: true, hair: 'locken' },
+  { female: false, hair: 'glatze' },
 ];
-const START_ITEMS: ItemId[][] = [['basecap'], ['gurke'], ['huhn'], ['jute']];
-/** Names for the simulated passengers in solo mode. */
-const FAKE_NAMES = ['Kalle', 'Deniz', 'Mo', 'Sascha'];
+const START_ITEMS: ItemId[][] = [['basecap'], ['gurke'], ['huhn'], ['jute'], ['zipfel'], ['ente'], ['schal'], ['doener']];
+/** Names for the simulated passengers in solo mode (one per seat, up to `NET.maxSeats`). */
+const FAKE_NAMES = ['Kalle', 'Deniz', 'Mo', 'Sascha', 'Jule', 'Tarek', 'Hannes', 'Zeynep'];
 
 /** Height of the head centre above the seat root (torso 0.62 + head 0.19). */
 const HEAD_Y = 0.81;
@@ -40,7 +45,7 @@ export type PlayerMode = 'fake' | 'net';
 export type RemotePose = (seat: number) => { yaw: number; pitch: number } | null;
 
 /**
- * The four players on their seats. One is "me" (`active`): its head follows `look`
+ * The players on their seats (as many as the map has: four, or up to `NET.maxSeats`). One is "me" (`active`): its head follows `look`
  * (mouse in POV, slider/demo otherwise). The others are fake peers (solo test) or remote
  * players; in a network room, empty seats stay empty.
  */
@@ -66,8 +71,8 @@ export class Players {
    * drives all bot mouths"). Real voices (`voiceLevel`) win; null = scripted.
    */
   botLevel: (() => number) | null = null;
-  /** Seats with a player in them; all four in fake mode. */
-  readonly occupied = [true, true, true, true];
+  /** Seats with a player in them; all of them in fake mode. One entry per seat of the map. */
+  readonly occupied: boolean[];
   /** Last applied roster state per seat, to skip rebuilding bodies when nothing changed. */
   private applied: string[] = [];
 
@@ -77,6 +82,7 @@ export class Players {
     seats: readonly Spot[],
   ) {
     const rand = mulberry32(seed ^ 0x5eed);
+    this.occupied = seats.map(() => true);
     const markerGeo = new THREE.OctahedronGeometry(0.11, 0);
     seats.forEach((seat, i) => {
       const root = group(`player_${i + 1}`, parent);
@@ -84,8 +90,8 @@ export class Players {
       root.rotation.y = seat.yaw;
       const look = { ...makeLook(rand), ...START_LOOKS[i], top: COLORS.players[i], glasses: false, beard: 'none' as const };
       const p = new Person(root, look, 'sit');
-      p.name = FAKE_NAMES[i];
-      for (const id of START_ITEMS[i]) p.equip(id);
+      p.name = FAKE_NAMES[i] ?? `Gast ${i + 1}`;
+      for (const id of START_ITEMS[i] ?? []) p.equip(id);
       p.settle();
       this.people.push(p);
 
@@ -126,9 +132,11 @@ export class Players {
    */
   applyRoster(entries: { seat: number; state: PersonState }[], mySeat: number, includeMe: boolean): void {
     this.mode = 'net';
-    if (mySeat >= 0) this.active = mySeat;
+    if (mySeat >= 0 && mySeat < this.people.length) this.active = mySeat;
     this.occupied.fill(false);
     for (const e of entries) {
+      // A seat this map does not have (a stale roster during a map change) is ignored, never half-built.
+      if (e.seat >= this.people.length) continue;
       this.occupied[e.seat] = true;
       if (e.seat === mySeat && !includeMe) continue;
       this.applyState(e.seat, e.state);
@@ -137,10 +145,15 @@ export class Players {
 
   /**
    * Same room, new map: take over who sits where, who I am, where I look and what everyone looks
-   * like (including debug changes). Seat indices stay; only the spots in the map differ.
+   * like (including debug changes). Seat indices stay; only the spots in the map differ. The seat
+   * count may differ (a four-seat map and an eight-seat one): seats both maps have carry over; extra
+   * seats of the new map start fresh (a bot in solo, empty in a room), seats the new map lacks are
+   * dropped. A room never switches to a map with fewer seats than players (`mapFits`), so in a room
+   * nobody loses their seat.
    */
   adopt(prev: Players): void {
-    this.active = prev.active;
+    const n = Math.min(prev.people.length, this.people.length);
+    this.active = Math.min(prev.active, this.people.length - 1);
     this.mode = prev.mode;
     this.instant = prev.instant;
     this.talkTest = prev.talkTest;
@@ -149,8 +162,8 @@ export class Players {
     this.voiceLevel = prev.voiceLevel;
     this.botLevel = prev.botLevel;
     Object.assign(this.look, prev.look);
-    prev.occupied.forEach((o, i) => (this.occupied[i] = o));
-    prev.people.forEach((p, i) => {
+    for (let i = 0; i < this.people.length; i++) this.occupied[i] = i < n ? prev.occupied[i] : prev.mode !== 'net';
+    prev.people.slice(0, n).forEach((p, i) => {
       const key = JSON.stringify(p.state());
       // Same seed, same start looks: an untouched seat needs no rebuild.
       if (key === JSON.stringify(this.people[i].state())) this.applied[i] = prev.applied[i];

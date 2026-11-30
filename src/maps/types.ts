@@ -49,8 +49,12 @@ export interface FrameCtx {
 export interface MapScene {
   /** Parent of everything the world adds (people sit in this space). */
   readonly root: THREE.Object3D;
-  /** The four player seats, in seat-index order. Layout differs per map; turn order comes from game/tableOrder.ts, not from the index. */
+  /** The player seats (`MapDef.seats` of them, 4 unless the def says more), in seat-index order. Layout differs per map; turn order comes from game/tableOrder.ts, not from the index. */
   readonly seats: readonly Spot[];
+  /** Seat fill order for joiners (and host-takeover rank): a permutation of 0..seats-1. Optional: without it `fillOrder(seats)` derives it, which needs seats that face each other. */
+  readonly fillOrder?: readonly number[];
+  /** Turn order around the table: a permutation of 0..seats-1. Optional: without it `tableOrder(seats)` derives it (counter-clockwise from the right). */
+  readonly turnOrder?: readonly number[];
   readonly npcs: readonly NpcSpot[];
   /** Where the Schaffner (or the map's equivalent) stands to tell seat `i` off; feet on the floor. */
   scoldSpot(i: number): Spot;
@@ -99,6 +103,8 @@ export interface MapDef {
   name: string;
   /** One line for the map picker. */
   blurb: string;
+  /** How many people sit at this map (4 to `NET.maxSeats`); absent = 4. Read it through `mapSeats()`. A room only holds more than four players on a map that has more seats. */
+  seats?: number;
   build(scene: THREE.Scene, seed: number): MapScene;
   sound(kit: SoundKit, seed: number): MapSound;
 }

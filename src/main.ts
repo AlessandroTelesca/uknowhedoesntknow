@@ -13,6 +13,7 @@ import { Session } from './net/session';
 import { trysteroTransport } from './net/trystero';
 import { Pipeline } from './render/pipeline';
 import { World } from './scene/world';
+import { mapDef, mapFits, seatsNeeded } from './maps';
 import { MAP_IDS, type MapId } from './maps/types';
 import { el, releaseMouse } from './ui/dom';
 import { BenchPanel } from './ui/benchPanel';
@@ -24,12 +25,12 @@ import { NameTags } from './ui/nametags';
 import { UndoButton } from './ui/undoButton';
 import { LocalGameRoom, sessionNet, type GameNet, type GameUi, type Minigame, type PlayableGame } from './game/minigame';
 import { LoudTracker, SchaffnerFigure } from './game/schaffner';
-import { fillOrder } from './game/tableOrder';
+import { mapFillOrder, setTableSeats } from './game/tableOrder';
 import { WhoamiBots } from './game/whoami/bots';
 import { CardsView } from './game/whoami/cardsView';
 import { WhoamiGame } from './game/whoami/game';
 import { WhoamiUi } from './game/whoami/ui';
-import { GameLobby, GAMES, type GameId } from './game/lobby';
+import { GameLobby, GAMES, countWord, gameFits, playerLimitNote, type GameId } from './game/lobby';
 import { SagsBots } from './game/sagsanders/bots';
 import { SagsGame } from './game/sagsanders/game';
 import { SagsUi } from './game/sagsanders/ui';
@@ -136,7 +137,7 @@ async function start(): Promise<void> {
     session.listen({
       welcome: go,
       status: (s) => {
-        if (s === 'full' && !session.welcomed) menu.message(`Der Raum ist voll (${NET.maxPlayers} von ${NET.maxPlayers}).`);
+        if (s === 'full' && !session.welcomed) menu.message('Der Raum ist voll.');
       },
     });
   }
@@ -167,7 +168,12 @@ function launch(clock: SharedClock, session: Session | null, startCam: 'wagon' |
   let world = new World(clock, mapId);
   let players = world.players;
   // Seats fill (and a host is picked) in the order of the room's map; every peer shows the room's map, so all agree.
-  session?.setSeatOrder(fillOrder(world.map.seats));
+  // The order's length is the room's cap: the map's seat count. A map with its own turn order (seats in a row) says so.
+  const useMapOrders = (w: World) => {
+    session?.setSeatOrder(mapFillOrder(w.map));
+    setTableSeats(w.map.seats, w.map.turnOrder);
+  };
+  useMapOrders(world);
 
   let pipeline: Pipeline | null = null;
   try {
@@ -301,8 +307,9 @@ function launch(clock: SharedClock, session: Session | null, startCam: 'wagon' |
   if (pipeline) void pipeline.renderer.compileAsync(world.scene, world.camera).catch(() => {});
 
   // Voice levels: measured once per frame, read by mouths and name tags.
-  const levels = [0, 0, 0, 0];
-  const seatIds: (string | null)[] = [null, null, null, null];
+  // One slot per seat of the roomiest map, so a map change never needs a resize.
+  const levels: number[] = Array.from({ length: NET.maxSeats }, () => 0);
+  const seatIds: (string | null)[] = Array.from({ length: NET.maxSeats }, () => null);
   const idToSeat = new Map<string, number>();
   const refreshSeats = () => {
     seatIds.fill(null);
@@ -360,6 +367,7 @@ function launch(clock: SharedClock, session: Session | null, startCam: 'wagon' |
     gameNet = room.net('me');
     solo = { room, ids: members.slice(1).map((m) => m.id) };
   }
+  pause.seatsNeeded = () => seatsNeeded(gameNet.members());
   // Everyone's own lists ("Eigene Listen"), for every game that has a kind of them.
   const roomLists = new RoomLists(gameNet, () => myLists.shareable(), () => roomOpts().decks.includes('custom'), () => myLists.version);
   // The key of the built-in decks goes to everyone in the room who hasn't got it (game/roomKey.ts).
@@ -436,6 +444,9 @@ function launch(clock: SharedClock, session: Session | null, startCam: 'wagon' |
   });
   // Only one game at a time; starting one ends the others and closes all end screens.
   const startGame = (id: GameId) => {
+    // Too few or too many people for this game: the buttons are grey, this is the backstop.
+    const info = GAMES.find((g) => g.id === id);
+    if (info && !gameFits(info, gameNet.members().length)) return;
     for (const g of games) g.ui.close();
     for (const g of games) if (g.id !== id && g.game.running) g.game.end();
     entry(id)!.game.start();
@@ -539,7 +550,8 @@ function launch(clock: SharedClock, session: Session | null, startCam: 'wagon' |
         if (running && running.id !== g.id) continue;
         const b = el('button', running ? 'btn big' : 'btn', running ? `${g.title}: Runde beenden` : session ? `${g.title} starten` : `${g.title}: Testrunde`);
         b.type = 'button';
-        b.disabled = !running && n < g.min;
+        b.disabled = !running && !gameFits(g, n);
+        if (!running && n > g.max) b.title = playerLimitNote(g, n) ?? '';
         b.addEventListener('click', () => {
           if (running) running.game.end();
           else startGame(g.id);
@@ -561,6 +573,8 @@ function launch(clock: SharedClock, session: Session | null, startCam: 'wagon' |
       }
       if (!running && n < 2) row.append(el('span', 'note', 'Mindestens zwei Spieler.'));
       else if (!running && n < 3) row.append(el('span', 'note', `${GAMES.filter((g) => g.min > n).map((g) => `„${g.title}“`).join(' und ')}: Mindestens drei Spieler.`));
+      const tooFull = GAMES.filter((g) => g.max < n);
+      if (!running && tooFull.length) row.append(el('span', 'note', `${tooFull.map((g) => `„${g.title}“`).join(', ')}: Höchstens ${countWord(Math.max(...tooFull.map((g) => g.max)))} Spieler.`));
     } else row.append(el('span', 'note', running ? `${GAMES.find((g) => g.id === running.id)!.title}: eine Runde läuft.` : 'Der Host startet die Runde.'));
     box.append(row);
     return box;
@@ -789,6 +803,11 @@ function launch(clock: SharedClock, session: Session | null, startCam: 'wagon' |
    */
   function swapMap(id: MapId): void {
     if (id === world.def.id) return;
+    // Never to a map with fewer seats than people in the room (the host's pickers grey those out; this is the backstop).
+    if (!mapFits(mapDef(id), seatsNeeded(gameNet.members()))) {
+      console.warn('Map change refused: not enough seats', id);
+      return;
+    }
     const prev = world;
     let next: World;
     try {
@@ -800,7 +819,7 @@ function launch(clock: SharedClock, session: Session | null, startCam: 'wagon' |
     next.adopt(prev);
     world = next;
     players = next.players;
-    session?.setSeatOrder(fillOrder(next.map.seats));
+    useMapOrders(next);
     if (panel.state.sight) {
       // Originals back first, so the old map frees its own materials and not the shared wireframes.
       setSightMode(prev.scene, false);
@@ -852,7 +871,8 @@ function connect(session: Session, w: () => World, panel: DebugPanel, pause: Pau
       players: [...session.roster.values()].map((e) => ({ id: e.id, name: e.state.name, seat: e.seat, me: e.id === session.selfId, host: e.id === session.hostId })),
       opts: session.opts,
     });
-  pause.onRoomOpts = (o) => session.setOpts(o);
+  // A map with fewer seats than people in the room stays out of the room settings, whatever the dialog sent.
+  pause.onRoomOpts = (o) => session.setOpts(mapFits(mapDef(o.map), seatsNeeded([...session.roster.values()])) ? o : { ...o, map: session.opts.map });
   pause.onHandover = (id) => session.handOver(id);
   const roster = (includeMe: boolean) => {
     w().players.applyRoster([...session.roster.values()], session.mySeat, includeMe);

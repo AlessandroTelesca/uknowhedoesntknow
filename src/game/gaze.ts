@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { GAZE } from '../config';
+import { GAZE, NET } from '../config';
 import type { Players } from './players';
 
 export interface Vec3 {
@@ -54,7 +54,7 @@ export interface GazeTarget {
 export class Gaze {
   private origin = new THREE.Vector3();
   private dir = new THREE.Vector3();
-  private heads: { key: number; pos: THREE.Vector3 }[] = [0, 1, 2, 3].map((key) => ({ key, pos: new THREE.Vector3() }));
+  private heads: { key: number; pos: THREE.Vector3 }[] = Array.from({ length: NET.maxSeats }, (_, key) => ({ key, pos: new THREE.Vector3() }));
   private targets: { key: number; pos: THREE.Vector3 }[] = [];
   private last = -1;
   readonly reticle: HTMLElement | null = null;

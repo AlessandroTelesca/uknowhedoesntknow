@@ -155,11 +155,11 @@ export function parseState(v: unknown): PersonState | null {
 }
 
 export function parseRoster(v: unknown): RosterEntry[] | null {
-  if (!Array.isArray(v) || v.length > NET.maxPlayers) return null;
+  if (!Array.isArray(v) || v.length > NET.maxSeats) return null;
   const out: RosterEntry[] = [];
   for (const e of v) {
     if (!isObj(e) || typeof e.id !== 'string') return null;
-    const seat = num(e.seat, 0, NET.maxPlayers - 1);
+    const seat = num(e.seat, 0, NET.maxSeats - 1);
     const state = parseState(e.state);
     if (seat === null || !Number.isInteger(seat) || !state) return null;
     // Keys are optional: an older host simply sends none.

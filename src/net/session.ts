@@ -1,6 +1,7 @@
 import type { PersonState } from '../characters/person';
 import { NET } from '../config';
 import { localMs, type SharedClock } from '../core/clock';
+import { isPermutation } from '../game/tableOrder';
 import {
   clampEpoch,
   encodePose,
@@ -315,11 +316,17 @@ export class Session {
    * (earlier = in the room longer). It depends on the room's map, which the session does not know, so
    * the game driver sets it on every peer from the map the room shows; same map, same order, same
    * election. Nobody is reseated by a change: seats in the roster stay, only later joins and later
-   * elections follow the new order. Anything that is not a permutation of the seats is ignored.
+   * elections follow the new order. The order's length is the room's cap: the map's seat count, so
+   * a fifth player only gets in on a map with more than four seats. Anything that is not a
+   * permutation of 0..n-1 for 4 <= n <= `NET.maxSeats` is ignored.
    */
   setSeatOrder(order: readonly number[]): void {
-    const same = order.length === NET.seatOrder.length && NET.seatOrder.every((s) => order.includes(s));
-    if (same) this.seatOrder = [...order];
+    if (order.length >= NET.defaultSeats && order.length <= NET.maxSeats && isPermutation(order, order.length)) this.seatOrder = [...order];
+  }
+
+  /** The room's cap: the seat count of the map it shows (the length of the seat order). */
+  get seatCount(): number {
+    return this.seatOrder.length;
   }
 
   /** Host only: change room settings for everyone. */
@@ -439,7 +446,11 @@ export class Session {
    * list the dead).
    */
   private elect(connectedOnly: boolean, skip?: string): RosterEntry | undefined {
-    const rank = (e: RosterEntry) => this.seatOrder.indexOf(e.seat);
+    // A seat the order does not list (order not yet set for a bigger map) ranks last, never first.
+    const rank = (e: RosterEntry) => {
+      const i = this.seatOrder.indexOf(e.seat);
+      return i < 0 ? this.seatOrder.length + e.seat : i;
+    };
     const ok = (e: RosterEntry) => e.id !== skip && (!connectedOnly || e.id === this.net.selfId || this.peers.has(e.id));
     const hinted = this.successor && this.now() - this.successor.at <= SUCCESSOR_MS ? this.roster.get(this.successor.id) : undefined;
     this.successor = null;

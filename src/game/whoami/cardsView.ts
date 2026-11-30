@@ -58,9 +58,15 @@ export class CardsView {
   ) {
     this.size = trackSize(stage);
     this.root.setAttribute('aria-hidden', 'true');
-    for (let i = 0; i < players.people.length; i++) {
+    this.build();
+    host.append(this.root);
+  }
+
+  /** One card per seat of the current map. */
+  private build(): void {
+    for (let i = 0; i < this.players.people.length; i++) {
       const box = el('div', 'card-tag');
-      box.style.setProperty('--c', `#${COLORS.players[i].toString(16).padStart(6, '0')}`);
+      box.style.setProperty('--c', `#${(COLORS.players[i] ?? 0x888888).toString(16).padStart(6, '0')}`);
       // Picture on top with its own aspect ratio, the name in a strip below it (never over the picture).
       const pic = el('div', 'card-pic');
       const img = el('img');
@@ -77,13 +83,18 @@ export class CardsView {
       });
       this.tags.push(tag);
     }
-    host.append(this.root);
   }
 
-  /** Another world (map change): same seats, new people and camera. */
+  /** Another world (map change): new people and camera; the cards are rebuilt when the new map has another number of seats. */
   setView(players: Players, camera: THREE.PerspectiveCamera): void {
+    const resize = players.people.length !== this.tags.length;
     this.players = players;
     this.camera = camera;
+    if (!resize) return;
+    this.root.replaceChildren();
+    this.tags = [];
+    this.shown.clear();
+    this.build();
   }
 
   /** `cardOf(seat)`: image for that seat, '?' for a hidden own card, null for none. */

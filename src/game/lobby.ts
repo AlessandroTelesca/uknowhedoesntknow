@@ -1,4 +1,4 @@
-import { AHNUNG, ERBE, ZEIG } from '../config';
+import { AHNUNG, ERBE, NET, ZEIG } from '../config';
 import { el } from '../ui/dom';
 
 export type GameId = 'whoami' | 'sags' | 'gleich' | 'zeig' | 'ahnungslos' | 'slf' | 'erbe';
@@ -9,16 +9,28 @@ export interface GameInfo {
   blurb: string;
   /** Fewest players a round can start with. */
   min: number;
+  /** Most players a round can start with: 4 for every game but "Das Erbe" (8). A room above it can play the others only after people leave. */
+  max: number;
+}
+
+/** Whether a round of `game` can start with `n` players in the room. */
+export const gameFits = (game: GameInfo, n: number): boolean => n >= game.min && n <= game.max;
+
+/** Why a round of `game` cannot start with `n` players ("Höchstens vier Spieler." / "Mindestens drei Spieler."), null when it can. */
+export function playerLimitNote(game: GameInfo, n: number): string | null {
+  if (n > game.max) return `Höchstens ${countWord(game.max)} Spieler.`;
+  if (n < game.min) return `Mindestens ${countWord(game.min)} Spieler.`;
+  return null;
 }
 
 export const GAMES: readonly GameInfo[] = [
-  { id: 'whoami', title: 'Wer bin ich?', blurb: 'Bild über dem Kopf, Ja/Nein-Fragen, geheime Abstimmung.', min: 2 },
-  { id: 'sags', title: "Sag's anders", blurb: 'Wort erklären, ohne die verbotenen Wörter.', min: 2 },
-  { id: 'gleich', title: 'Gleich gedacht', blurb: 'Alle schreiben ein Wort, bis alle dasselbe denken. Ohne Absprache.', min: 2 },
-  { id: 'zeig', title: 'Zeig drauf', blurb: 'Wer würde am ehesten …? Alle zeigen gleichzeitig, mit dem Blick.', min: ZEIG.minPlayers },
-  { id: 'ahnungslos', title: 'Ahnungslos', blurb: 'Alle kennen das Wort, nur einer nicht. Reihum ein Wort dazu, dann: Wer ist ahnungslos?', min: AHNUNG.minPlayers },
-  { id: 'slf', title: 'Stadt, Land, Fluss', blurb: 'Ein Buchstabe, sechs Kategorien. Oder: Bilder suchen statt schreiben.', min: 2 },
-  { id: 'erbe', title: 'Das Erbe', blurb: 'Quizshow mit Moderator: Aufwärmrunden, Kopf an Kopf, Triell und das 100-Sekunden-Duell.', min: ERBE.minPlayers },
+  { id: 'whoami', title: 'Wer bin ich?', blurb: 'Bild über dem Kopf, Ja/Nein-Fragen, geheime Abstimmung.', min: 2, max: NET.defaultSeats },
+  { id: 'sags', title: "Sag's anders", blurb: 'Wort erklären, ohne die verbotenen Wörter.', min: 2, max: NET.defaultSeats },
+  { id: 'gleich', title: 'Gleich gedacht', blurb: 'Alle schreiben ein Wort, bis alle dasselbe denken. Ohne Absprache.', min: 2, max: NET.defaultSeats },
+  { id: 'zeig', title: 'Zeig drauf', blurb: 'Wer würde am ehesten …? Alle zeigen gleichzeitig, mit dem Blick.', min: ZEIG.minPlayers, max: NET.defaultSeats },
+  { id: 'ahnungslos', title: 'Ahnungslos', blurb: 'Alle kennen das Wort, nur einer nicht. Reihum ein Wort dazu, dann: Wer ist ahnungslos?', min: AHNUNG.minPlayers, max: NET.defaultSeats },
+  { id: 'slf', title: 'Stadt, Land, Fluss', blurb: 'Ein Buchstabe, sechs Kategorien. Oder: Bilder suchen statt schreiben.', min: 2, max: NET.defaultSeats },
+  { id: 'erbe', title: 'Das Erbe', blurb: 'Quizshow mit Moderator: Aufwärmrunden, Kopf an Kopf, Triell und das 100-Sekunden-Duell.', min: ERBE.minPlayers, max: NET.maxSeats },
 ];
 
 /** A game's own switch in the lobby bar (the host picks a mode right before starting). */
@@ -29,8 +41,8 @@ export interface LobbyOption {
   set(value: string): void;
 }
 
-/** "zwei", "drei" … for "Mindestens drei Spieler." */
-export const countWord = (n: number) => ['null', 'ein', 'zwei', 'drei', 'vier'][n] ?? String(n);
+/** "zwei", "drei" … "acht" for "Mindestens drei Spieler." */
+export const countWord = (n: number) => ['null', 'ein', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht'][n] ?? String(n);
 
 export interface LobbyRoom {
   isHost(): boolean;
@@ -68,7 +80,7 @@ export class GameLobby {
     addEventListener('keydown', (e) => {
       if (e.repeat || e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement) return;
       if (!this.room.idle() || !this.room.isHost()) return;
-      if (e.code === KEYS.next) this.pick(GAMES[(GAMES.findIndex((g) => g.id === this.selected) + 1) % GAMES.length].id);
+      if (e.code === KEYS.next) this.pick(this.nextGame().id);
       else if (e.code === KEYS.start && this.canStart) this.room.start(this.selected);
     });
   }
@@ -78,7 +90,18 @@ export class GameLobby {
   }
 
   private get canStart(): boolean {
-    return this.room.players() >= this.game.min;
+    return gameFits(this.game, this.room.players());
+  }
+
+  /** The game after the selected one; games the room is too big for are skipped (grey in the bar). */
+  private nextGame(): GameInfo {
+    const n = this.room.players();
+    const i = GAMES.findIndex((g) => g.id === this.selected);
+    for (let k = 1; k <= GAMES.length; k++) {
+      const g = GAMES[(i + k) % GAMES.length];
+      if (n <= g.max) return g;
+    }
+    return GAMES[(i + 1) % GAMES.length];
   }
 
   pick(id: GameId): void {
@@ -112,6 +135,11 @@ export class GameLobby {
       const b = el('button', '', g.title);
       b.type = 'button';
       b.setAttribute('aria-pressed', String(g.id === this.selected));
+      // Too many people for this game: grey, with the reason.
+      if (r.players() > g.max) {
+        b.disabled = true;
+        b.title = playerLimitNote(g, r.players()) ?? '';
+      }
       b.addEventListener('click', () => this.pick(g.id));
       seg.append(b);
     }
@@ -137,7 +165,8 @@ export class GameLobby {
       b.type = 'button';
       b.addEventListener('click', () => r.start(this.selected));
       row.append(b, el('span', 'note', 'T wechselt das Spiel'));
-    } else if (r.players() >= 2) row.append(el('span', '', `${game.title}: mindestens ${countWord(game.min)} Spieler.`), el('span', 'note', 'T wechselt das Spiel · Link teilen: Esc → Link kopieren'));
+    } else if (r.players() > game.max) row.append(el('span', '', `${game.title}: höchstens ${countWord(game.max)} Spieler.`), el('span', 'note', 'T wechselt das Spiel'));
+    else if (r.players() >= 2) row.append(el('span', '', `${game.title}: mindestens ${countWord(game.min)} Spieler.`), el('span', 'note', 'T wechselt das Spiel · Link teilen: Esc → Link kopieren'));
     else row.append(el('span', '', 'Warte auf Mitspieler …'), el('span', 'note', 'Link teilen: Esc → Link kopieren'));
     l.append(row);
     if (deck) l.append(el('span', 'note deck-note', deck));
