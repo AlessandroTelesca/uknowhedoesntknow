@@ -165,8 +165,7 @@ export type ErbeAction =
   | { k: 'pick'; i: number }
   | { k: 'tile'; i: number }
   | { k: 'count'; n: 2 | 3 | 4 }
-  | { k: 'opponent'; id: string }
-  | { k: 'jolly' };
+  | { k: 'opponent'; id: string };
 
 /** 'Digit3' / 'Numpad3' -> 3, else null. */
 export function digitOf(code: string): number | null {
@@ -177,7 +176,6 @@ export function digitOf(code: string): number | null {
 /** What a key press (a `KeyboardEvent.code`) means for `me` in this state; null = ignore it. */
 export function keyAction(s: ErbeState | null, me: string, code: string): ErbeAction | null {
   if (!s || s.step !== 'ask' || !s.players.includes(me) || s.out.includes(me)) return null;
-  if (code === 'KeyJ') return canJolly(s, me) ? { k: 'jolly' } : null;
   const d = digitOf(code);
   if (d === null || s.turn !== me) return null;
   switch (screenOf(s)) {
@@ -218,6 +216,33 @@ export function resultText(s: ErbeState, name: string | null, you: boolean): { t
   if (r.ok) return { tone: 'good', text: `${who} ${you ? 'hast' : 'hat'} es richtig${r.gain ? `: +${euro(r.gain)}` : ''}` };
   if (r.timeout || !name) return { tone: 'bad', text: name ? `${who}: die Zeit ist um` : 'Die Zeit ist um' };
   return { tone: 'bad', text: `${who} ${you ? 'liegst' : 'liegt'} falsch` };
+}
+
+/** `resultText` for the revealed answer of `s`, with the answering player's name (never the id) from `s.names`. */
+export function resultTextFor(s: ErbeState, me: string): { tone: 'good' | 'bad' | 'plain'; text: string } {
+  const who = s.reveal?.who ?? null;
+  return resultText(s, who ? (s.names?.[who] ?? 'Jemand') : null, who === me);
+}
+
+/**
+ * The result line of a Kopf an Kopf with money: the winner gets the bank's bonus on top of what the
+ * loser lost, so only `amount - bonus` came from the loser (the state carries just the sum).
+ */
+export function kopfWinText(amount: number, you: boolean, winner: string, loser: string): string {
+  const taken = amount - ERBE.kopfBonus;
+  const from = taken > 0 ? ` (${euro(taken)} von ${loser})` : '';
+  return `${you ? 'Du gewinnst' : `${winner} gewinnt`} ${euro(amount)}${from}`;
+}
+
+/** Who has already tried the Triell question, without the player about to answer now. */
+export function triedBy(s: ErbeState): string[] {
+  const passed = s.triell?.passed ?? [];
+  return s.step === 'ask' ? passed.filter((p) => p !== s.turn) : passed;
+}
+
+/** "Zuletzt" line of the Duell: the right answer first, then who got it right or wrong. */
+export function duellLastText(last: { q: string; answer: string; ok: boolean }, by: string): string {
+  return `Zuletzt: ${last.q} Richtig: ${last.answer} – ${by} ${last.ok ? 'hatte recht' : 'lag falsch'}`;
 }
 
 /** "Anna, Ben und Cem". */
@@ -295,6 +320,11 @@ export class ErbeUi implements GameUi {
   private readonly input = el('input', 'text-input er-input');
   private readonly send = el('button', 'btn big', 'Antworten');
   private readonly foot = el('div', 'wi-actions er-foot');
+  private readonly jollyBtn: HTMLButtonElement;
+  private readonly jollyNote = el('span', 'note', 'Dein Joker: gleich, bei der nächsten neuen Frage.');
+  private readonly passBtn = el('button', 'btn small', '');
+  private readonly typeNote = el('span', 'note');
+  private readonly endBtn = el('button', 'btn small ghost danger er-end', 'Spiel beenden');
   private readonly board = el('aside', 'wi-board er-board');
   private readonly done = el('section', 'wi-done er-done');
   private readonly card = el('aside', 'er-host');
@@ -325,6 +355,10 @@ export class ErbeUi implements GameUi {
     };
     this.presenter.onSpeaking = (on) => this.card.classList.toggle('speaking', on);
 
+    this.jollyBtn = this.btn('Joker einsetzen', () => this.game.jolly(), 'big');
+    this.passBtn.type = 'button';
+    this.endBtn.type = 'button';
+    this.buildFoot();
     this.input.type = 'text';
     this.input.maxLength = ERBE.maxAnswerLen;
     this.input.placeholder = 'Antwort eingeben…';
@@ -370,6 +404,10 @@ export class ErbeUi implements GameUi {
     }
     this.off = game.onChange(() => this.render());
     addEventListener('keydown', (e) => this.key(e));
+    // A turn that began while the Esc menu was open: the answer box gets the focus back when it closes.
+    addEventListener('menu:close', () => {
+      if (!this.form.hidden && document.activeElement !== this.input) this.input.focus();
+    });
     // Chrome allows speech only after a first interaction: use the first click or key on the screen.
     const prime = () => {
       if (!this.visible || this.primed) return;
@@ -400,6 +438,7 @@ export class ErbeUi implements GameUi {
     this.off();
     this.presenter.dispose();
     for (const e of [this.bar, this.board, this.done, this.card]) e.remove();
+    document.body.classList.remove('wi-dialog', 'er-on');
   }
 
   close(): void {
@@ -484,8 +523,6 @@ export class ErbeUi implements GameUi {
         return this.game.count(a.n);
       case 'opponent':
         return this.game.opponent(a.id);
-      case 'jolly':
-        return this.game.jolly();
     }
   }
 
@@ -506,10 +543,11 @@ export class ErbeUi implements GameUi {
       for (const e of [this.bar, this.board, this.done, this.card]) e.hidden = true;
       this.live = [];
       this.input.blur();
-      document.body.classList.remove('wi-dialog');
+      document.body.classList.remove('wi-dialog', 'er-on');
       return;
     }
     this.card.hidden = false;
+    document.body.classList.add('er-on');
     if (!s) {
       this.bar.hidden = false;
       this.board.hidden = true;
@@ -623,39 +661,52 @@ export class ErbeUi implements GameUi {
     return [line];
   }
 
+  /**
+   * The bar's buttons live as long as the screen: every state change (heartbeats, letter steps)
+   * only updates their text and visibility and touches the DOM when the set of shown controls
+   * changes, so a click whose press and release straddle a render is not lost.
+   */
   private renderFoot(s: ErbeState): void {
-    this.foot.replaceChildren();
     const me = this.me();
-    if (canJolly(s, me)) this.foot.append(this.btn('Joker einsetzen [J]', () => this.game.jolly(), 'big'));
-    else if (s.phase === 'duell' && s.step === 'ask' && s.duell?.jolly === me) this.foot.append(el('span', 'note', 'Dein Joker: gleich, bei der nächsten neuen Frage.'));
+    const want: HTMLElement[] = [];
+    if (canJolly(s, me)) want.push(this.jollyBtn);
+    else if (s.phase === 'duell' && s.step === 'ask' && s.duell?.jolly === me) want.push(this.jollyNote);
     if (canPass(s, me)) {
-      const secs = Math.round(ERBE.kopfPassMs / 1000);
-      const pass = this.btn(`Passen (−${secs} s)`, () => this.pass(), 'small');
-      pass.title = 'Neues Wort, kostet Zeit (Tab)';
-      // The mouse must not take the focus (and the cursor) out of the answer box.
-      pass.addEventListener('mousedown', (e) => e.preventDefault());
-      this.foot.append(pass);
+      this.passBtn.textContent = `Passen (−${Math.round(ERBE.kopfPassMs / 1000)} s)`;
+      want.push(this.passBtn);
     }
-    if (typingNow(s, me)) this.foot.append(el('span', 'note', canPass(s, me) ? 'Eingabetaste zum Absenden, Tab zum Passen' : 'Eingabetaste zum Absenden'));
+    if (typingNow(s, me)) {
+      this.typeNote.textContent = canPass(s, me) ? 'Eingabetaste zum Absenden, Tab zum Passen' : 'Eingabetaste zum Absenden';
+      want.push(this.typeNote);
+    }
     if (this.game.isHost()) {
-      const end = el('button', 'btn small ghost danger er-end', this.endAsk ? 'Wirklich beenden?' : 'Spiel beenden');
-      end.type = 'button';
-      end.addEventListener('click', () => {
-        if (this.endAsk) {
-          this.endAsk = 0;
-          this.game.endGame();
-          return;
-        }
-        this.endAsk = 1;
-        end.textContent = 'Wirklich beenden?';
-        if (this.endTimer) clearTimeout(this.endTimer);
-        this.endTimer = setTimeout(() => {
-          this.endAsk = 0;
-          end.textContent = 'Spiel beenden';
-        }, 4000);
-      });
-      this.foot.append(end);
+      this.endBtn.textContent = this.endAsk ? 'Wirklich beenden?' : 'Spiel beenden';
+      want.push(this.endBtn);
     }
+    const have = Array.from(this.foot.children);
+    if (have.length !== want.length || have.some((n, i) => n !== want[i])) this.foot.replaceChildren(...want);
+  }
+
+  /** Builds the persistent buttons of the foot once (see renderFoot). */
+  private buildFoot(): void {
+    this.passBtn.title = 'Neues Wort, kostet Zeit (Tab)';
+    this.passBtn.addEventListener('click', () => this.pass());
+    // The mouse must not take the focus (and the cursor) out of the answer box.
+    this.passBtn.addEventListener('mousedown', (e) => e.preventDefault());
+    this.endBtn.addEventListener('click', () => {
+      if (this.endAsk) {
+        this.endAsk = 0;
+        this.game.endGame();
+        return;
+      }
+      this.endAsk = 1;
+      this.endBtn.textContent = 'Wirklich beenden?';
+      if (this.endTimer) clearTimeout(this.endTimer);
+      this.endTimer = setTimeout(() => {
+        this.endAsk = 0;
+        this.endBtn.textContent = 'Spiel beenden';
+      }, 4000);
+    });
   }
 
   // ----- the screens -----
@@ -721,7 +772,7 @@ export class ErbeUi implements GameUi {
   private resultBox(s: ErbeState): HTMLElement | null {
     const r = s.reveal;
     if (!r || s.step !== 'reveal') return null;
-    const res = resultText(s, r.who, r.who === this.me());
+    const res = resultTextFor(s, this.me());
     const box = el('div', 'er-result');
     box.dataset.tone = res.tone;
     box.append(el('strong', '', res.text));
@@ -919,7 +970,7 @@ export class ErbeUi implements GameUi {
       box.dataset.tone = r.winner === this.me() ? 'good' : r.loser === this.me() ? 'bad' : 'plain';
       const text =
         r.amount > 0
-          ? `${this.nameOf(r.winner)} gewinnt ${euro(r.amount)} von ${this.nameOf(r.loser)}`
+          ? kopfWinText(r.amount, r.winner === this.me(), this.nameOf(r.winner), this.nameOf(r.loser))
           : `${this.nameOf(r.loser)} scheidet aus, ${this.nameOf(r.winner)} bleibt im Spiel`;
       box.append(el('strong', '', text));
       out.push(box);
@@ -994,7 +1045,6 @@ export class ErbeUi implements GameUi {
   }
 
   private triellAnswer(s: ErbeState): HTMLElement[] {
-    const t = s.triell!;
     const q = s.q;
     const out = this.triellHead(s);
     if (!q) return out;
@@ -1005,7 +1055,8 @@ export class ErbeUi implements GameUi {
       grid.append(this.optionButton(i, o, can && !tried, () => this.game.pick(i), tried ? 'tried' : ''));
     });
     out.push(grid);
-    if (t.passed?.length) out.push(el('span', 'note', `Schon versucht: ${joinNames(t.passed.map((p) => this.nameOf(p)))}`));
+    const tried = triedBy(s);
+    if (tried.length) out.push(el('span', 'note', `Schon versucht: ${joinNames(tried.map((p) => this.nameOf(p)))}`));
     if (q.tried?.length) out.push(el('span', 'note', 'Durchgestrichene Antworten sind falsch.'));
     return out;
   }
@@ -1054,10 +1105,13 @@ export class ErbeUi implements GameUi {
       clock.append(t);
     } else clock.append(el('span', 'note', `${Math.round(ERBE.duellClockMs / 1000)} Sekunden laufen …`));
     out.push(clock);
+    const countering = d.steal && s.step === 'ask';
     const hold = el('div', 'er-holder');
-    hold.append(el('span', 'note', 'Am Zug bleibt'), this.colored(d.holder));
+    // During a Konter the turn is the opponent's: say so once, not "X bleibt am Zug" next to "Y ist dran".
+    if (countering) hold.append(el('span', 'note', 'Konter:'), this.colored(actorOf(s)));
+    else hold.append(el('span', 'note', 'Am Zug bleibt'), this.colored(d.holder));
     out.push(hold);
-    if (d.steal && s.step === 'ask') {
+    if (countering) {
       const k = el('div', 'er-result');
       k.dataset.tone = 'bad';
       k.append(el('strong', '', 'Konter! Die Frage geht an den Gegner.'));
@@ -1072,7 +1126,7 @@ export class ErbeUi implements GameUi {
       out.push(a);
     }
     if (d.last && s.step === 'ask') {
-      out.push(el('span', 'er-last', `Zuletzt: ${d.last.q} Antwort: ${d.last.answer} (${d.last.ok ? 'richtig' : 'falsch'}, ${this.nameOf(d.last.by)})`));
+      out.push(el('span', 'er-last', duellLastText(d.last, this.nameOf(d.last.by))));
     }
     if (d.jolly) out.push(el('span', 'note', `Joker: ${this.nameOf(d.jolly)}`));
     return out;

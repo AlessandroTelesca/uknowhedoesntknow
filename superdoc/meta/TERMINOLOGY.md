@@ -59,7 +59,7 @@ Project-specific vocabulary. When the user uses a term defined here, use the sam
 - **Triell** — "Das Triell", the stage for the last three players of "Das Erbe": a board of six tiles (five topics and one Überraschung); the player with the least Erbe chooses first. Not played with two players.
 - **Überraschung** — the special tile of the Triell (code name `imprevisto`): the chooser picks 2, 3 or 4 answer options for 20,000 / 40,000 / 60,000 € and answers alone; a miss gives the money to the others.
 - **Duell (Erbe)** — "Das Duell", the last stage of "Das Erbe": the last two players, one hidden 100 s clock that never stops; the holder who has the turn when it hits zero wins. A different stage from the Kopf an Kopf, which is also a duel between two players.
-- **Joker / Jolly** — the leader's once-per-game skip in the Duell (UI: "Joker", key <kbd>J</kbd>; code: `jolly`).
+- **Joker / Jolly** — the leader's once-per-game skip in the Duell (UI: the button "Joker einsetzen", no key on purpose; code: `jolly`).
 - **Fragenbank** — the question bank of "Das Erbe": plain JSON in `src/words/erbe/<kind>-<n>.json`, not sealed ([0003](../decisions/0003-erbe-bank-unsealed.md)), lazily loaded.
 - **Gaze / Kopfblick** — picking a player by looking at their head with the camera ray, used by "Zeig drauf" and "Ahnungslos" (`src/game/gaze.ts:Gaze`). "Kopfblick" is the German name used in conversation; it does not appear in the code.
 

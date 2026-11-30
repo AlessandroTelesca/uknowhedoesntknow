@@ -148,3 +148,33 @@
 @media (prefers-reduced-motion: reduce) {
   .er-input.shake, .er-host.speaking .er-mouth { animation: none; }
 }
+
+/* Benchmark: the docked panel (src/style.css .bench: 12 px from the right edge, 340 px wide, above the HUD) must not hide the
+   presenter card, the bar, the hint line or the undo controls. Everything is shifted left by the panel's width plus a gap;
+   these are zoomed boxes, so the numbers are the panel's own px, as in style.css. `er-on` is set while the Erbe screen shows. */
+body.benching.er-on { --bench-w: 352px; }
+body.benching .er-host { right: calc(var(--bench-w) + 12px); }
+body.benching.er-on .undo-host { right: calc(var(--bench-w) + 12px); }
+body.benching.er-on .hint-bar,
+body.benching .er-bar {
+  right: var(--bench-w);
+  max-width: min(760px, calc((100vw - 16px) / var(--ui) - var(--bench-w)));
+}
+body.benching .er-bar { width: min(760px, calc((100vw - 16px) / var(--ui) - var(--bench-w))); }
+
+/* Too narrow for the card beside the panel: it becomes a slim subtitle box bottom left, above the (shortened) Erbe column, and
+   the undo button moves above the hint line. The speaking state stays visible as the box's border since the badge is hidden. */
+@media (max-width: 1180px) {
+  body.benching .er-host { right: auto; left: 16px; bottom: 206px; width: 250px; }
+  body.benching .er-host-top { display: none; }
+  body.benching .er-host.speaking { border-color: #9bff7a; }
+  body.benching .er-board .eyebrow, body.benching .er-board .wi-phase { display: none; }
+  body.benching.er-on .undo-host { bottom: 64px; }
+  body.wi-dialog.benching .er-host { bottom: 58px; }
+}
+
+/* End card (560 px, centred) would sit on the Erbe column on narrow screens; the card lists the final standings itself,
+   so the column makes room instead of being covered half. */
+@media (max-width: 1120px) {
+  body.wi-dialog .er-board { display: none; }
+}

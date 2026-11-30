@@ -145,8 +145,8 @@ ist, gewinnt.
 - **Das Triell:** Themenfelder mit Werten zum Aussuchen und eine Überraschung mit 2, 3 oder 4 Antworten
   (<kbd>2</kbd>, <kbd>3</kbd>, <kbd>4</kbd>). Wer falsch antwortet, gibt die Frage weiter. Am Ende scheidet der Letzte aus.
   Zu zweit entfällt das Triell.
-- **Das Duell:** 100 Sekunden, verdeckt. Wer am Ende der Uhr dran ist, gewinnt. Der Führende hat einen **Joker**
-  (<kbd>J</kbd>).
+- **Das Duell:** 100 Sekunden, verdeckt. Wer am Ende der Uhr dran ist, gewinnt. Der Führende hat einen **Joker** (Schaltfläche
+  „Joker einsetzen“, bewusst ohne Taste).
 - Die Fragenbank ist eigener, nicht versiegelter Inhalt: es braucht kein Passwort und keinen Stapel.
 
 ### Eigene Listen

@@ -7,6 +7,7 @@ import {
   canPass,
   cluePoints,
   digitOf,
+  duellLastText,
   duellLeft,
   euro,
   formatClock,
@@ -14,13 +15,16 @@ import {
   joinNames,
   keyAction,
   kopfLeft,
+  kopfWinText,
   maskCells,
   opponents,
   resultText,
+  resultTextFor,
   ruleText,
   screenOf,
   standings,
   stageTitle,
+  triedBy,
   typingNow,
 } from '../src/game/erbe/ui';
 
@@ -298,12 +302,11 @@ describe('keys', () => {
     expect(keyAction(s, 'a', 'Digit3')).toBeNull();
     expect(keyAction(s, 'c', 'Digit1')).toBeNull();
   });
-  it('plays the Jolly with J', () => {
+  it('has no key for the Joker (the answer box has the focus, a letter would be typed)', () => {
     const d = { first: 'a', second: 'b', holder: 'a', jolly: 'a', steal: false, left: 1, since: 0, last: null };
     const s = base({ phase: 'duell', duell: d });
-    expect(keyAction(s, 'a', 'KeyJ')).toEqual({ k: 'jolly' });
-    expect(keyAction(s, 'b', 'KeyJ')).toBeNull();
-    expect(keyAction(base(), 'a', 'KeyJ')).toBeNull();
+    expect(canJolly(s, 'a')).toBe(true);
+    expect(keyAction(s, 'a', 'KeyJ')).toBeNull();
   });
   it('ignores everything for spectators, the eliminated and no state', () => {
     const s = base({ phase: 'jahre', q: q({ opts: ['1', '2', '3', '4'] }), out: ['a'] });
@@ -324,5 +327,31 @@ describe('resultText', () => {
     expect(resultText(base({ reveal: rev({ ok: false, gain: 0 }) }), 'Anna', true).text).toBe('Du liegst falsch');
     expect(resultText(base({ reveal: rev({ ok: false, timeout: true, who: null }) }), null, false).text).toBe('Die Zeit ist um');
     expect(resultText(base(), null, false).text).toBe('');
+  });
+  it('writes the player name, never the id', () => {
+    const s = base({ names: { a: 'Anna', 'wj8aeyBLBOfAvfRECDi0': 'Ben' }, reveal: rev({ who: 'wj8aeyBLBOfAvfRECDi0' }) });
+    expect(resultTextFor(s, 'a').text).toBe('Ben hat es richtig: +5.000 €');
+    expect(resultTextFor({ ...s, reveal: rev({ who: 'wj8aeyBLBOfAvfRECDi0', ok: false, gain: 0 }) }, 'a').text).toBe('Ben liegt falsch');
+    expect(resultTextFor({ ...s, reveal: rev({ who: 'a' }) }, 'a').text).toBe('Du hast es richtig: +5.000 €');
+    expect(resultTextFor({ ...s, reveal: rev({ ok: false, timeout: true, who: null }) }, 'a').text).toBe('Die Zeit ist um');
+  });
+});
+
+describe('texts from the browser test', () => {
+  it('triedBy leaves out the player about to answer', () => {
+    const t = { ...triell('answer'), passed: ['b', 'a'] };
+    expect(triedBy(base({ phase: 'triell', turn: 'a', triell: t }))).toEqual(['b']);
+    expect(triedBy(base({ phase: 'triell', turn: 'a', step: 'reveal', triell: t }))).toEqual(['b', 'a']);
+    expect(triedBy(base({ phase: 'triell', triell: null }))).toEqual([]);
+  });
+  it('kopfWinText names the share taken from the loser, not the bonus', () => {
+    const bonus = ERBE.kopfBonus;
+    expect(kopfWinText(5000 + bonus, true, 'Ente', 'Mo')).toBe(`Du gewinnst ${euro(5000 + bonus)} (5.000 € von Mo)`);
+    expect(kopfWinText(5000 + bonus, false, 'Ente', 'Mo')).toBe(`Ente gewinnt ${euro(5000 + bonus)} (5.000 € von Mo)`);
+    expect(kopfWinText(bonus, false, 'Ente', 'Mo')).toBe(`Ente gewinnt ${euro(bonus)}`);
+  });
+  it('duellLastText shows the right answer first, then who got it wrong', () => {
+    expect(duellLastText({ q: 'Welches Gas?', answer: 'Kohlenmonoxid', ok: false }, 'Deniz')).toBe('Zuletzt: Welches Gas? Richtig: Kohlenmonoxid – Deniz lag falsch');
+    expect(duellLastText({ q: 'F', answer: 'A', ok: true }, 'Deniz')).toBe('Zuletzt: F Richtig: A – Deniz hatte recht');
   });
 });
