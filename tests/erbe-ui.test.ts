@@ -329,6 +329,12 @@ describe('resultText', () => {
     expect(resultText(base({ reveal: rev({ ok: false, timeout: true, who: null }) }), null, false).text).toBe('Die Zeit ist um');
     expect(resultText(base(), null, false).text).toBe('');
   });
+  it('calls a safe Stromschlag pick safe, not right', () => {
+    const s = base({ phase: 'schlag', reveal: rev({ gain: 0 }) });
+    expect(resultText(s, 'Mo', false)).toEqual({ tone: 'good', text: 'Mo ist sicher' });
+    expect(resultText(s, 'Mo', true).text).toBe('Du bist sicher');
+    expect(resultText({ ...s, reveal: rev({ ok: false, gain: 0, timeout: true }) }, 'Mo', false).text).toBe('Mo: die Zeit ist um');
+  });
   it('writes the player name, never the id', () => {
     const s = base({ names: { a: 'Anna', 'wj8aeyBLBOfAvfRECDi0': 'Ben' }, reveal: rev({ who: 'wj8aeyBLBOfAvfRECDi0' }) });
     expect(resultTextFor(s, 'a').text).toBe('Ben hat es richtig: +5.000 €');

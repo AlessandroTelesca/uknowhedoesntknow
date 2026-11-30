@@ -213,6 +213,8 @@ export function resultText(s: ErbeState, name: string | null, you: boolean): { t
   const r = s.reveal;
   if (!r) return { tone: 'plain', text: '' };
   const who = name ? (you ? 'Du' : name) : 'Niemand';
+  // Schlag: the right option is the shock, so an answer that is "ok" here is a safe pick.
+  if (r.ok && s.phase === 'schlag') return { tone: 'good', text: `${who} ${you ? 'bist' : 'ist'} sicher${r.gain ? `: +${euro(r.gain)}` : ''}` };
   if (r.ok) return { tone: 'good', text: `${who} ${you ? 'hast' : 'hat'} es richtig${r.gain ? `: +${euro(r.gain)}` : ''}` };
   if (r.timeout || !name) return { tone: 'bad', text: name ? `${who}: die Zeit ist um` : 'Die Zeit ist um' };
   return { tone: 'bad', text: `${who} ${you ? 'liegst' : 'liegt'} falsch` };
@@ -940,7 +942,8 @@ export class ErbeUi implements GameUi {
   private risk(s: ErbeState): HTMLElement[] {
     const me = this.me();
     const who = s.risk ?? s.turn;
-    const out: HTMLElement[] = [el('strong', 'er-big er-bad', 'Stromschlag!')];
+    // Only the Schlag leaves picks behind; the other warm-ups (Fehler, Hinweise, Jahre) reset them.
+    const out: HTMLElement[] = [el('strong', 'er-big er-bad', s.warm?.picks.length ? 'Stromschlag!' : 'In Gefahr!')];
     const line = el('div', 'er-lead');
     line.append(who ? this.colored(who) : el('span', '', 'Jemand'), el('span', '', ' muss in den Kopf an Kopf'));
     out.push(line);
@@ -1146,7 +1149,7 @@ export class ErbeUi implements GameUi {
     if (countering) {
       const k = el('div', 'er-result');
       k.dataset.tone = 'bad';
-      k.append(el('strong', '', 'Konter! Die Frage geht an den Gegner.'));
+      k.append(el('strong', '', actorOf(s) === this.me() ? 'Konter! Die Frage geht an dich.' : 'Konter! Die Frage geht an den Gegner.'));
       out.push(k);
     }
     if (q?.text) out.push(el('strong', 'gg-question er-question', q.text));

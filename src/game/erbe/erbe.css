@@ -178,3 +178,22 @@ body.benching .er-bar { width: min(760px, calc((100vw - 16px) / var(--ui) - var(
 @media (max-width: 1120px) {
   body.wi-dialog .er-board { display: none; }
 }
+
+/* Benchmark panel open: the centred end card (up to 560 px) would run under the panel on narrow screens, so it is left-aligned
+   and shrinks to the space left of the panel (the Erbe column is hidden below 1120 px, so it only makes room above that). */
+@media (max-width: 1270px) {
+  body.benching.er-on .er-done {
+    --er-left: 282px;
+    inset: 0 auto 0 calc(var(--er-left));
+    margin: auto 0;
+    width: min(560px, calc(100vw / var(--ui) - var(--er-left) - var(--bench-w) - 12px));
+  }
+}
+@media (max-width: 1119px) {
+  body.benching.er-on .er-done { --er-left: 16px; }
+}
+
+/* Benchmark layout: keep the Erbe column clear of the hint line below it (they touched by 1 px at 800 px wide). */
+@media (max-width: 1180px) {
+  body.benching.er-on .er-board { bottom: 68px; }
+}
