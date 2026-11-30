@@ -13,6 +13,10 @@ export interface ErbeDeps {
 /** Heartbeat of the public state, so a client that missed a message catches up. */
 const HEARTBEAT_MS = 3000;
 
+/** Wait between attempts to load the bank for a takeover after a failure: first, and the most it grows to by doubling. */
+const RETRY_MIN_MS = 5000;
+const RETRY_MAX_MS = 60000;
+
 /**
  * "Das Erbe" on one client. The rules (`ErbeHost`) run only on the host: clients send what the player did as an
  * intent (`eb:intent`) and show the public state the host broadcasts (`eb:state`, also on a heartbeat). The question
@@ -28,6 +32,11 @@ export class ErbeGame implements PlayableGame {
   /** The host is loading the bank to take over a running round. */
   private takingOver = false;
   private hostSkew = 0;
+  /** The host's own time when it sent the state in `s` (host ms): how far its clocks had run, for a takeover. */
+  private stateAt: number | null = null;
+  /** After a failed bank load for a takeover: no new attempt before this (own clock), and the wait that follows a further failure. */
+  private retryAt = 0;
+  private retryWaitMs = 0;
   private lastPublish: number | null = null;
   /** The `now` of the last `tick`, the clock of the heartbeat (a publish before the first tick counts as made at the first tick). */
   private tickNow: number | null = null;
@@ -278,7 +287,10 @@ export class ErbeGame implements PlayableGame {
   /** A new host (the old one left) continues the running round from its public state, once the bank is here. */
   private takeover(): void {
     if (this.bank) {
-      this.host = ErbeHost.fromState(this.s!, this.bank, this.clock());
+      const now = this.clock();
+      // The state's times are the old host's: its clock now is ours plus the skew measured on its last state.
+      const old = { now: now + this.hostSkew, at: this.stateAt ?? now + this.hostSkew };
+      this.host = ErbeHost.fromState(this.s!, this.bank, now, old);
       this.hostSkew = 0;
       this.host.present = this.hereSet();
       this.goneSince.clear();
@@ -286,16 +298,20 @@ export class ErbeGame implements PlayableGame {
       this.publish();
       return;
     }
-    if (this.takingOver) return;
+    // After a failed load, wait (5 s, doubling up to 60 s) instead of trying again on every tick.
+    if (this.takingOver || this.clock() < this.retryAt) return;
     this.takingOver = true;
     this.emit();
     this.load().then(
       () => {
         this.takingOver = false;
+        this.retryWaitMs = 0;
         this.emit();
       },
       () => {
         this.takingOver = false;
+        this.retryWaitMs = Math.min(RETRY_MAX_MS, this.retryWaitMs ? this.retryWaitMs * 2 : RETRY_MIN_MS);
+        this.retryAt = this.clock() + this.retryWaitMs;
         this.emit();
       },
     );
@@ -307,6 +323,7 @@ export class ErbeGame implements PlayableGame {
       const s = parseState(data);
       if (!s) return;
       this.hostSkew = s.sentAt - this.clock();
+      this.stateAt = s.sentAt;
       this.applyState(s);
     } else if (type === 'eb:drop') {
       if (typeof data === 'string') this.dropNow(data);
@@ -326,7 +343,9 @@ export class ErbeGame implements PlayableGame {
     if (!this.host) return;
     this.lastPublish = this.tickNow;
     const s = structuredClone(this.host.s);
-    this.net.send('eb:state', { ...s, sentAt: this.clock() });
+    const sentAt = this.clock();
+    this.stateAt = sentAt;
+    this.net.send('eb:state', { ...s, sentAt });
     this.s = s;
     this.emit();
   }

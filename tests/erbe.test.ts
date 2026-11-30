@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ERBE, UNDO } from '../src/config';
-import { swapped } from '../src/game/erbe/answer';
-import { ErbeHost, parseIntent, parseState, type ErbeState, type Intent } from '../src/game/erbe/logic';
+import { normalize, swapped } from '../src/game/erbe/answer';
+import { ErbeHost, parseIntent, parseState, USED_MAX, type ErbeState, type Intent } from '../src/game/erbe/logic';
 import { maskOf } from '../src/game/erbe/rounds/kopf';
-import type { Bank } from '../src/words/erbe/bank';
-import { fixtureBank, without } from './fixtures/erbe';
+import { USED_KEEP } from '../src/game/erbe/types';
+import { bankFrom, type Bank } from '../src/words/erbe/bank';
+import { fixtureBank, rawFiles, without, word } from './fixtures/erbe';
 
 const BANK = fixtureBank();
 const T0 = 1_000_000;
@@ -1653,7 +1654,7 @@ describe('Erbe: host takeover (fromState)', () => {
     expect(st(h).phase).toBe('kopf');
     const a = st(h).kopf!.first;
     act(h, a, { a: 'answer', text: right(h) }, t + 4500);
-    const copy = ErbeHost.fromState(JSON.parse(JSON.stringify(st(h))), BANK, t + 5000);
+    const copy = ErbeHost.fromState(JSON.parse(JSON.stringify(st(h))), BANK, t + 5000, { now: t + 5000, at: t + 4500 });
     expect(st(copy).kopf!.left).toEqual(st(h).kopf!.left);
     expect(st(copy).kopf!.since).toBe(t + 5000);
     // The letters shown stay shown.
@@ -2065,5 +2066,129 @@ describe('Erbe: parseState', () => {
     for (const bad of [null, 5, 'x', [], {}, { ...s, phase: 'nope' }, { ...s, step: 3 }, { ...s, players: 'a' }, { ...s, players: [1] }, { ...s, scores: { a: 'x' } }, { ...s, sentAt: undefined }, { ...s, says: [{ seq: 1 }] }, { ...s, q: { id: 1 } }, { ...s, rng: 'x' }, { ...s, used: 5 }, { ...s, deadline: 'soon' }, { ...s, triellDone: 1 }]) {
       expect(parseState(bad), JSON.stringify(bad).slice(0, 80)).toBeNull();
     }
+  });
+});
+
+describe('Erbe: a takeover keeps the time that was left', () => {
+  const wire = (h: ErbeHost): ErbeState => JSON.parse(JSON.stringify(st(h)));
+
+  function inDuell(): { h: ErbeHost; t: number } {
+    const h = mk(2);
+    st(h).warmLeft = [];
+    h.nextWarm(T0);
+    const t = wait(h, T0, (s) => s.phase === 'duell' && s.step === 'ask');
+    return { h, t };
+  }
+
+  it('the Duell clock goes on from what was left, not from 100 s again', () => {
+    const { h, t } = inDuell();
+    expect(st(h).duell!.left).toBe(ERBE.duellClockMs);
+    // 60 s into the Duell the old host has sent its last state; the new one takes over a moment later.
+    const sentAt = t + 60_000;
+    const copy = ErbeHost.fromState(wire(h), BANK, sentAt + 2000, { now: sentAt + 2000, at: sentAt });
+    expect(st(copy).duell!.left).toBe(ERBE.duellClockMs - 60_000);
+    expect(st(copy).duell!.since).toBe(sentAt + 2000);
+    // Without the extra argument the state counts as current.
+    expect(st(ErbeHost.fromState(wire(h), BANK, sentAt)).duell!.left).toBe(ERBE.duellClockMs - 60_000);
+    // The remaining time really is what runs out.
+    copy.tick(sentAt + 2000 + ERBE.duellClockMs - 60_000);
+    expect(st(copy).phase).toBe('done');
+  });
+
+  it('the running Kopf an Kopf clock loses what the word on screen had used, the other keeps its time', () => {
+    const h = mk(2);
+    const t = wait(h, T0, (s) => s.phase === 'kopf' && s.step === 'ask');
+    const k = st(h).kopf!;
+    const runner = k.runner;
+    const other = runner === k.first ? k.second : k.first;
+    const at = t + 7000;
+    const copy = ErbeHost.fromState(wire(h), BANK, at + 1000, { now: at + 1000, at });
+    expect(st(copy).kopf!.left[runner]).toBe(k.left[runner] - 7000);
+    expect(st(copy).kopf!.left[other]).toBe(k.left[other]);
+  });
+
+  it('a clock does not run while no question is open', () => {
+    const h = mk(2);
+    st(h).warmLeft = [];
+    h.nextWarm(T0);
+    expect(st(h).step).toBe('intro');
+    const copy = ErbeHost.fromState(wire(h), BANK, T0 + 500, { now: T0 + 500, at: T0 + 500 });
+    expect(st(copy).duell).toBeNull();
+  });
+
+  it('a new host whose clock is 20 s behind keeps the time left on a deadline', () => {
+    const h = mk(3);
+    toAsk(h, T0, 'fehler');
+    const d = st(h).deadline!;
+    const oldNow = d - 10_000;
+    const now = oldNow - 20_000;
+    const copy = ErbeHost.fromState(wire(h), BANK, now, { now: oldNow, at: oldNow });
+    expect(st(copy).deadline).toBe(now + 10_000);
+    // 20 s ahead: the same.
+    const ahead = ErbeHost.fromState(wire(h), BANK, oldNow + 20_000, { now: oldNow, at: oldNow });
+    expect(st(ahead).deadline).toBe(oldNow + 20_000 + 10_000);
+    // Never less than takeoverMs.
+    const late = ErbeHost.fromState(wire(h), BANK, d + 50_000, { now: d + 50_000, at: d });
+    expect(st(late).deadline).toBe(d + 50_000 + ERBE.takeoverMs);
+  });
+});
+
+describe('Erbe: the list of asked questions', () => {
+  /** A bank of its own: `n` Kopf words and questions that sit in several kinds under the same text. */
+  function bankWith(n: number, shared = 3): Bank {
+    const raw = rawFiles() as Record<string, Record<string, unknown>[]>;
+    raw['begriffe-1.json'] = Array.from({ length: n }, (_, i) => ({ def: `Gesucht ist Begriff ${i}`, word: word(3000 + i, 4 + (i % 9)) }));
+    const dup = Array.from({ length: shared }, (_, i) => `Wie heißt die Hauptstadt Nr. ${i}?`);
+    raw['triell-1.json'] = [...raw['triell-1.json'], ...dup.map((q) => ({ cat: 'Thema Alpha', q, right: 'R', wrong: ['W1', 'W2', 'W3'] }))];
+    // The same text in the Duell, written differently (case, punctuation).
+    raw['hundert-1.json'] = [...raw['hundert-1.json'], ...dup.map((q, i) => ({ cat: 'Allerlei', q: q.toUpperCase().replace('?', ' ??'), a: word(4000 + i, 7), alt: [] }))];
+    return bankFrom(raw);
+  }
+
+  it('still parses with many ids, and the host keeps the list below the limit even in a long game', () => {
+    const bank = bankWith(1200);
+    expect(bank.begriffe.length).toBe(1200);
+    const h = mk(4, bank);
+    for (let i = 0; i < 1100; i++) h.draw('begriffe');
+    expect(h.s.used.length).toBeLessThanOrEqual(USED_KEEP);
+    expect(USED_KEEP).toBeLessThan(USED_MAX);
+    const w = JSON.parse(JSON.stringify({ ...st(h), sentAt: 5 }));
+    expect(parseState(w)).not.toBeNull();
+    // The client's limit itself: up to USED_MAX ids pass, one more does not.
+    expect(parseState({ ...w, used: Array.from({ length: USED_MAX }, (_, i) => `x#${i}`) })).not.toBeNull();
+    expect(parseState({ ...w, used: Array.from({ length: USED_MAX + 1 }, (_, i) => `x#${i}`) })).toBeNull();
+  });
+
+  it('the trim drops the oldest Kopf words first and keeps other asked questions', () => {
+    const bank = bankWith(1200);
+    const h = mk(4, bank);
+    const first = h.draw('begriffe')!;
+    const quest = h.draw('hundert')!;
+    for (let i = 0; i < USED_KEEP + 50; i++) h.draw('begriffe');
+    expect(h.s.used).not.toContain(first.id);
+    expect(h.s.used).toContain(quest.id);
+  });
+
+  it('a question of another kind with the same text is not asked again', () => {
+    const bank = bankWith(16);
+    const textOf = (it: { q: string }) => normalize(it.q);
+    const hundertTexts = new Set(bank.hundert.map(textOf));
+    const twins = new Set(bank.triell.filter((x) => hundertTexts.has(textOf(x))).map(textOf));
+    expect(twins.size).toBe(3);
+    const fresh = bank.hundert.filter((x) => !twins.has(textOf(x))).length;
+    for (let seed = 1; seed <= 30; seed++) {
+      const h = mk(4, bank, seed);
+      // Every Triell question is asked first; then the Duell bank is drawn without those texts while fresh ones last.
+      for (const it of bank.triell) h.s.used.push(it.id);
+      for (let i = 0; i < fresh; i++) expect(twins.has(textOf(h.draw('hundert')!))).toBe(false);
+    }
+  });
+
+  it('a kind never runs dry because of it: with only twins left they are asked', () => {
+    const bank = bankWith(16);
+    const h = mk(4, bank);
+    for (const it of bank.triell) h.s.used.push(it.id);
+    // More draws than there are fresh questions, and more than the whole Duell bank (the selection starts over).
+    for (let i = 0; i < bank.hundert.length * 2 + 5; i++) expect(h.draw('hundert')).not.toBeNull();
   });
 });

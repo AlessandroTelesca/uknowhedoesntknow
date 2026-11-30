@@ -2,14 +2,19 @@ import { ERBE, UNDO } from '../../config';
 import { mulberry32 } from '../../core/rng';
 import { KINDS, type Bank, type Item, type Kind } from '../../words/erbe/bank';
 import { byTableOrder } from '../tableOrder';
+import { normalize } from './answer';
 import { keepFines, renameDeep, UndoStack } from '../undo';
 import { duellIntent, duellRedraw, duellTick, startDuell } from './rounds/duell';
 import { kopfBegin, kopfAfter, kopfAbandon, kopfIntent, kopfRedraw, kopfTick, startKopf } from './rounds/kopf';
 import { triellAfter, triellIntent, triellRedraw, triellRemove, triellTick, startTriell } from './rounds/triell';
 import { challenge, goRisk, riskIntent, riskTick, warmIntent, warmRedraw, warmTick, warmTurn } from './rounds/warm';
-import { WARM, type ErbeState, type Game, type Intent, type Reveal, type WarmGame } from './types';
+import { USED_KEEP, WARM, type ErbeState, type Game, type Intent, type Reveal, type WarmGame } from './types';
 
-export { parseIntent, parseState } from './types';
+/** Kinds whose items have a question text `q`: the same text may sit in more than one of them. */
+const QUESTION_KINDS = ['schlag', 'triell', 'hundert'] as const;
+type QuestionItem = { id: string; q: string };
+
+export { parseIntent, parseState, USED_MAX } from './types';
 export type { ErbeState, Intent } from './types';
 
 // Rules of "Das Erbe" as a pure state machine on the host, modelled on a TV quiz: warm-up stages, each ending in a
@@ -34,6 +39,8 @@ export class ErbeHost {
   present: ReadonlySet<string> | null = null;
   readonly history = new UndoStack<ErbeState>();
   private index = Object.fromEntries(KINDS.map((k) => [k, new Map<string, Item>()])) as Record<Kind, Map<string, Item>>;
+  /** Normalised question text per item id (see `draw`). */
+  private texts = new Map<string, string>();
   private gone: { id: string; d: number; t: number } | null = null;
 
   /** Everyone starts at 0; `members` may come in any order (table order is applied). Fewer than 2 end the game at once. */
@@ -78,15 +85,31 @@ export class ErbeHost {
     if (this.s.deadline !== null) this.s.deadline += ERBE.welcomeMs;
   }
 
-  /** Continue a game from its public state: the new host after the old one left. Running waits get at least `takeoverMs` more. */
-  static fromState(state: ErbeState, bank: Bank, now: number): ErbeHost {
+  /**
+   * Continue a game from its public state: the new host after the old one left. Running waits get at least `takeoverMs` more.
+   * Every time in the state is in the old host's clock. `old` says how that clock relates to `now` (the new host's clock):
+   * `old.now` is what the old host's clock shows right now (the new host's estimate from the skew it measured),
+   * `old.at` the old host's time when it sent this state. Without it the clocks are taken as equal and the state as current.
+   */
+  static fromState(state: ErbeState, bank: Bank, now: number, old: { now: number; at: number } = { now, at: now }): ErbeHost {
     const h = new ErbeHost([], bank, now);
     const s = structuredClone(state);
     s.undo ??= 0;
-    if (s.deadline !== null) s.deadline = Math.max(s.deadline, now + ERBE.takeoverMs);
-    // Clocks are wall-clock times of the old host: they restart from what was left at their last change.
-    if (s.kopf) s.kopf.since = now;
-    if (s.duell) s.duell.since = now;
+    // A deadline keeps the time that was left on it, whatever the two clocks read (the old host's clock may be ahead or behind).
+    const shift = now - old.now;
+    if (s.deadline !== null) s.deadline = Math.max(s.deadline + shift, now + ERBE.takeoverMs);
+    // The running chess clock and the Duell clock count down from their last change (`since`) in the old host's time:
+    // what ran off until the last state is taken off `left`, then they restart now. Only while a question is open (step
+    // 'ask'); the time without a host is not charged to anyone (the waits above get their grace too).
+    const ran = (left: number, since: number): number => left - Math.max(0, Math.min(old.at - since, left));
+    if (s.kopf) {
+      if (s.step === 'ask') s.kopf.left[s.kopf.runner] = ran(s.kopf.left[s.kopf.runner], s.kopf.since);
+      s.kopf.since = now;
+    }
+    if (s.duell) {
+      if (s.step === 'ask') s.duell.left = ran(s.duell.left, s.duell.since);
+      s.duell.since = now;
+    }
     if (s.q?.kind === 'begriffe') s.q.at = now - Math.max(0, [...s.q.mask].filter((c) => c !== '_').length - 1) * ERBE.kopfLetterMs;
     if (s.q?.kind === 'hinweise') s.q.at = now - Math.max(0, s.q.clues.length - 1) * ERBE.hinweiseClueMs;
     h.s = s;
@@ -171,15 +194,58 @@ export class ErbeHost {
     const all = (this.bank[kind] as Bank[K][number][]).filter(fits);
     if (!all.length) return null;
     const s = this.s;
-    let pool = all.filter((it) => !s.used.includes(it.id));
+    const usedIds = new Set(s.used);
+    let pool = all.filter((it) => !usedIds.has(it.id));
     if (!pool.length) {
       const ids = new Set(all.map((it) => it.id));
       s.used = s.used.filter((id) => !ids.has(id));
       pool = all;
     }
+    // The same question text sits in more than one kind of the bank: skip what was asked already under another kind.
+    // If that leaves nothing, the plain pool is used (a kind never runs dry because of it).
+    if ((QUESTION_KINDS as readonly string[]).includes(kind)) {
+      const seen = this.askedTexts();
+      const fresh = pool.filter((it) => !seen.has(this.textOf(it as unknown as QuestionItem)));
+      if (fresh.length) pool = fresh;
+    }
     const it = this.pickOf(pool);
     s.used.push(it.id);
+    if (s.used.length > USED_KEEP) this.trimUsed();
     return it;
+  }
+
+  /** Normalised question text of an item with a `q`, cached per host (the bank does not change). */
+  private textOf(it: QuestionItem): string {
+    let t = this.texts.get(it.id);
+    if (t === undefined) this.texts.set(it.id, (t = normalize(it.q)));
+    return t;
+  }
+
+  /** The normalised texts of the questions already asked, derived from `used` and the bank (no extra state to send). */
+  private askedTexts(): Set<string> {
+    const out = new Set<string>();
+    for (const id of this.s.used) {
+      for (const k of QUESTION_KINDS) {
+        const it = this.index[k].get(id);
+        if (it) {
+          out.add(this.textOf(it as unknown as QuestionItem));
+          break;
+        }
+      }
+    }
+    return out;
+  }
+
+  /**
+   * Keep `used` within `USED_KEEP` entries, so it always fits the clients' shape check (`USED_MAX`). The Kopf words are
+   * the bulk (a word every few seconds) and the cheapest to see again, so the oldest of them go first; only if that is
+   * not enough, the oldest ids of any kind.
+   */
+  private trimUsed(): void {
+    const s = this.s;
+    let drop = s.used.length - USED_KEEP;
+    s.used = s.used.filter((id) => !(drop > 0 && this.index.begriffe.has(id) && drop--));
+    if (s.used.length > USED_KEEP) s.used = s.used.slice(-USED_KEEP);
   }
 
   /** Reading time before an answer window for this much text. */

@@ -299,6 +299,11 @@ const isDuell = (v: unknown): v is Duell =>
   orNull(v.last, (x): x is object => isRec(x) && isStr(x.q) && isStr(x.answer) && isStr(x.by) && typeof x.ok === 'boolean');
 const isSay = (v: unknown): v is Say => isRec(v) && isNum(v.seq) && isStr(v.kind, 40) && isNum(v.v) && isRec(v.args) && Object.values(v.args).every((x) => isNum(x) || isStr(x));
 
+/** Most ids a client accepts in `used` (about 19 kB of heartbeat at most). */
+export const USED_MAX = 1024;
+/** What the host keeps `used` to (see `ErbeHost.trimUsed`): below `USED_MAX`, so a state the host built always passes. */
+export const USED_KEEP = 768;
+
 /** Shape check of the host's broadcast, before a client takes it over (the host is trusted for decisions, not for well-formedness). */
 export function parseState(v: unknown): (ErbeState & { sentAt: number }) | null {
   if (!isRec(v)) return null;
@@ -307,7 +312,7 @@ export function parseState(v: unknown): (ErbeState & { sentAt: number }) | null 
   if (!isStrs(v.players, 4) || !isStrs(v.out, 4) || !isStrRec(v.names) || !isNumRec(v.scores)) return null;
   if (!orNull(v.turn, strOrNull) || !orNull(v.deadline, isNum) || !orNull(v.risk, strOrNull) || !orNull(v.cut, strOrNull) || !orNull(v.winner, strOrNull)) return null;
   if (!orNull(v.q, isQ) || !orNull(v.reveal, isReveal) || !orNull(v.warm, isWarm) || !orNull(v.kopf, isKopf) || !orNull(v.triell, isTriell) || !orNull(v.duell, isDuell)) return null;
-  if (!isStrs(v.warmLeft, 4) || !isStrs(v.used, 256) || typeof v.triellDone !== 'boolean') return null;
+  if (!isStrs(v.warmLeft, 4) || !isStrs(v.used, USED_MAX) || typeof v.triellDone !== 'boolean') return null;
   if (!Array.isArray(v.says) || v.says.length > 64 || !v.says.every(isSay)) return null;
   return v as unknown as ErbeState & { sentAt: number };
 }

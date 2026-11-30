@@ -407,6 +407,80 @@ describe('Das Erbe over the network: leaving and coming back', () => {
     expect(r.g.c.state!.winner).not.toBeNull();
   });
 
+  it('a new host mid Duell carries on with the clock that was left, not a full 100 s', async () => {
+    const r = rig(['a', 'b']);
+    r.autopilot('a', 'b');
+    await r.start();
+    expect(r.until(askNow(r, 'duell'), 4000)).toBe(true);
+    const t0 = r.now();
+    r.step(45_000);
+    const d = r.g.b.state!.duell!;
+    // What the clock showed at the last state b saw (a heartbeat is at most 3 s old).
+    const shown = d.left - (r.now() - d.since);
+    expect(shown).toBeLessThan(ERBE.duellClockMs - 40_000);
+    expect(shown).toBeGreaterThan(0);
+    expect(r.now() - t0).toBe(45_000);
+    // The host leaves; b is next and has to load the bank first.
+    r.live.delete('a');
+    r.pilots.delete('a');
+    r.room.roster.shift();
+    r.host.id = 'b';
+    r.g.b.tick(r.now());
+    await flush();
+    r.step(250);
+    const after = r.g.b.state!.duell!;
+    expect(r.g.b.isHost()).toBe(true);
+    // Still about what was left (up to one heartbeat of the old host is not charged), never anything near 100 s.
+    const left = after.left - (r.now() - after.since);
+    expect(left).toBeLessThanOrEqual(shown + 250);
+    expect(left).toBeGreaterThan(shown - 4000);
+  });
+
+  it('a takeover whose bank load fails waits 5 s, then 10 s, before trying again', async () => {
+    const r = rig(['a', 'b', 'c']);
+    await r.start();
+    expect(r.loadBank).toHaveBeenCalledTimes(1);
+    r.live.delete('a');
+    r.room.roster.shift();
+    r.host.id = 'b';
+    r.loadBank.mockRejectedValue(new Error('offline'));
+    const calls = () => r.loadBank.mock.calls.length;
+    r.g.b.tick(r.now());
+    await flush();
+    expect(calls()).toBe(2);
+    expect(r.g.b.loading).toBe(false);
+    // Ticks every second: no new attempt for 5 s ...
+    for (let i = 0; i < 4; i++) {
+      r.step(1000);
+      await flush();
+    }
+    expect(calls()).toBe(2);
+    r.step(1500);
+    await flush();
+    expect(calls()).toBe(3);
+    // ... and then 10 s.
+    for (let i = 0; i < 9; i++) {
+      r.step(1000);
+      await flush();
+    }
+    expect(calls()).toBe(3);
+    r.step(2000);
+    await flush();
+    expect(calls()).toBe(4);
+    // Once the network is back, the next attempt works and the round goes on.
+    r.loadBank.mockResolvedValue(bank);
+    r.step(25_000);
+    await flush();
+    r.step(250);
+    expect(calls()).toBe(5);
+    expect(r.g.b.loading).toBe(false);
+    // b is host now: it publishes its own state (a client would never bump `sentAt` itself).
+    const sent = r.g.b.state!;
+    r.step(4000);
+    expect(r.g.b.state).not.toBe(sent);
+    expect(calls()).toBe(5);
+  });
+
   it('a host that gave way to another drops its host part', async () => {
     const r = rig(['a', 'b', 'c']);
     await r.start();
