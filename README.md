@@ -18,10 +18,10 @@ Nur PC, nur Browser, nur private Räume, kein Server.
 
 Die **Map** wählst du im Spielen-Tab vor dem Erstellen; sie gilt für den ganzen Raum. Der Host kann sie im Esc-Menü unter
 Raum-Einstellungen jederzeit wechseln, auch mitten in einer Runde: Raum, Plätze und Punkte bleiben. Jede Map hat ihre eigenen
-Mitreisenden, Geräusche und ein eigenes Ereignis (Unwucht, Systemausfall, Streife, Nachbar klopft, Fritteuse brennt).
+Mitreisenden, Geräusche und ein eigenes Ereignis (Unwucht, Systemausfall, Streife, Nachbar klopft, Fritteuse brennt, Sicherung raus im Studio).
 
 Ein Raum fasst so viele Spieler, wie die Map Sitze hat: bis 4 auf allen Maps, bis 8 im **Fernsehstudio** (Podien im Halbkreis um
-den Moderatorentisch, dahinter Videowand und Publikumsränge). Mehr als vier gehen nur dort und nur bei „Das Erbe“; die anderen
+das Rednerpult, dahinter eine Videowand mit einer toten und einer eingefrorenen Kachel und ein dünn besetztes Publikum auf drei Rängen; ein abgewetztes Quizstudio mit Moderator, flackernden Lampen, Applaus-Schild und einer Sicherung, die manchmal rausfliegt). Mehr als vier gehen nur dort und nur bei „Das Erbe“; die anderen
 Minigames sind bei mehr als vier Leuten im Raum grau. Der Host kann nicht auf eine Map wechseln, die für die Anwesenden zu klein
 ist („Nur bis 4 Spieler“).
 
