@@ -22,6 +22,9 @@ const WASH_BLUE = new THREE.Color(0x1a3fff);
 const WASH_RED = new THREE.Color(0xff2a2a);
 const down = new THREE.Vector3(0, -1, 0);
 const aimDir = new THREE.Vector3();
+const aim = new THREE.Quaternion();
+const pose = new THREE.Matrix4();
+const one = new THREE.Vector3(1, 1, 1);
 
 /**
  * TV quiz studio, worn down: eight chrome-ring podiums on an arc around the presenter's lectern,
@@ -56,6 +59,8 @@ function build(scene: THREE.Scene, seed: number): MapScene {
   const { podiums, wall, hall } = parts;
   const colorAt = podiums.screens.geometry.getAttribute('color') as THREE.BufferAttribute;
   let flickerShown = 1;
+  /** Level last written into each live panel's vertex colours (NaN: nothing yet, so the first frame writes them all). */
+  const liveShown: number[] = wall.liveIdx.map(() => NaN);
   let state = { clatter: false, glitch: false, applause: false, squeak: false };
 
   const map: MapScene = {
@@ -96,11 +101,21 @@ function build(scene: THREE.Scene, seed: number): MapScene {
       const glitch = glitchAt(t, seed);
       wall.live.draw(th.id, Math.max(1, Math.ceil(th.left)), steady ? null : glitch);
       wall.live.texture.offset.x = (t * THEME_SCROLL[th.id]) % 1;
+      // Panel brightness is material colour times panel level: the live panels carry the level in their vertex colours, the dead and the frozen panel in their own material.
+      const panelGlow = WALL.glow * LIGHTS.neonTubeHdr * 0.5 * power;
+      wall.liveMat.color.setScalar(panelGlow);
+      wall.liveMat.map = searching(since) ? wall.search : wall.live.texture;
       let lit = 0;
       for (let i = 0; i < WALL.panels; i++) {
         const lvl = panelLevel(i, since) * (i === WALL.frozen ? 0.75 : 1);
-        wall.mats[i].color.setScalar(WALL.glow * LIGHTS.neonTubeHdr * 0.5 * power * lvl);
-        if (wall.liveIdx.includes(i)) wall.mats[i].map = searching(since) ? wall.search : wall.live.texture;
+        const slot = wall.liveIdx.indexOf(i);
+        if (slot >= 0) {
+          if (liveShown[slot] !== lvl) {
+            liveShown[slot] = lvl;
+            for (let k = 0; k < wall.liveVerts; k++) wall.liveColors.setXYZ(slot * wall.liveVerts + k, lvl, lvl, lvl);
+            wall.liveColors.needsUpdate = true;
+          }
+        } else (i === WALL.dead ? wall.deadMat : wall.frozenMat).color.setScalar(panelGlow * lvl);
         lit += lvl / WALL.panels;
       }
       const mix = smoothstep(0, 2.5, th.ph);
@@ -116,20 +131,13 @@ function build(scene: THREE.Scene, seed: number): MapScene {
       rake.intensity = SL.amber * pt * power;
       house.intensity = SL.house * pt * power * houseLevel(since);
 
-      // Emissive parts.
+      // Emissive parts. `glow` carries trim, amber, dots, LEDs, seat lines, tally, lenses and monitors: their factors sit in the vertex colours (scene.ts:GLOW_FOLD).
       const g = parts.glow;
-      g.trim.color.setScalar(hdr * 0.3 * power);
-      g.amber.color.setScalar(hdr * 0.5 * power);
-      g.dots.color.setScalar(hdr * 0.6 * power);
+      g.glow.color.setScalar(hdr * power);
       g.dotsB.color.setScalar(hdr * 0.6 * power * dotBlink(t, seed, steady));
-      g.led.color.setScalar(hdr * 0.26 * power);
       g.ledf.color.setScalar(hdr * 0.26 * power * ringFlicker(t, seed, steady));
-      g.seat.color.setScalar(hdr * 0.5 * power);
-      g.tally.color.setScalar(hdr * 0.8 * power);
       // Battery: the right camera's tally and the exit sign stay lit in a blackout.
       g.tallyOn.color.setScalar(hdr * 0.5);
-      g.lens.color.setScalar(hdr * 0.9 * power);
-      g.mon.color.setScalar(hdr * 0.25 * power);
       podiums.screenMat.color.setScalar(hdr * 0.3 * power);
       podiums.discMat.color.setScalar(hdr * 0.4 * power);
       podiums.discTex.rotation = t * 0.12;
@@ -155,8 +163,10 @@ function build(scene: THREE.Scene, seed: number): MapScene {
       for (const bm of hall.beams) {
         const sw = bm.stuck ? 0 : 1;
         aimDir.set(bm.target.x + sw * 1.6 * Math.sin(t * 0.37 + bm.phase), bm.target.y, bm.target.z + sw * 1.6 * Math.cos(t * 0.29 + bm.phase * 1.7)).sub(bm.from).normalize();
-        bm.mesh.quaternion.setFromUnitVectors(down, aimDir);
+        pose.compose(bm.from, aim.setFromUnitVectors(down, aimDir), one);
+        hall.beamMesh.setMatrixAt(bm.index, pose);
       }
+      hall.beamMesh.instanceMatrix.needsUpdate = true;
       presenter.update(t, f.dt, seed);
     },
   };

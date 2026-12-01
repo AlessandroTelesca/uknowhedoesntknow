@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { hash01 } from '../../core/rng';
 import { tag } from '../../scene/build';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { arcBlock, type Batch } from './batch';
 import { COLORS_STUDIO as C, ROOM, WALL } from './config';
 import { seatLocal } from './layout';
@@ -18,36 +19,56 @@ const panelAngle = (i: number) => (((WALL.panels - 1) / 2) - i) * PITCH;
 const wallPoint = (r: number, th: number): [number, number] => [r * Math.sin(th), ZC + r * Math.cos(th)];
 
 export interface WallParts {
-  panels: THREE.Mesh[];
-  mats: THREE.MeshBasicMaterial[];
+  /** The three live panels as one mesh: the programme (or the search screen) on all of them, one vertex colour per panel for its supply. */
+  liveMesh: THREE.Mesh;
+  liveMat: THREE.MeshBasicMaterial;
+  /** Vertex colours of `liveMesh` (dynamic); `liveVerts` vertices per panel, in the order of `liveIdx`. */
+  liveColors: THREE.BufferAttribute;
+  liveVerts: number;
+  /** The dead and the frozen panel: a mesh and a material each, because their pictures are their own textures. */
+  deadMat: THREE.MeshBasicMaterial;
+  frozenMat: THREE.MeshBasicMaterial;
   live: WallCanvas;
   /** Indices of the panels that show the programme (not dead, not frozen). */
   liveIdx: number[];
   search: THREE.CanvasTexture;
 }
 
-/** The video wall: five panels on a concave arc, each its own mesh and screen; truss gaps, kick strip with LED dots. */
+/**
+ * The video wall: five panels on a concave arc in three draw calls (the live ones fused, the dead one,
+ * the frozen one); truss gaps, kick strip with LED dots. *Why fused:* the live panels share the
+ * programme texture and a supply that only differs per panel in time, so a per-panel brightness
+ * is a vertex colour (material colour times vertex colour is what five materials did before).
+ */
 export function buildWall(b: Batch, root: THREE.Object3D, seed: number): WallParts {
   const live = new WallCanvas();
   const liveIdx = [...Array(WALL.panels).keys()].filter((i) => i !== WALL.dead && i !== WALL.frozen);
   const search = searchTex(liveIdx);
-  const dead = deadTex();
-  const frozen = testPatternTex();
-  const panels: THREE.Mesh[] = [];
-  const mats: THREE.MeshBasicMaterial[] = [];
-  for (let i = 0; i < WALL.panels; i++) {
-    const map = i === WALL.dead ? dead : i === WALL.frozen ? frozen : live.texture;
-    const [u0, u1] = i === WALL.dead || i === WALL.frozen ? [0, 1] : panelWindow(i);
-    const mat = new THREE.MeshBasicMaterial({ map });
-    const mesh = tag(new THREE.Mesh(panelGeo(panelAngle(i), u0, u1), mat), 'light');
-    root.add(mesh);
-    panels.push(mesh);
-    mats.push(mat);
-  }
+  const own = (i: number, tex: THREE.Texture) => {
+    const mat = new THREE.MeshBasicMaterial({ map: tex });
+    root.add(tag(new THREE.Mesh(panelGeo(panelAngle(i), 0, 1), mat), 'light'));
+    return mat;
+  };
+  const deadMat = own(WALL.dead, deadTex());
+  const frozenMat = own(WALL.frozen, testPatternTex());
+  const geos = liveIdx.map((i) => {
+    const [u0, u1] = panelWindow(i);
+    return panelGeo(panelAngle(i), u0, u1);
+  });
+  const liveVerts = geos[0].attributes.position.count;
+  const liveGeo = mergeGeometries(geos)!;
+  for (const g of geos) g.dispose();
+  const liveColors = new THREE.Float32BufferAttribute(new Array(liveVerts * liveIdx.length * 3).fill(1), 3);
+  liveColors.setUsage(THREE.DynamicDrawUsage);
+  liveGeo.setAttribute('color', liveColors);
+  const liveMat = new THREE.MeshBasicMaterial({ map: live.texture, vertexColors: true });
+  const liveMesh = tag(new THREE.Mesh(liveGeo, liveMat), 'light');
+  liveMesh.name = 'studio_wall_live';
+  root.add(liveMesh);
   backing(b);
   gaps(b);
   dotRail(b, seed);
-  return { panels, mats, live, liveIdx, search };
+  return { liveMesh, liveMat, liveColors, liveVerts, deadMat, frozenMat, live, liveIdx, search };
 }
 
 /** A panel as a strip of quads on the arc, facing the circle's centre; UVs span the window u0..u1. */

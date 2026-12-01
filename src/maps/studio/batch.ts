@@ -76,9 +76,25 @@ export class Batch {
     this.add(key, cylGeo(r, r, len, seg), color, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2, rx: e.x, ry: e.y, rz: e.z });
   }
 
-  /** One mesh per material key (render role from `roles`, default struct); keys without a material are skipped. */
-  build(parent: THREE.Object3D, mats: Record<string, THREE.Material>, roles: Record<string, Role> = {}): THREE.Mesh[] {
+  /**
+   * One mesh per material key (render role from `roles`, default struct); keys without a material are skipped.
+   * `fold` moves a key into another one with its colours scaled by `gain`: keys that differ only by a constant
+   * brightness factor share one material (and one draw call), the factor lives in the vertex colours.
+   */
+  build(parent: THREE.Object3D, mats: Record<string, THREE.Material>, roles: Record<string, Role> = {}, fold: Record<string, { into: string; gain: number }> = {}): THREE.Mesh[] {
     const out: THREE.Mesh[] = [];
+    for (const [key, geos] of [...this.parts]) {
+      const f = fold[key];
+      if (!f) continue;
+      for (const g of geos) {
+        const c = g.getAttribute('color') as THREE.BufferAttribute;
+        for (let i = 0; i < c.array.length; i++) c.array[i] *= f.gain;
+      }
+      let into = this.parts.get(f.into);
+      if (!into) this.parts.set(f.into, (into = []));
+      into.push(...geos);
+      this.parts.delete(key);
+    }
     for (const [key, geos] of this.parts) {
       const mat = mats[key];
       if (!mat) continue;

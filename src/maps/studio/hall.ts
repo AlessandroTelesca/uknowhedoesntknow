@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { hash01 } from '../../core/rng';
 import { tag } from '../../scene/build';
 import { arcBlock, type Batch } from './batch';
@@ -13,13 +14,15 @@ export interface HallParts {
   applause: LetterSign;
   applauseMat: THREE.MeshBasicMaterial;
   exitMat: THREE.MeshBasicMaterial;
-  /** The beam cones of the moving heads; all but the crooked one pan. */
+  /** The beam cones of the moving heads (all but the crooked one pan): one instanced mesh, one instance per head. */
   beams: Beam[];
+  beamMesh: THREE.InstancedMesh;
   beamMat: THREE.MeshBasicMaterial;
 }
 
 export interface Beam {
-  mesh: THREE.Mesh;
+  /** Instance index in `HallParts.beamMesh`. */
+  index: number;
   /** Head position and the floor point the beam rests on. */
   from: THREE.Vector3;
   target: THREE.Vector3;
@@ -96,14 +99,14 @@ function stand(b: Batch): void {
 function drapes(b: Batch, root: THREE.Object3D): void {
   const tex = drapeTex();
   const mat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
+  // The two drape arcs and the two entrance drapes share one material, so they are one mesh.
+  const cloth: THREE.BufferGeometry[] = [];
   const arc = (a0: number, a1: number) => {
     // Cylinder angle runs from +z; the stand lies towards -z.
     const g = new THREE.CylinderGeometry(STAND.drapeR, STAND.drapeR, ROOM.height, 40, 1, true, Math.PI - a1, a1 - a0);
     const uv = g.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * 10);
-    const m = tag(new THREE.Mesh(g, mat), 'struct');
-    m.position.y = ROOM.height / 2;
-    root.add(m);
+    cloth.push(g.translate(0, ROOM.height / 2, 0));
   };
   const d = (55 * Math.PI) / 180;
   // The fire exit is cut into the drape at about -32 degrees.
@@ -125,10 +128,12 @@ function drapes(b: Batch, root: THREE.Object3D): void {
     const g = new THREE.PlaneGeometry(x1 - x0, 5.2).rotateY(Math.PI);
     const uv = g.attributes.uv;
     for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * (x1 - x0));
-    const m = tag(new THREE.Mesh(g, mat), 'struct');
-    m.position.set((x0 + x1) / 2, 2.6, zc);
-    root.add(m);
+    cloth.push(g.translate((x0 + x1) / 2, 2.6, zc));
   }
+  const drape = tag(new THREE.Mesh(mergeGeometries(cloth)!, mat), 'struct');
+  drape.name = 'studio_drape';
+  for (const g of cloth) g.dispose();
+  root.add(drape);
   // Water stain on the drape above the entrance, a bucket on the floor under it.
   const stain = tag(
     new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.4).rotateY(Math.PI), new THREE.MeshStandardMaterial({ map: stainTex(), transparent: true, depthWrite: false, roughness: 0.95, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2 })),
@@ -149,13 +154,13 @@ export function buildHall(b: Batch, root: THREE.Object3D): HallParts {
   cameras(b);
   props(b);
   const signs = buildSigns(b, root);
-  return { ...signs, beams: beams.beams, beamMat: beams.beamMat };
+  return { ...signs, beams: beams.beams, beamMesh: beams.beamMesh, beamMat: beams.beamMat };
 }
 
 const up = new THREE.Vector3(0, 1, 0);
 const q = new THREE.Quaternion();
 
-function rig(b: Batch, root: THREE.Object3D): { beams: Beam[]; beamMat: THREE.MeshBasicMaterial } {
+function rig(b: Batch, root: THREE.Object3D): { beams: Beam[]; beamMesh: THREE.InstancedMesh; beamMat: THREE.MeshBasicMaterial } {
   const cz = -2;
   const R = 6.4;
   const y = RIG.y;
@@ -171,6 +176,22 @@ function rig(b: Batch, root: THREE.Object3D): { beams: Beam[]; beamMat: THREE.Me
   for (let k = 0; k < 4; k++) b.rod('m', pt((k * Math.PI) / 2 + 0.4, R, y + 0.12), pt((k * Math.PI) / 2 + 0.4, R, ROOM.height), 0.015, C.fixture, 4);
 
   const beamMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: RIG.beamOpacity, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+  // One cone geometry (white, fading towards the tip through its vertex colours) drawn RIG.heads times: the tint is the instance colour, the pose is set per frame.
+  const len = RIG.beamLen;
+  const cone = new THREE.CylinderGeometry(0.06, 0.06 + len * 0.16, len, 14, 1, true).translate(0, -len / 2, 0);
+  const cs: number[] = [];
+  const ys = cone.attributes.position;
+  for (let i = 0; i < ys.count; i++) {
+    const f = 1 + ys.getY(i) / len;
+    cs.push(f, f, f);
+  }
+  cone.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
+  const beamMesh = tag(new THREE.InstancedMesh(cone, beamMat, RIG.heads), 'fx');
+  beamMesh.name = 'studio_beams';
+  // The instances move every frame, so a bounding sphere of the first pose would cull them wrongly.
+  beamMesh.frustumCulled = false;
+  root.add(beamMesh);
+  const pose = new THREE.Matrix4();
   const beams: Beam[] = [];
   const tints = [0xffe9c8, 0x9ab8ff, 0xffd0a0, 0xc8d8ff];
   for (let k = 0; k < RIG.heads; k++) {
@@ -190,22 +211,11 @@ function rig(b: Batch, root: THREE.Object3D): { beams: Beam[]; beamMat: THREE.Me
     const lp = head.clone().addScaledVector(bodyDir, 0.19);
     b.cyl('lens', 0.1, 0.1, 0.02, C.lens, { x: lp.x, y: lp.y, z: lp.z, ...eulerOf(bodyDir) }, 12);
 
-    const len = RIG.beamLen;
-    const g = new THREE.CylinderGeometry(0.06, 0.06 + len * 0.16, len, 14, 1, true).translate(0, -len / 2, 0);
-    const col = new THREE.Color(tints[k % tints.length]);
-    const cs: number[] = [];
-    const ys = g.attributes.position;
-    for (let i = 0; i < ys.count; i++) {
-      const f = 1 + ys.getY(i) / len;
-      cs.push(col.r * f, col.g * f, col.b * f);
-    }
-    g.setAttribute('color', new THREE.Float32BufferAttribute(cs, 3));
-    const mesh = tag(new THREE.Mesh(g, beamMat), 'fx');
-    mesh.position.copy(lp);
-    root.add(mesh);
-    beams.push({ mesh, from: lp, target, phase: k * 1.3, stuck: crooked });
+    beamMesh.setColorAt(k, new THREE.Color(tints[k % tints.length]));
+    beamMesh.setMatrixAt(k, pose.makeTranslation(lp.x, lp.y, lp.z));
+    beams.push({ index: k, from: lp, target, phase: k * 1.3, stuck: crooked });
   }
-  return { beams, beamMat };
+  return { beams, beamMesh, beamMat };
 }
 
 /** Euler angles (XYZ) that turn +y onto `dir` when the part's axis is y: for cylinders (lens discs). */

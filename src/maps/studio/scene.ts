@@ -7,9 +7,29 @@ import { buildHall, type HallParts } from './hall';
 import { buildPodiums, type PodiumParts } from './podium';
 import { buildWall, buildWings, type WallParts } from './wall';
 
-/** Glowing material groups, each dimmed on its own (supply, the exit sign's battery, one loose contact). */
-export type GlowKey = 'trim' | 'amber' | 'dots' | 'dotsB' | 'led' | 'ledf' | 'seat' | 'tally' | 'tallyOn' | 'lens' | 'mon';
-const GLOW_KEYS: GlowKey[] = ['trim', 'amber', 'dots', 'dotsB', 'led', 'ledf', 'seat', 'tally', 'tallyOn', 'lens', 'mon'];
+/**
+ * Glowing material groups, each dimmed on its own: `glow` (everything that only follows the supply), the
+ * floor ring segment on a loose contact, the dot-rail cluster that blinks, and the exit-battery tally.
+ */
+export type GlowKey = 'glow' | 'ledf' | 'dotsB' | 'tallyOn';
+const GLOW_KEYS: GlowKey[] = ['glow', 'ledf', 'dotsB', 'tallyOn'];
+
+/**
+ * Glowing parts that differ from each other only by a constant brightness factor (times the supply)
+ * fold into the `glow` mesh; the factor is baked into their vertex colours. *Why:* eight materials
+ * (trim, amber, dots, led, seat, tally, lens, mon) meant eight draw calls for what is one colour
+ * multiplied by a constant: `material.color * vertex colour` renders the same.
+ */
+export const GLOW_FOLD: Record<string, { into: GlowKey; gain: number }> = {
+  trim: { into: 'glow', gain: 0.3 },
+  amber: { into: 'glow', gain: 0.5 },
+  dots: { into: 'glow', gain: 0.6 },
+  led: { into: 'glow', gain: 0.26 },
+  seat: { into: 'glow', gain: 0.5 },
+  tally: { into: 'glow', gain: 0.8 },
+  lens: { into: 'glow', gain: 0.9 },
+  mon: { into: 'glow', gain: 0.25 },
+};
 
 export interface StudioParts {
   glow: Record<GlowKey, THREE.MeshBasicMaterial>;
@@ -38,6 +58,6 @@ export function buildStudio(root: THREE.Object3D, seats: readonly Spot[], seed: 
     ...glow,
   };
   const roles: Record<string, Role> = Object.fromEntries(GLOW_KEYS.map((k) => [k, 'light' as Role]));
-  b.build(root, mats, roles);
+  b.build(root, mats, roles, GLOW_FOLD);
   return { glow, wall, podiums, hall };
 }

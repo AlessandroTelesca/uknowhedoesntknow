@@ -3,7 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { HEAD } from '../src/config';
 import { isPermutation, mapFillOrder } from '../src/game/tableOrder';
 import { MAPS, mapFits, mapSeats } from '../src/maps';
-import { ARC, CLATTER, EVENTS, LECTERN, WALL } from '../src/maps/studio/config';
+import { ARC, CLATTER, EVENTS, LECTERN, RIG, STUDIO_BLACKOUT, WALL } from '../src/maps/studio/config';
 import { applauseAt, applauseSign, clatterAt, clatterHits, dotBlink, glitchAt, houseLevel, keyLight, panelLevel, podiumFlicker, ringFlicker, searching, signLetters, sinceTrip, squeakAt, tensionAt, THEMES, wallTheme } from '../src/maps/studio/events';
 import { studioScoldSpot, studioSeats } from '../src/maps/studio/layout';
 import type { MapScene } from '../src/maps/types';
@@ -444,5 +444,110 @@ describe('studio map (set dressing, lights, extras)', () => {
     expect(live.ring.size).toBeGreaterThan(1);
     expect(live.dots.size).toBeGreaterThan(1);
     expect(live.key.size).toBeGreaterThan(1);
+  });
+});
+
+/** Draw calls the way three.js issues them (one per visible mesh and material group, one per InstancedMesh), without the subtree of `skip`. */
+function drawCalls(root: THREE.Object3D, skip?: THREE.Object3D): number {
+  let n = 0;
+  const walk = (o: THREE.Object3D) => {
+    if (!o.visible || o === skip) return;
+    const m = o as THREE.Mesh;
+    if (m.isMesh) n += Array.isArray(m.material) ? Math.max(1, m.geometry.groups.length) : 1;
+    o.children.forEach(walk);
+  };
+  walk(root);
+  return n;
+}
+
+describe('studio map (draw calls)', () => {
+  const camera = new THREE.PerspectiveCamera();
+  const frame = (map: MapScene, t: number, forced = -Infinity) => map.update({ t, dt: 0.016, kmh: 0, distance: 0, blackouts: false, forcedBlackoutAt: forced, comfort: { steady: false, fade: false }, camera });
+  const find = (scene: THREE.Scene, name: string) => {
+    let found: THREE.Mesh | null = null;
+    scene.traverse((o) => {
+      if (o.name === name) found = o as THREE.Mesh;
+    });
+    return found as unknown as THREE.Mesh;
+  };
+
+  it('keeps the static set (everything but the people) to at most 25 draw calls (23 measured)', () => {
+    const scene = new THREE.Scene();
+    const map = MAPS.studio.build(scene, 7);
+    let presenter: THREE.Object3D | undefined;
+    scene.traverse((o) => {
+      if (o.name === 'studio_presenter') presenter = o;
+    });
+    // 42 were measured before the beams, the wall panels, the drapes and the glow materials were fused (23 now).
+    expect(drawCalls(map.root, presenter)).toBeLessThanOrEqual(25);
+    // The presenter is a person (about 21 calls) plus shirt, tie and cue card.
+    expect(drawCalls(presenter!)).toBeLessThanOrEqual(26);
+  });
+
+  it('draws the eight beams as one instanced mesh that still pans, with the crooked one stuck', () => {
+    const scene = new THREE.Scene();
+    const map = MAPS.studio.build(scene, 7);
+    const beams = find(scene, 'studio_beams') as unknown as THREE.InstancedMesh;
+    expect(beams.isInstancedMesh).toBe(true);
+    expect(beams.count).toBe(RIG.heads);
+    expect(beams.instanceColor).toBeTruthy();
+    const at = (k: number) => {
+      const m = new THREE.Matrix4();
+      beams.getMatrixAt(k, m);
+      return m.elements.slice();
+    };
+    frame(map, 20);
+    const a = Array.from({ length: RIG.heads }, (_, k) => at(k));
+    frame(map, 23);
+    const b = Array.from({ length: RIG.heads }, (_, k) => at(k));
+    for (let k = 0; k < RIG.heads; k++) {
+      if (k === RIG.crooked) expect(b[k], `beam ${k} is stuck`).toEqual(a[k]);
+      else expect(b[k], `beam ${k} pans`).not.toEqual(a[k]);
+      // Each cone hangs at its head: the translation part never moves.
+      expect(b[k].slice(12, 15)).toEqual(a[k].slice(12, 15));
+    }
+  });
+
+  it('keeps every wall panel on its own supply: live panels by vertex colour, the dead and frozen one by material', () => {
+    const scene = new THREE.Scene();
+    const map = MAPS.studio.build(scene, 7);
+    const live = find(scene, 'studio_wall_live');
+    const colors = live.geometry.getAttribute('color') as THREE.BufferAttribute;
+    const per = colors.count / 3;
+    const level = (slot: number) => colors.getX(slot * per);
+    // Steady supply: everything at full level.
+    frame(map, 5);
+    for (let s = 0; s < 3; s++) expect(level(s)).toBe(1);
+    expect((live.material as THREE.MeshBasicMaterial).color.r).toBeGreaterThan(0);
+    // During a forced outage every panel is dark, whichever way the dimming is done.
+    frame(map, 10 + 0.6 + 1, 10);
+    expect(map.power).toBe(0);
+    expect((live.material as THREE.MeshBasicMaterial).color.r).toBe(0);
+    // In the restore the panels come back one after another: the live panels' levels follow `panelLevel`.
+    const fuse = { ...STUDIO_BLACKOUT, chance: -1 };
+    const idx = [0, 2, 3];
+    let seenStaggered = false;
+    for (let t = 11.6; t < 20; t += 0.05) {
+      frame(map, t, 10);
+      const since = sinceTrip(t, 7, fuse, 10);
+      idx.forEach((i, s) => expect(level(s), `t ${t} panel ${i}`).toBeCloseTo(panelLevel(i, since), 6));
+      if (level(0) > 0.99 && level(2) < 0.01) seenStaggered = true;
+    }
+    expect(seenStaggered).toBe(true);
+  });
+
+  it('keeps one glow mesh dimmed by the supply, plus the flicker and battery ones on their own', () => {
+    const scene = new THREE.Scene();
+    const map = MAPS.studio.build(scene, 7);
+    const glow = find(scene, 'studio_glow').material as THREE.MeshBasicMaterial;
+    const tallyOn = find(scene, 'studio_tallyOn').material as THREE.MeshBasicMaterial;
+    frame(map, 5);
+    const lit = glow.color.r;
+    expect(lit).toBeGreaterThan(0);
+    expect(tallyOn.color.r).toBeGreaterThan(0);
+    frame(map, 10 + 0.6 + 1, 10);
+    expect(glow.color.r).toBe(0);
+    // The battery tally stays lit in a blackout.
+    expect(tallyOn.color.r).toBeGreaterThan(0);
   });
 });
