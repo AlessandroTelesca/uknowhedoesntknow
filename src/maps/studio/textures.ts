@@ -245,7 +245,7 @@ export function podiumCell(i: number, side: 'front' | 'back'): [number, number, 
 }
 
 /** Which podium has which fault; the rest are fine. */
-export const PODIUM_FAULTS = { flicker: 2, cracked: 4, segment: 1, tape: 6, dead: 3 } as const;
+export const PODIUM_FAULTS = { flicker: 2, cracked: 6, segment: 1, tape: 4, dead: 7 } as const;
 
 const SEG: Record<string, string> = { '0': 'abcdef', '1': 'bc', '2': 'abged', '3': 'abgcd', '4': 'fgbc', '5': 'afgcd', '6': 'afgedc', '7': 'abc', '8': 'abcdefg', '9': 'abcdfg' };
 
@@ -318,21 +318,16 @@ export function podiumAtlas(): THREE.CanvasTexture {
         x.fillText(name, FW / 2, 29);
         x.font = 'bold 56px "Arial Narrow", Impact, sans-serif';
         if (i === F.segment) {
-          // Seven-segment money with a segment missing: 10.000 € reads as 10.0O0.
+          // Seven-segment "0 €" with a segment missing in the middle digit.
           x.fillStyle = '#fff';
-          const digits = '10000';
-          let px = 20;
-          for (const [k, ch] of [...digits].entries()) {
-            sevenSeg(x, ch, px, 76, 30, 58, k === 2 ? 'be' : '');
-            px += 38;
-            if (k === 1) {
-              x.fillRect(px - 4, 126, 6, 6);
-              px += 8;
-            }
+          let px = 52;
+          for (const [k, ch] of [...'000'].entries()) {
+            sevenSeg(x, ch, px, 76, 30, 58, k === 1 ? 'be' : '');
+            px += 40;
           }
           x.font = 'bold 40px "Arial Narrow", Impact, sans-serif';
-          x.fillText('€', 226, 110);
-        } else x.fillText('10.000 €', FW / 2, 106);
+          x.fillText('€', 206, 110);
+        } else x.fillText('0 €', FW / 2, 106);
         // Glass: a faint diagonal sheen and fingerprints.
         x.fillStyle = 'rgba(255,255,255,.05)';
         x.beginPath();

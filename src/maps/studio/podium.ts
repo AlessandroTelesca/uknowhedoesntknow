@@ -81,7 +81,7 @@ export function buildPodiums(b: Batch, root: THREE.Object3D, seats: readonly Spo
     b.box('b', P.headW, rise, 0.03, C.alu, { ...at(0, P.top - rise / 2, P.headD / 2 - 0.015), ry: s.yaw });
     const lidY = P.top - rise / 2;
     b.box('b', P.headW, 0.02, 0.28, C.alu, { ...at(0, lidY, -0.03), ry: s.yaw, rx: -LID, order: 'YXZ' });
-    b.box('g', P.headW - 0.1, 0.006, 0.2, 0x050608, { ...at(0, lidY + 0.012, -0.034), ry: s.yaw, rx: -LID, order: 'YXZ' });
+    b.box('m', P.headW - 0.1, 0.006, 0.2, 0x050608, { ...at(0, lidY + 0.012, -0.034), ry: s.yaw, rx: -LID, order: 'YXZ' });
     // The seat's colour as a line along the bottom of the head unit, front and back.
     const e = P.headD / 2 + 0.004;
     for (const sz of [1, -1]) {

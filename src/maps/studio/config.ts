@@ -197,7 +197,7 @@ export const EVENTS = {
 
 /** Overview camera: from behind the lectern over the whole arc, TV-camera style. */
 export const CAMERA_STUDIO = {
-  pos: [0, 3.4, 2.4] as const,
+  pos: [1.4, 4.5, 3.6] as const,
   look: [0, 0.95, -6] as const,
   fov: 52,
 };

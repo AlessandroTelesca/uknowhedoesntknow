@@ -127,6 +127,9 @@ function dotRail(b: Batch, seed: number): void {
   }
 }
 
+/** Top edge of the wing flats; low enough that the sign and the stain on the +x wall show over it. */
+const FLAT_TOP = 4.0;
+
 /** The two wing flats beside the wall, turned inward: amber-lit box truss below, a dark blue flat with a column of LED dots above. */
 export function buildWings(b: Batch): void {
   for (const side of [-1, 1]) {
@@ -139,9 +142,9 @@ export function buildWings(b: Batch): void {
       return new THREE.Vector3(p.x, y, p.z);
     };
     // The upper flat and its dots.
-    b.box('m', w, 4.5 - half, 0.08, 0x0b1a4a, { ...at(0, (4.5 + half) / 2, 0), ry: spot.yaw });
-    b.box('m', w + 0.08, 0.06, 0.12, C.black, { ...at(0, 4.5, 0), ry: spot.yaw });
-    for (let k = 0; k < 8; k++) b.cyl('trim', 0.04, 0.04, 0.01, C.cyan, { ...at(0.75, half + 0.2 + k * 0.27, 0.05), rx: Math.PI / 2, ry: spot.yaw, order: 'YXZ' }, 6);
+    b.box('m', w, FLAT_TOP - half, 0.08, 0x0b1a4a, { ...at(0, (FLAT_TOP + half) / 2, 0), ry: spot.yaw });
+    b.box('m', w + 0.08, 0.06, 0.12, C.black, { ...at(0, FLAT_TOP, 0), ry: spot.yaw });
+    for (let k = 0; k < 6; k++) b.cyl('trim', 0.04, 0.04, 0.01, C.cyan, { ...at(0.75, half + 0.2 + k * 0.27, 0.05), rx: Math.PI / 2, ry: spot.yaw, order: 'YXZ' }, 6);
     // The truss below: four chords, bands at 0.8 / 2.0 and the foot, X-bracing between.
     const cx = w / 2 - 0.05;
     const cz = 0.18;

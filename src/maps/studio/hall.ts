@@ -134,7 +134,7 @@ function drapes(b: Batch, root: THREE.Object3D): void {
     new THREE.Mesh(new THREE.PlaneGeometry(0.7, 1.4).rotateY(Math.PI), new THREE.MeshStandardMaterial({ map: stainTex(), transparent: true, depthWrite: false, roughness: 0.95, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2 })),
     'struct',
   );
-  stain.position.set(9.0, 4.2, zc - 0.01);
+  stain.position.set(9.0, 4.8, zc - 0.01);
   root.add(stain);
   b.cyl('m', 0.17, 0.14, 0.3, 0x8a8f99, { x: 9.0, y: 0.15, z: ROOM.zFront - 0.8 }, 12);
   b.cyl('m', 0.15, 0.15, 0.01, 0x2a2018, { x: 9.0, y: 0.28, z: ROOM.zFront - 0.8 }, 12);
@@ -261,17 +261,17 @@ function buildSigns(b: Batch, root: THREE.Object3D): Pick<HallParts, 'rec' | 're
   const rec = recSign();
   const recMat = new THREE.MeshBasicMaterial({ map: rec.texture });
   const recMesh = tag(new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.375).rotateY(Math.PI), recMat), 'light');
-  recMesh.position.set(8.3, 4.95, ROOM.zFront - 0.3);
+  recMesh.position.set(8.3, 5.7, ROOM.zFront - 0.3);
   root.add(recMesh);
-  b.box('m', 1.56, 0.43, 0.1, C.black, { x: 8.3, y: 4.95, z: ROOM.zFront - 0.22 });
+  b.box('m', 1.56, 0.43, 0.1, C.black, { x: 8.3, y: 5.7, z: ROOM.zFront - 0.22 });
 
   const applause = applauseSign();
   const applauseMat = new THREE.MeshBasicMaterial({ map: applause.texture });
   const apMesh = tag(new THREE.Mesh(new THREE.PlaneGeometry(1.8, 0.45), applauseMat), 'light');
-  apMesh.position.set(0, 4.5, -9.0);
+  apMesh.position.set(0, 4.9, -9.0);
   root.add(apMesh);
-  b.box('m', 1.88, 0.53, 0.14, C.black, { x: 0, y: 4.5, z: -9.08 });
-  for (const sx of [-0.7, 0.7]) b.rod('m', new THREE.Vector3(sx, 4.76, -9.08), new THREE.Vector3(sx, ROOM.height, -9.08), 0.012, C.fixture, 4);
+  b.box('m', 1.88, 0.53, 0.14, C.black, { x: 0, y: 4.9, z: -9.08 });
+  for (const sx of [-0.7, 0.7]) b.rod('m', new THREE.Vector3(sx, 5.16, -9.08), new THREE.Vector3(sx, ROOM.height, -9.08), 0.012, C.fixture, 4);
 
   const exitMat = new THREE.MeshBasicMaterial({ map: exitTex() });
   const door = (-32 * Math.PI) / 180;

@@ -33,7 +33,7 @@ export function buildStudio(root: THREE.Object3D, seats: readonly Spot[], seed: 
     m: vc({ roughness: 0.85, metalness: 0.05 }),
     g: vc({ roughness: 0.22, metalness: 0.3 }),
     c: vc({ roughness: 0.3, metalness: 0.55 }),
-    b: vc({ roughness: 0.6, metalness: 0.3 }),
+    b: vc({ roughness: 0.85, metalness: 0.1 }),
     acr: vc({ roughness: 0.1, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false }),
     ...glow,
   };

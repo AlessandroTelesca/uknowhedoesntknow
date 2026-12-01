@@ -252,6 +252,7 @@ export class DebugPanel {
   }
 
   setActive(i: number): void {
+    if (i >= this.players.people.length) return;
     this.players.active = i;
     this.players.look.yaw = 0;
     this.afterChange();
