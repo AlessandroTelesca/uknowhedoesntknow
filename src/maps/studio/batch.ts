@@ -20,6 +20,8 @@ export interface Place {
   sx?: number;
   sy?: number;
   sz?: number;
+  /** Euler order of the rotation (default XYZ: yaw last in the world frame; YXZ tilts in the part's own frame, then yaws). */
+  order?: THREE.EulerOrder;
 }
 
 /**
@@ -34,7 +36,7 @@ export class Batch {
     const g = geo.clone();
     for (const name of Object.keys(g.attributes)) if (!['position', 'normal', 'uv'].includes(name)) g.deleteAttribute(name);
     if (!g.index) g.setIndex([...Array(g.attributes.position.count).keys()]);
-    e.set(at.rx ?? 0, at.ry ?? 0, at.rz ?? 0);
+    e.set(at.rx ?? 0, at.ry ?? 0, at.rz ?? 0, at.order ?? 'XYZ');
     m4.compose(p.set(at.x ?? 0, at.y ?? 0, at.z ?? 0), q.setFromEuler(e), s.set(at.sx ?? 1, at.sy ?? 1, at.sz ?? 1));
     g.applyMatrix4(m4);
     col.setHex(color);
@@ -59,6 +61,19 @@ export class Batch {
   /** Upright cylinder; `seg` stays low for small props nobody looks at closely. */
   cyl(key: string, rTop: number, rBot: number, h: number, color: number, at: Place = {}, seg = 16): void {
     this.add(key, cylGeo(rTop, rBot, h, seg), color, at);
+  }
+
+  /** Thin torus lying flat (a ring of the chrome cages). */
+  ring(key: string, r: number, tube: number, color: number, at: Place = {}, seg = 20): void {
+    this.add(key, torusGeo(r, tube, seg), color, { ...at, rx: Math.PI / 2 });
+  }
+
+  /** Rod between two points. */
+  rod(key: string, a: THREE.Vector3, b: THREE.Vector3, r: number, color: number, seg = 6): void {
+    const d = b.clone().sub(a);
+    const len = d.length();
+    e.setFromQuaternion(q.setFromUnitVectors(UP, d.normalize()), 'XYZ');
+    this.add(key, cylGeo(r, r, len, seg), color, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, z: (a.z + b.z) / 2, rx: e.x, ry: e.y, rz: e.z });
   }
 
   /** One mesh per material key (render role from `roles`, default struct); keys without a material are skipped. */
@@ -86,5 +101,63 @@ function cylGeo(rTop: number, rBot: number, h: number, seg: number): THREE.Cylin
   const k = `${rTop}|${rBot}|${h}|${seg}`;
   let g = cylCache.get(k);
   if (!g) cylCache.set(k, (g = new THREE.CylinderGeometry(rTop, rBot, h, seg)));
+  return g;
+}
+
+const UP = new THREE.Vector3(0, 1, 0);
+const torusCache = new Map<string, THREE.TorusGeometry>();
+function torusGeo(r: number, tube: number, seg: number): THREE.TorusGeometry {
+  const k = `${r}|${tube}|${seg}`;
+  let g = torusCache.get(k);
+  if (!g) torusCache.set(k, (g = new THREE.TorusGeometry(r, tube, 5, seg)));
+  return g;
+}
+
+/**
+ * A curved block: the part of a ring between radii `r0`..`r1` and angles `a0`..`a1` (radians from
+ * the -z axis, towards +x), from `y0` to `y1`. Centred on the origin, so a part is rotated about y
+ * (by minus its middle angle) or tilted about its own radial axis (rz) with the origin as pivot.
+ */
+export function arcBlock(r0: number, r1: number, a0: number, a1: number, y0: number, y1: number): THREE.BufferGeometry {
+  const n = Math.max(2, Math.ceil(((a1 - a0) * r1) / 0.35));
+  const pos: number[] = [];
+  const nor: number[] = [];
+  const idx: number[] = [];
+  const A = new THREE.Vector3();
+  const B = new THREE.Vector3();
+  const C = new THREE.Vector3();
+  /** A quad from four corners with a normal each; the winding is flipped to match the normals. */
+  const quad = (p: number[][], nn: number[][]) => {
+    const base = pos.length / 3;
+    p.forEach((v, i) => {
+      pos.push(...v);
+      nor.push(...nn[i]);
+    });
+    A.fromArray(p[1]).sub(B.fromArray(p[0]));
+    C.fromArray(p[2]).sub(B);
+    A.cross(C);
+    const flip = A.x * (nn[0][0] + nn[2][0]) + A.y * (nn[0][1] + nn[2][1]) + A.z * (nn[0][2] + nn[2][2]) < 0;
+    idx.push(...(flip ? [base, base + 2, base + 1, base, base + 3, base + 2] : [base, base + 1, base + 2, base, base + 2, base + 3]));
+  };
+  const at = (r: number, a: number, y: number) => [r * Math.sin(a), y, -r * Math.cos(a)];
+  const radial = (a: number, s: number) => [s * Math.sin(a), 0, -s * Math.cos(a)];
+  const up = [0, 1, 0];
+  for (let i = 0; i < n; i++) {
+    const s = a0 + ((a1 - a0) * i) / n;
+    const e = a0 + ((a1 - a0) * (i + 1)) / n;
+    quad([at(r0, s, y1), at(r0, e, y1), at(r1, e, y1), at(r1, s, y1)], [up, up, up, up]);
+    quad([at(r1, s, y0), at(r1, e, y0), at(r1, e, y1), at(r1, s, y1)], [radial(s, 1), radial(e, 1), radial(e, 1), radial(s, 1)]);
+    quad([at(r0, s, y0), at(r0, e, y0), at(r0, e, y1), at(r0, s, y1)], [radial(s, -1), radial(e, -1), radial(e, -1), radial(s, -1)]);
+  }
+  // End caps, facing along the tangent.
+  for (const [a, sg] of [[a0, -1], [a1, 1]] as const) {
+    const t = [sg * Math.cos(a), 0, sg * Math.sin(a)];
+    quad([at(r0, a, y0), at(r1, a, y0), at(r1, a, y1), at(r0, a, y1)], [t, t, t, t]);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(new Array((pos.length / 3) * 2).fill(0), 2));
+  g.setIndex(idx);
   return g;
 }
