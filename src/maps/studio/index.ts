@@ -1,82 +1,163 @@
 import * as THREE from 'three';
 import { LIGHT_SCALE, LIGHTS, POINT_LIGHT_SCALE } from '../../config';
-import { coachPower, flick, LightPower, type BlackoutWindow } from '../../core/motion';
+import { coachPower, flick, LightPower, smoothstep, type BlackoutWindow } from '../../core/motion';
 import { group } from '../../scene/build';
 import type { MapDef, MapScene, Spot } from '../types';
-import { CAMERA_STUDIO, COLORS_STUDIO as C, FILL_ORDER, STUDIO_BLACKOUT, STUDIO_LIGHT as SL, STUDIO_SHAKE, TRUSS, TURN_ORDER, WALL } from './config';
-import { clatterAt } from './events';
-import { studioScoldSpot, studioSeats } from './layout';
+import { CAMERA_STUDIO, COLORS_STUDIO as C, FILL_ORDER, RIG, STUDIO_BLACKOUT, STUDIO_LIGHT as SL, STUDIO_SHAKE, TURN_ORDER, WALL } from './config';
+import { applauseAt, applauseSign, clatterAt, dotBlink, glitchAt, houseLevel, keyLight, panelLevel, podiumFlicker, ringFlicker, searching, signLetters, sinceTrip, squeakAt, tensionAt, wallTheme } from './events';
+import { Presenter } from './figures';
+import { studioNpcs, studioScoldSpot, studioSeats } from './layout';
+import { PODIUM_FAULTS } from './textures';
 import { buildStudio } from './scene';
 import { studioSound } from './sound';
+import { THEME_SCROLL } from './wallart';
 
 const FUSE: BlackoutWindow = STUDIO_BLACKOUT;
 const NO_FUSE: BlackoutWindow = { ...FUSE, chance: -1 };
 
+/** Colour of the wall's bounce light per programme: blue cubes, cyan streams, red facets, blue rings, blue board. */
+const THEME_LIGHT = [0x2f6cff, 0x3fb0ff, 0xff3b2a, 0x2f6cff, 0x2f58e0].map((c) => new THREE.Color(c));
+const WASH_WHITE = new THREE.Color(0xdfe8ff);
+const WASH_BLUE = new THREE.Color(0x1a3fff);
+const WASH_RED = new THREE.Color(0xff2a2a);
+const down = new THREE.Vector3(0, -1, 0);
+const aimDir = new THREE.Vector3();
+
 /**
- * TV quiz studio: eight podiums on a shallow arc facing the presenter's desk and a big video
- * wall, a small audience stand behind the players. Phase A is the plain layout; the presenter,
- * the audience and the worn-down details come later.
+ * TV quiz studio, worn down: eight chrome-ring podiums on an arc around the presenter's lectern,
+ * a video wall of five panels (one dead, one frozen), a presenter, a sparse audience on three
+ * tiers and a hall that has seen better days. Everything animated is a pure function of the shared
+ * clock and the seed; comfort settings only change how the light is drawn.
  */
 function build(scene: THREE.Scene, seed: number): MapScene {
   scene.background = new THREE.Color(C.background);
   scene.fog = new THREE.Fog(C.background, 16, 44);
   const root = group('studio', scene);
   const seats: Spot[] = studioSeats();
-  const parts = buildStudio(root, seats);
+  const parts = buildStudio(root, seats, seed);
+  const presenter = new Presenter(root);
 
   const hemi = new THREE.HemisphereLight(0x4a5a8a, 0x16121c, 1);
-  const desk = new THREE.PointLight(0xffe2c0, 0, 10, 1.4);
-  desk.position.set(0, 4.4, 0.8);
-  const left = new THREE.PointLight(0xcfe0ff, 0, 11, 1.4);
-  left.position.set(-3.6, 4.6, -3.2);
-  const right = new THREE.PointLight(0xcfe0ff, 0, 11, 1.4);
-  right.position.set(3.6, 4.6, -3.2);
-  const wall = new THREE.PointLight(0x7a5cff, 0, 9, 1.4);
-  wall.position.set(0, 3.2, 3.4);
-  const stand = new THREE.PointLight(0xffc890, 0, 9, 1.4);
-  stand.position.set(0, 4.8, -9);
-  scene.add(hemi, desk, left, right, wall, stand);
+  // Five real point lights, no more: key over the lectern, contestant wash, the wall's bounce, a low amber rake, the house light.
+  const key = new THREE.PointLight(0xffe6c8, 0, 12, 1.4);
+  key.position.set(0, 4.4, -1.4);
+  const wash = new THREE.PointLight(0xdfe8ff, 0, 15, 1.2);
+  wash.position.set(0, 5.2, -4.6);
+  const bounce = new THREE.PointLight(0x2f6cff, 0, 11, 1.4);
+  bounce.position.set(0, 3.0, 1.8);
+  const rake = new THREE.PointLight(0xff8a1a, 0, 9, 1.5);
+  rake.position.set(-7.0, 1.7, 1.6);
+  const house = new THREE.PointLight(0xffb070, 0, 11, 1.4);
+  house.position.set(0, 5.0, -9.0);
+  scene.add(hemi, key, wash, bounce, rake, house);
 
   const glow = new LightPower();
-  let clattering = false;
+  const letters: number[] = [];
+  const { podiums, wall, hall } = parts;
+  const colorAt = podiums.screens.geometry.getAttribute('color') as THREE.BufferAttribute;
+  let flickerShown = 1;
+  let state = { clatter: false, glitch: false, applause: false, squeak: false };
 
   const map: MapScene = {
     root,
     seats,
     fillOrder: FILL_ORDER,
     turnOrder: TURN_ORDER,
-    npcs: [],
+    npcs: studioNpcs(),
     scoldSpot: (i) => studioScoldSpot(seats, i),
     overview: { pos: CAMERA_STUDIO.pos, look: CAMERA_STUDIO.look, fov: CAMERA_STUDIO.fov },
     power: 1,
     shake: STUDIO_SHAKE,
-    events: () => [...(map.power < 0.98 ? ['Stromausfall'] : []), ...(clattering ? ['Klappern'] : [])],
+    events: () => [
+      ...(map.power < 0.98 ? ['Stromausfall'] : []),
+      ...(map.power < 0.5 ? ['Sicherung raus'] : []),
+      ...(state.glitch ? ['Bildausfall'] : []),
+      ...(state.applause ? ['Applaus'] : []),
+      ...(state.clatter ? ['Klappern'] : []),
+      ...(state.squeak ? ['Kamerawagen'] : []),
+    ],
     update(f) {
       const { t } = f;
-      const raw = (map.power = coachPower(t, seed, f.blackouts ? FUSE : NO_FUSE, f.forcedBlackoutAt));
+      const fuse = f.blackouts ? FUSE : NO_FUSE;
+      const raw = (map.power = coachPower(t, seed, fuse, f.forcedBlackoutAt));
       // What the lights show: steady / faded on request. `map.power` stays the raw supply.
       const power = glow.step(raw, f.dt, f.comfort);
-      clattering = !!clatterAt(t, seed);
+      const steady = f.comfort.steady;
+      // The fuse sequence: the house light dies first and returns last, the wall panels come back one after another.
+      const since = sinceTrip(t, seed, fuse, f.forcedBlackoutAt);
+      state = { clatter: !!clatterAt(t, seed), glitch: !!glitchAt(t, seed), applause: !!applauseAt(t, seed), squeak: !!squeakAt(t, seed) };
 
       const pt = POINT_LIGHT_SCALE * (LIGHTS.neonBlue / 0.9);
       const hdr = LIGHTS.neonTubeHdr * SL.glow;
       hemi.intensity = (SL.hemi + LIGHTS.hemi) * LIGHT_SCALE * (0.45 + 0.55 * power);
-      desk.intensity = SL.desk * pt * power;
-      left.intensity = SL.left * pt * power;
-      right.intensity = SL.right * pt * power;
-      wall.intensity = SL.wall * pt * power;
-      stand.intensity = SL.stand * pt * power;
 
-      parts.glow.trim.color.setScalar(hdr * 0.3 * power);
-      parts.glow.lens.color.setScalar(hdr * 0.9 * power);
-      parts.glow.buzz.color.setScalar(hdr * 0.35 * power);
-      // The emergency exit signs run on their own battery: lit in a blackout, one with a bad contact.
-      parts.glow.exit.color.setScalar(hdr * 0.45 * flick(t, (seed % 97) * 0.1 + 1.7, f.comfort.steady));
-      parts.beam.opacity = TRUSS.beamOpacity * power;
-      parts.wall.color.setScalar(WALL.glow * power);
-      // The wall's pattern drifts slowly; the texture tiles horizontally.
-      const map0 = parts.wall.map;
-      if (map0) map0.offset.x = (t * WALL.scroll) % 1;
+      // The wall: programme, glitch, per-panel supply and the search screen.
+      const th = wallTheme(t, seed);
+      const glitch = glitchAt(t, seed);
+      wall.live.draw(th.id, Math.max(1, Math.ceil(th.left)), steady ? null : glitch);
+      wall.live.texture.offset.x = (t * THEME_SCROLL[th.id]) % 1;
+      let lit = 0;
+      for (let i = 0; i < WALL.panels; i++) {
+        const lvl = panelLevel(i, since) * (i === WALL.frozen ? 0.75 : 1);
+        wall.mats[i].color.setScalar(WALL.glow * LIGHTS.neonTubeHdr * 0.5 * power * lvl);
+        if (wall.liveIdx.includes(i)) wall.mats[i].map = searching(since) ? wall.search : wall.live.texture;
+        lit += lvl / WALL.panels;
+      }
+      const mix = smoothstep(0, 2.5, th.ph);
+      bounce.color.copy(THEME_LIGHT[th.prev]).lerp(THEME_LIGHT[th.id], mix);
+      bounce.intensity = SL.wall * pt * power * lit;
+
+      // Key light sputters on its own seed; the wash tints at a tension peak; the rake is steady; the house light is the weakest link.
+      key.intensity = SL.key * pt * power * keyLight(t, seed, steady);
+      const tens = tensionAt(t, seed);
+      wash.color.copy(WASH_WHITE);
+      if (tens) wash.color.lerp(tens.hue === 'blue' ? WASH_BLUE : WASH_RED, tens.k * 0.85);
+      wash.intensity = SL.wash * pt * power * (1 - 0.3 * (tens?.k ?? 0));
+      rake.intensity = SL.amber * pt * power;
+      house.intensity = SL.house * pt * power * houseLevel(since);
+
+      // Emissive parts.
+      const g = parts.glow;
+      g.trim.color.setScalar(hdr * 0.3 * power);
+      g.amber.color.setScalar(hdr * 0.5 * power);
+      g.dots.color.setScalar(hdr * 0.6 * power);
+      g.dotsB.color.setScalar(hdr * 0.6 * power * dotBlink(t, seed, steady));
+      g.led.color.setScalar(hdr * 0.26 * power);
+      g.ledf.color.setScalar(hdr * 0.26 * power * ringFlicker(t, seed, steady));
+      g.seat.color.setScalar(hdr * 0.5 * power);
+      g.tally.color.setScalar(hdr * 0.8 * power);
+      // Battery: the right camera's tally and the exit sign stay lit in a blackout.
+      g.tallyOn.color.setScalar(hdr * 0.5);
+      g.lens.color.setScalar(hdr * 0.9 * power);
+      g.mon.color.setScalar(hdr * 0.25 * power);
+      podiums.screenMat.color.setScalar(hdr * 0.3 * power);
+      podiums.discMat.color.setScalar(hdr * 0.4 * power);
+      podiums.discTex.rotation = t * 0.12;
+      // One contestant screen on a bad connection.
+      const fl = podiumFlicker(t, seed, steady);
+      if (fl !== flickerShown) {
+        flickerShown = fl;
+        const at = podiums.screenAt[PODIUM_FAULTS.flicker];
+        for (let k = 0; k < 4; k++) colorAt.setXYZ(at + k, fl, fl, fl);
+        colorAt.needsUpdate = true;
+      }
+
+      // Signs: the recording sign with a dying letter, the applause box blinking during applause, the exit sign on its battery.
+      signLetters(t, seed, hall.rec.count, letters, steady);
+      hall.rec.draw(letters, 1);
+      hall.recMat.color.setScalar(hdr * 0.5 * power);
+      hall.applause.draw(null, applauseSign(t, seed, steady));
+      hall.applauseMat.color.setScalar(hdr * 0.5 * power);
+      hall.exitMat.color.setScalar(hdr * 0.45 * flick(t, (seed % 97) * 0.1 + 1.7, steady));
+
+      // Moving heads: the beams pan with the clock; the crooked one hangs stuck on the audience.
+      hall.beamMat.opacity = RIG.beamOpacity * power;
+      for (const bm of hall.beams) {
+        const sw = bm.stuck ? 0 : 1;
+        aimDir.set(bm.target.x + sw * 1.6 * Math.sin(t * 0.37 + bm.phase), bm.target.y, bm.target.z + sw * 1.6 * Math.cos(t * 0.29 + bm.phase * 1.7)).sub(bm.from).normalize();
+        bm.mesh.quaternion.setFromUnitVectors(down, aimDir);
+      }
+      presenter.update(t, f.dt, seed);
     },
   };
   return map;

@@ -1,9 +1,8 @@
-// Studio tuning (phase A: plain layout). Map-local on purpose: src/config.ts belongs to the hypertrain and the shared parts.
-// Phase B (worn-down details) should only need to touch the colours, the textures and the props in scene.ts.
+// Studio tuning. Map-local on purpose: src/config.ts belongs to the hypertrain and the shared parts.
 
 /**
- * Coordinates in metres, y up. The presenter's desk stands at the origin, the video wall behind it
- * on +z; the players sit on a shallow arc on -z, the audience stand behind them.
+ * Coordinates in metres, y up. The presenter's lectern stands at the origin, the video wall behind
+ * it on +z; the players sit on a shallow arc on -z, the audience stand behind them.
  */
 export const ROOM = {
   halfW: 9.5,
@@ -15,21 +14,21 @@ export const ROOM = {
 } as const;
 
 /**
- * The player arc: seats on a circle of radius `radius` around the presenter's desk, so every seat
- * faces the desk exactly. Seat 0 is the left end as seen from the presenter (who looks towards -z,
- * so the presenter's left is -x), seat 7 the right end.
+ * The player arc: seats on a circle of radius `radius` around the lectern, so every seat faces it
+ * exactly. Seat 0 is the left end as seen from the presenter (who looks towards -z, so the
+ * presenter's left is -x), seat 7 the right end.
  */
 export const ARC = {
   count: 8,
-  /** Distance from the desk to the players' seats. */
+  /** Distance from the lectern to the players' seats. */
   radius: 6.5,
   /** Spacing along the arc (podium centre to podium centre). */
   pitch: 1.2,
-  /** The focal point every seat looks at: the middle of the presenter's desk. */
+  /** The focal point every seat looks at: the middle of the lectern. */
   focus: { x: 0, z: 0 },
   /**
    * Root height of a seated player: a tall stool. The seated rig reaches 0.49 below its root, so
-   * the feet hang about 0.26 m above the floor, where the stool's foot ring is.
+   * the feet hang about 0.26 m above the floor.
    */
   seatY: 0.75,
 } as const;
@@ -49,103 +48,114 @@ export const FILL_ORDER: readonly number[] = [3, 4, 2, 5, 1, 6, 0, 7];
  */
 export const TURN_ORDER: readonly number[] = [7, 6, 5, 4, 3, 2, 1, 0];
 
-/** One player's podium, in the seat's own frame (+z forward, towards the desk; +x to the seat's left side). */
+/** The stage: a glossy black disc around the lectern, clipped by the wall, one step down at its edge. */
+export const STAGE = { r: 8.5, h: 0.15, clipZ: 5.45 } as const;
+
+/**
+ * One contestant's podium, in the seat's own frame (+z forward, towards the lectern; +x to the
+ * seat's left side). The seated legs reach 0.7 m forward (knees 0.42, feet 0.53 and more), so the
+ * column stands in front of them (`z`), not right under the head unit.
+ */
 export const PODIUM = {
-  width: 0.96,
-  /** Desk top surface. */
-  top: 0.98,
-  topThick: 0.05,
-  /** Near and far edge of the desk top, measured forward from the seat. */
-  zNear: 0.17,
-  zFar: 0.75,
-  panel: 0.05,
-  /** Stool: pedestal radius, seat disc radius and thickness; foot bar under the desk (the seated soles are 0.26 above the floor). */
+  /** Distance of the column from the seat root. */
+  z: 0.98,
+  /** Top of the front screen (world height; the head unit sits above the seated knees). */
+  top: 1.05,
+  headW: 0.62,
+  headH: 0.44,
+  headD: 0.22,
+  bezel: 0.035,
+  plinthR: 0.225,
+  /** Chrome ring cage: rings from r0 at the bottom to r1 at the top. */
+  rings: 8,
+  r0: 0.16,
+  r1: 0.29,
+  tube: 0.012,
+  /** Stool: pedestal radius, seat disc radius and thickness. */
   stoolPole: 0.035,
   stoolSeat: 0.2,
   stoolSeatThick: 0.05,
-  footBarY: 0.24,
-  footBarZ: 0.45,
   baseR: 0.24,
-  /** Buzzer button on the desk. */
-  buzzerR: 0.06,
-  buzzerZ: 0.5,
+  /** The one podium that stands off its spike mark (visual only), and by how much. */
+  offMarkSeat: 5,
+  offMark: 0.15,
 } as const;
 
-/** Presenter's desk and the riser it stands on. */
-export const DESK = {
-  w: 3.2,
-  d: 0.8,
-  h: 1.05,
-  /** Desk centre on z (the presenter stands behind it, on the +z side). */
-  z: 0,
-  riserR: 2.7,
-  riserH: 0.12,
-} as const;
+/** The lectern: same ring cage, bigger, on a raised LED disc. */
+export const LECTERN = { z: 0, discR: 1.4, discH: 0.12, column: 0.95, rings: 8, r0: 0.2, r1: 0.45, slabW: 1.1, slabD: 0.5, slabT: 0.05, tilt: (12 * Math.PI) / 180 } as const;
 
-/** The video wall on the front wall: a screen with a frame. */
+/** The video wall: five panels on a shallow concave arc, black truss gaps between them. */
 export const WALL = {
-  w: 12,
-  h: 5,
-  /** Height of the bottom edge. */
-  y0: 0.7,
-  /** Gap between the screen and the front wall. */
+  panels: 5,
+  panelW: 2.4,
   gap: 0.15,
-  frame: 0.22,
-  /** Texture scroll in screen widths per second (a slow drift keeps the wall alive). */
-  scroll: 0.012,
-  /** Brightness of the screen (a MeshBasicMaterial colour factor; above 1 it blooms). */
-  glow: 0.85,
+  h: 4.8,
+  y0: 0.6,
+  /** Radius of the concave arc (centre in front of the wall, on the stage side). */
+  r: 10,
+  /** Distance of the wall's middle from the front wall. */
+  off: 0.35,
+  /** Canvas of the live programme, covering the whole wall. */
+  texW: 1536,
+  texH: 576,
+  /** Panel that is permanently dead, and the one frozen on a test pattern. */
+  dead: 1,
+  frozen: 4,
+  /** HDR factor of the screen: it colours the scene without blowing out. */
+  glow: 0.62,
+  /** The programme changes about this often (hashed per window). */
+  themeS: 47,
 } as const;
 
-/** Audience stand behind the players: tiers of benches. */
+/** The audience stand: three curved tiers behind the players, a black drape behind them. */
 export const STAND = {
-  /** z of the first bench's centre (the middle seat's stool is at -radius). */
-  z0: -8.5,
-  rows: 3,
-  rowPitch: 0.95,
-  riseStep: 0.32,
-  benchH: 0.42,
-  benchD: 0.42,
-  /** Bench segments per row, with a gap between: width of one and the gap. */
-  segments: 4,
-  segW: 2.7,
-  gap: 0.35,
+  /** Bench centre radii and the step height of each tier. */
+  radii: [8.95, 9.85, 10.75] as readonly number[],
+  step: 0.3,
+  /** Radial half-width of a tier's step. */
+  half: 0.45,
+  /** Bench: height above the step, radial extent from the centre. */
+  benchH: 0.45,
+  benchIn: 0.1,
+  benchOut: 0.2,
+  /** Half span (radians from -z) and the half width of the centre aisle (m). */
+  span: (40 * Math.PI) / 180,
+  aisle: 0.7,
+  /** Benches per side per tier. */
+  perSide: 3,
+  drapeR: 11.4,
 } as const;
 
-/** The lighting truss over the players and the spotlights hanging on it. */
-export const TRUSS = {
-  z: -3,
-  y: 5.1,
-  halfW: 6.4,
-  /** Light beams (additive cones) opacity and the radius where they land. */
-  beamOpacity: 0.018,
-  /** Cone widening per metre of beam length. */
-  beamSpread: 0.06,
-  beamR: 0.6,
-  /** Aim height at the podium. */
-  aimY: 1.35,
-} as const;
+/** Overhead lighting truss ring with the moving heads, and the beams they throw. */
+export const RIG = { r: 7, y: 5.9, heads: 8, crooked: 5, beamOpacity: 0.02, beamLen: 6.2 } as const;
 
 export const COLORS_STUDIO = {
-  background: 0x05070d,
-  wall: 0x10131c,
-  floor: 0x0b0d14,
-  ceiling: 0x07080c,
-  riser: 0x1a1d29,
-  desk: 0x23283a,
-  deskTop: 0xcfd4e0,
-  podium: 0x1c2030,
-  podiumTop: 0xaab0c0,
-  stool: 0x2a2f40,
-  chrome: 0x9aa0ad,
-  bench: 0x3a2a30,
-  stand: 0x181b26,
-  truss: 0x363a46,
+  background: 0x04050a,
+  wall: 0x0b0d14,
+  concrete: 0x2a2c33,
+  ceiling: 0x06070b,
+  black: 0x07080c,
+  blue: 0x1a3fbf,
+  navy: 0x0b1f7a,
+  cyan: 0x3fd0ff,
+  red: 0xc8102e,
+  amber: 0xff8a1a,
+  chrome: 0xc9ced6,
+  alu: 0x8c9098,
+  gold: 0xf2b632,
+  green: 0x2fae3a,
+  truss: 0x7a7f88,
   fixture: 0x14161c,
-  trim: 0x5a8cff,
+  carpet: 0x30323a,
+  carpetWorn: 0x1c1d23,
+  upholstery: 0x0c0d11,
+  foam: 0xe8d27a,
+  crate: 0x5a3a1c,
+  primer: 0x6a6d74,
+  tape: 0xa9abb0,
   lens: 0xfff0d8,
   beam: 0xffe9c8,
-  exit: 0x2cff7a,
+  drape: 0x0a0a10,
 } as const;
 
 /**
@@ -153,12 +163,12 @@ export const COLORS_STUDIO = {
  * hemisphere, scaled by the global preset so "hell" still brightens the studio.
  */
 export const STUDIO_LIGHT = {
-  hemi: 0.03,
-  desk: 4,
-  left: 4,
-  right: 4,
-  wall: 3,
-  stand: 2,
+  hemi: 0.025,
+  key: 5,
+  wash: 4.5,
+  wall: 4,
+  amber: 2,
+  house: 3.2,
   /** HDR factor on the glowing parts (relative to LIGHTS.neonTubeHdr). */
   glow: 1.0,
 } as const;
@@ -169,7 +179,23 @@ export const STUDIO_BLACKOUT = { windowS: 71, chance: 0.3, minS: 1.5, maxS: 4 } 
 /** Something falling over in the dark corners of the hall: one clatter per window with this chance. */
 export const CLATTER = { windowS: 47, chance: 0.5, durS: 2.4 } as const;
 
-/** Overview camera: from behind the presenter's desk over the whole arc, TV-camera style. */
+/** Windows of the studio's other hashed events (all pure in clock and seed). */
+export const EVENTS = {
+  /** A glitch shifts a band of the wall for `durS`. */
+  glitch: { windowS: 19, chance: 0.5, durS: 0.2 },
+  /** Canned applause: the sign blinks, the track plays. */
+  applause: { windowS: 83, chance: 0.5, durS: 5.5 },
+  /** A dolly squeak (sound only). */
+  squeak: { windowS: 61, chance: 0.4, durS: 1.6 },
+  /** The contestant wash tints blue or red at a tension peak. */
+  tension: { windowS: 37, chance: 0.45, durS: 9 },
+  /** One dying letter in the red recording sign. */
+  letter: { windowS: 29, chance: 0.6, minOffS: 2.5, maxOffS: 6 },
+  /** After a fuse trip: the house light stays dark this long, the wall panels return one after another, the search screen shows. */
+  restore: { houseS: 3.2, panelStepS: 0.55, panelFirstS: 0.5, searchS: 5 },
+} as const;
+
+/** Overview camera: from behind the lectern over the whole arc, TV-camera style. */
 export const CAMERA_STUDIO = {
   pos: [0, 3.4, 2.4] as const,
   look: [0, 0.95, -6] as const,
@@ -178,3 +204,4 @@ export const CAMERA_STUDIO = {
 
 /** Shake factor: a solid hall, only the air handling hums. */
 export const STUDIO_SHAKE = 0.05;
+
