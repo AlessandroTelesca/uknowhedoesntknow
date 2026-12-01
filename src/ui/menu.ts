@@ -380,6 +380,7 @@ const GAME_KEYS: Record<string, { title: string; keys: readonly KeyRow[] }> = {
       ['1–9 (auch Ziffernblock)', 'Antwort, Thema oder Gegner wählen (wenn du dran bist)'],
       ['2 / 3 / 4', 'Überraschung: Zahl der Antwortmöglichkeiten'],
       ['Eingabetaste', 'Antwort absenden'],
+      ['Eingabetaste / Leertaste', 'Vor jeder Runde: Bereit'],
       ['Tab (im Antwortfeld)', `Kopf an Kopf: Passen (−${Math.round(ERBE.kopfPassMs / 1000)} s)`],
     ],
   },

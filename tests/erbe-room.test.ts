@@ -1,8 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ERBE, NET } from '../src/config';
 import { mulberry32 } from '../src/core/rng';
-import { Brain, ErbeBots, play, situation, thinkMs } from '../src/game/erbe/bots';
+import { Brain, ErbeBots, play, READY_MIN_MS, READY_SPREAD_MS, situation, thinkMs } from '../src/game/erbe/bots';
 import { ErbeGame } from '../src/game/erbe/game';
+import { mustReady } from '../src/game/erbe/types';
 import { LocalGameRoom, type Member } from '../src/game/minigame';
 import type { Bank } from '../src/words/erbe/bank';
 import { fixtureBank } from './fixtures/erbe';
@@ -30,6 +31,8 @@ interface Rig {
   start(): Promise<void>;
   /** These players play on their own turn. */
   autopilot(...ids: string[]): void;
+  /** Every live player presses "Bereit" in an intro right away (default); a test of the ready-up itself switches it off. */
+  autoReady: boolean;
 }
 
 /** `late` ids have a game and a transport but are not in the room (yet): reloaded players. */
@@ -53,10 +56,13 @@ function rig(ids: string[], late: string[] = []): Rig {
     loadBank,
     pilots,
     live,
+    autoReady: true,
     step(ms = 250) {
       t += ms;
       for (const id of live) {
         g[id].tick(t);
+        const s = g[id].state;
+        if (r.autoReady && s && s.step === 'intro' && s.phase !== 'done' && mustReady(s).includes(id) && !s.ready.includes(id)) g[id].ready();
         pilots.get(id)?.(t);
       }
       room.pump();
@@ -292,12 +298,13 @@ describe('Das Erbe over the network: intents and state', () => {
 
   it('republishes on a heartbeat even when nothing changed', async () => {
     const r = rig(['a', 'b', 'c']);
+    r.autoReady = false;
     await r.start();
     let n = 0;
     r.room.net('c').onMessage((t) => {
       if (t === 'eb:state') n++;
     });
-    // The intro of the first stage is long: a second of ticks changes nothing.
+    // The intro of the first stage waits for "Bereit": a second of ticks changes nothing.
     r.step(500);
     r.step(500);
     r.room.pump();
@@ -605,6 +612,24 @@ describe('Das Erbe bots', () => {
     expect([...seen].sort()).toEqual(['b', 'c']);
   });
 
+  it('bots press "Bereit" in an intro while the bank is still loading', async () => {
+    const r = rig(['a', 'b', 'c']);
+    r.autoReady = false;
+    const bots = new ErbeBots(r.room, ['b', 'c'], { loadBank: () => new Promise<Bank>(() => undefined), now: r.now, rand: mulberry32(3) });
+    await r.start();
+    expect(r.g.a.state).toMatchObject({ phase: 'fehler', step: 'intro', ready: [] });
+    let early = -1;
+    for (let i = 0; i < 40 && r.g.a.state!.ready.length < 2; i++) {
+      r.step(250);
+      bots.tick(r.now());
+      r.room.pump();
+      if (i === 0) early = r.g.a.state!.ready.length;
+    }
+    // Not at once (the human-like pause), but without any bank.
+    expect(early).toBe(0);
+    expect([...r.g.a.state!.ready].sort()).toEqual(['b', 'c']);
+  });
+
   it('in the Kopf an Kopf the brain answers with the word if it knows it and passes if not', () => {
     const it = bank.begriffe[0];
     const s = { step: 'ask', turn: 'x', phase: 'kopf', q: { id: it.id, kind: 'begriffe', cat: '', text: it.def, clues: [], opts: [], mask: '', at: 0, tried: [] } } as never;
@@ -664,5 +689,149 @@ describe('Das Erbe bots', () => {
     const opts = Array.from({ length: 9 }, (_, i) => `o${i}`);
     const schlag = { step: 'ask', turn: 'x', phase: 'schlag', q: q('schlag', 'schlag-1#0', opts), warm: { picks: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => ({ i, by: 'x' })) } } as never;
     for (let i = 0; i < 20; i++) expect(brain.move(schlag, 'x')).toEqual({ k: 'pick', i: 8 });
+  });
+});
+
+describe('Das Erbe over the network: "Bereit"', () => {
+  it('the stage starts when everybody pressed it, from the host and from clients; nothing starts it by time', async () => {
+    const r = rig(['a', 'b', 'c']);
+    r.autoReady = false;
+    await r.start();
+    expect(r.g.c.state).toMatchObject({ step: 'intro', ready: [] });
+    r.step(ERBE.introMinMs + 60_000);
+    expect(r.g.c.state!.step).toBe('intro');
+    r.g.b.ready();
+    r.room.pump();
+    expect(r.g.c.state!.ready).toEqual(['b']);
+    r.g.b.ready();
+    r.room.pump();
+    expect(r.g.a.state!.ready).toEqual(['b']);
+    r.g.a.ready();
+    r.room.pump();
+    expect(r.g.c.state!.step).toBe('intro');
+    r.g.c.ready();
+    r.room.pump();
+    for (const id of ['a', 'b', 'c']) expect(r.g[id].state).toMatchObject({ step: 'ask', phase: 'fehler' });
+  });
+
+  it('only the host can start without waiting', async () => {
+    const r = rig(['a', 'b', 'c']);
+    r.autoReady = false;
+    await r.start();
+    r.g.b.startNow();
+    r.room.pump();
+    expect(r.g.a.state!.step).toBe('intro');
+    r.g.a.startNow();
+    r.room.pump();
+    for (const id of ['a', 'b', 'c']) expect(r.g[id].state!.step).toBe('ask');
+  });
+
+  it('somebody who left the room does not block, and a player the host drops is gone from the list', async () => {
+    const r = rig(['a', 'b', 'c']);
+    r.autoReady = false;
+    await r.start();
+    r.g.a.ready();
+    r.g.b.ready();
+    r.room.pump();
+    r.step(ERBE.introMinMs + 500);
+    expect(r.g.a.state!.step).toBe('intro');
+    // c closes the tab: the room no longer has them, so the others are not kept waiting.
+    r.live.delete('c');
+    r.room.roster.pop();
+    r.step(250);
+    r.room.pump();
+    expect(r.g.a.state!.step).toBe('ask');
+    expect(r.g.b.state!.step).toBe('ask');
+  });
+
+  it('a new host takes the ready list over and waits for the rest', async () => {
+    const r = rig(['a', 'b', 'c']);
+    r.autoReady = false;
+    await r.start();
+    r.g.b.ready();
+    r.g.c.ready();
+    r.room.pump();
+    expect(r.g.b.state!.ready).toEqual(['b', 'c']);
+    // The host leaves; b is the new host.
+    r.live.delete('a');
+    r.room.roster.shift();
+    r.host.id = 'b';
+    r.step(250);
+    await flush();
+    r.step(250);
+    r.room.pump();
+    expect(r.g.b.state).toMatchObject({ step: 'intro', ready: ['b', 'c'] });
+    r.step(ERBE.takeoverMs + 1000);
+    r.room.pump();
+    // a is still in the game (not removed) but not in the room: nobody waits for them.
+    expect(r.g.c.state!.step).toBe('ask');
+  });
+});
+
+describe('Das Erbe bots: "Bereit"', () => {
+  it('a bot presses it on its own after a human-like pause, not at once; the stage then starts', async () => {
+    const r = rig(['a', 'b', 'c']);
+    r.autoReady = false;
+    const bots = new ErbeBots(r.room, ['b', 'c'], { loadBank: r.loadBank, now: r.now, rand: mulberry32(9) });
+    await r.start();
+    await flush();
+    r.g.a.ready();
+    r.room.pump();
+    bots.tick(r.now());
+    r.room.pump();
+    expect(r.g.a.state!.ready).toEqual(['a']);
+    let readyAt: Record<string, number> = {};
+    const t0 = r.now();
+    for (let i = 0; i < 40 && r.g.a.state!.step === 'intro'; i++) {
+      r.step(250);
+      bots.tick(r.now());
+      r.room.pump();
+      for (const id of r.g.a.state!.ready) readyAt[id] ??= r.now() - t0;
+    }
+    expect(r.g.a.state!.step).toBe('ask');
+    for (const id of ['b', 'c']) {
+      expect(readyAt[id], id).toBeGreaterThanOrEqual(READY_MIN_MS - 250);
+      expect(readyAt[id], id).toBeLessThanOrEqual(READY_MIN_MS + READY_SPREAD_MS + 500);
+    }
+  });
+
+  it('bots ready up in every intro of a whole game (also two Kopf an Kopf intros in a row)', async () => {
+    const r = rig(['a', 'b', 'c', 'd']);
+    r.autoReady = false;
+    const bots = new ErbeBots(r.room, ['b', 'c', 'd'], { loadBank: r.loadBank, now: r.now, rand: mulberry32(21) });
+    r.autopilot('a');
+    // The host's seat readies itself too (a human would press the button).
+    const pilot = r.pilots.get('a')!;
+    r.pilots.set('a', (now) => {
+      const s = r.g.a.state;
+      if (s && s.step === 'intro' && s.phase !== 'done' && !s.ready.includes('a')) r.g.a.ready();
+      pilot(now);
+    });
+    await r.start();
+    await flush();
+    let intros = 0;
+    let last = '';
+    let i = 0;
+    while (r.g.a.running && i++ < 40_000) {
+      r.step(250);
+      bots.tick(r.now());
+      const s = r.g.a.state!;
+      const key = s.step === 'intro' ? `${s.phase}|${s.sayN}` : '';
+      if (key && key !== last) intros++;
+      last = key || last;
+    }
+    expect(r.g.a.state!.phase).toBe('done');
+    expect(intros).toBeGreaterThanOrEqual(6);
+  });
+
+  it('the brain says "ready" in an intro for a player of the stage, once, and only for them', () => {
+    const brain = new Brain(bank, mulberry32(5));
+    const base = { phase: 'fehler', step: 'intro', players: ['x', 'y'], out: [], ready: [], kopf: null } as never;
+    expect(brain.move(base, 'x')).toEqual({ k: 'ready' });
+    expect(brain.move(base, 'nobody')).toBeNull();
+    expect(brain.move({ ...(base as object), ready: ['x'] } as never, 'x')).toBeNull();
+    const kopf = { phase: 'kopf', step: 'intro', players: ['x', 'y', 'z'], out: [], ready: [], kopf: { first: 'x', second: 'y' } } as never;
+    expect(brain.move(kopf, 'x')).toEqual({ k: 'ready' });
+    expect(brain.move(kopf, 'z')).toBeNull();
   });
 });

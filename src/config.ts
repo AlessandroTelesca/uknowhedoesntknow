@@ -597,10 +597,11 @@ export const ROOM = {
 /** "Das Erbe": quiz modelled on a TV show; the money is the score (euros), a speaking presenter hosts. Times are host milliseconds. */
 export const ERBE = {
   minPlayers: 2,
-  /** Length of a stage announcement; the game start adds `welcomeMs`, every Kopf an Kopf only needs `kopfIntroMs`. */
-  introMs: 7000,
-  welcomeMs: 4000,
-  kopfIntroMs: 4000,
+  /**
+   * Every stage intro (also each Kopf an Kopf) lasts at least this long, so the presenter can start talking; the stage then
+   * starts as soon as everybody who plays it pressed "Bereit" (no timeout: the host can start it by hand, `start` intent).
+   */
+  introMinMs: 2500,
   /** How long the result of an answer stays up. */
   revealMs: 3500,
   /** Reading time before an answer window: characters times `readMsPerChar`, at most `readMaxMs`. */

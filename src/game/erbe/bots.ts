@@ -2,12 +2,15 @@ import { loadBank as loadRealBank, type Bank, type Item } from '../../words/erbe
 import type { LocalGameRoom } from '../minigame';
 import { stepKey } from '../undo';
 import { ErbeGame, type ErbeDeps } from './game';
-import type { ErbeState } from './types';
+import { mustReady, type ErbeState } from './types';
 
 /** How often a bot's typed or chosen answer is the right one. */
 export const KNOWS = 0.55;
 /** How often the holder of the Jolly plays it when a new Duell question comes. */
 export const JOLLY_RATE = 0.06;
+/** A bot presses "Bereit" this long after an intro began (min, spread): it reads the rules like a person would. */
+export const READY_MIN_MS = 800;
+export const READY_SPREAD_MS = 2200;
 /** A bot that does not know the word in the Kopf an Kopf passes it after this long (min, spread), instead of waiting for the letters. */
 export const PASS_MIN_MS = 6000;
 export const PASS_SPREAD_MS = 6000;
@@ -20,7 +23,8 @@ export type Move =
   | { k: 'count'; n: 2 | 3 | 4 }
   | { k: 'opponent'; id: string }
   | { k: 'jolly' }
-  | { k: 'pass' };
+  | { k: 'pass' }
+  | { k: 'ready' };
 
 export function play(game: ErbeGame, m: Move): void {
   switch (m.k) {
@@ -38,6 +42,8 @@ export function play(game: ErbeGame, m: Move): void {
       return game.jolly();
     case 'pass':
       return game.pass();
+    case 'ready':
+      return game.ready();
   }
 }
 
@@ -98,7 +104,9 @@ export class Brain {
    * the bot knows the word of the Kopf an Kopf (it decides for itself when omitted): if not, it passes.
    */
   move(s: ErbeState, me: string, know: boolean = this.rand() < KNOWS): Move | null {
-    if (s.step !== 'ask' || s.turn !== me || s.phase === 'done') return null;
+    if (s.phase === 'done') return null;
+    if (s.step === 'intro') return mustReady(s).includes(me) && !s.ready.includes(me) ? { k: 'ready' } : null;
+    if (s.step !== 'ask' || s.turn !== me) return null;
     const q = s.q;
     switch (s.phase) {
       case 'kopf': {
@@ -206,16 +214,25 @@ export class ErbeBots {
     for (const b of this.bots) {
       b.game.tick(now);
       const s = b.game.state;
-      if (!s || s.phase === 'done' || s.step !== 'ask' || s.turn !== b.game.selfId || !this.brain) continue;
-      const key = situation(s);
+      if (!s || s.phase === 'done') continue;
+      const intro = s.step === 'intro';
+      // Pressing "Bereit" needs no bank; every other move waits for the brain.
+      if (!intro && !this.brain) continue;
+      if (intro ? !mustReady(s).includes(b.game.selfId) || s.ready.includes(b.game.selfId) : s.step !== 'ask' || s.turn !== b.game.selfId) continue;
+      // Every intro is its own situation (two Kopf an Kopf intros in a row look alike otherwise): the presenter line count tells them apart.
+      const key = intro ? `${situation(s)}|${s.sayN}` : situation(s);
       if (key !== b.key) {
         b.key = key;
         b.know = this.rand() < KNOWS;
-        b.wait = now + (s.phase === 'kopf' && !b.know ? PASS_MIN_MS + this.rand() * PASS_SPREAD_MS : thinkMs(s, this.rand));
+        b.wait = now + (intro ? READY_MIN_MS + this.rand() * READY_SPREAD_MS : s.phase === 'kopf' && !b.know ? PASS_MIN_MS + this.rand() * PASS_SPREAD_MS : thinkMs(s, this.rand));
       }
       if (now < b.wait) continue;
       b.wait = Infinity;
-      const m = this.brain.move(s, b.game.selfId, b.know);
+      if (intro) {
+        play(b.game, { k: 'ready' });
+        continue;
+      }
+      const m = this.brain!.move(s, b.game.selfId, b.know);
       if (m) play(b.game, m);
     }
   }

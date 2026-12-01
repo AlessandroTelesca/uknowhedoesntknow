@@ -16,7 +16,11 @@ import {
   joinNames,
   keyAction,
   kopfLeft,
+  canReady,
   KO_RULE,
+  missingReady,
+  ruleLines,
+  TIE_RULE,
   kopfOutText,
   kopfWinText,
   maskCells,
@@ -43,6 +47,7 @@ const base = (over: Partial<ErbeState> = {}): ErbeState => ({
   scores: { a: 10000, b: 25000, c: 25000, d: 0 },
   turn: 'a',
   deadline: null,
+  ready: [],
   risk: null,
   cut: null,
   q: { id: 'x', kind: 'fehler', cat: '', text: 'Phrase', clues: [], opts: [], mask: '', at: 0, tried: [] },
@@ -152,6 +157,37 @@ describe('mask and names', () => {
   it('has a rule text for the stages that need one', () => {
     for (const p of ['fehler', 'hinweise', 'jahre', 'schlag', 'kopf', 'triell', 'duell'] as const) expect(ruleText(p).length).toBeGreaterThan(10);
     expect(ruleText('hinweise')).toContain('10.000 €');
+  });
+  it('explains every stage in a few lines, with the numbers of the config', () => {
+    for (const p of ['fehler', 'hinweise', 'jahre', 'schlag', 'kopf', 'triell', 'duell'] as const) {
+      const lines = ruleLines(p);
+      expect(lines.length, p).toBeGreaterThanOrEqual(3);
+      expect(lines.length, p).toBeLessThanOrEqual(5);
+      for (const l of lines) expect(l, p).not.toMatch(/undefined|NaN|\[object/);
+      // Long enough to explain, short enough for a laptop screen.
+      expect(lines.join(' ').length, p).toBeGreaterThan(200);
+      expect(lines.join(' ').length, p).toBeLessThan(700);
+    }
+    expect(ruleText('fehler')).toContain(`${Math.round(ERBE.fehlerAnswerMs / 1000)} Sekunden`);
+    expect(ruleText('fehler')).toContain('5.000 €');
+    expect(ruleText('jahre')).toContain(`${ERBE.jahreSpread} Jahre`);
+    expect(ruleText('duell')).toContain(`${Math.round(ERBE.duellClockMs / 1000)} Sekunden`);
+    expect(ruleText('triell')).toContain('60.000 €');
+    expect(ruleText('kopf')).toContain(`${Math.round(ERBE.kopfClockMs / 1000)} Sekunden`);
+    expect(ruleText('kopf')).toContain('Tab');
+  });
+  it('the Kopf an Kopf rule says what is true for its kind: money, knockout or tiebreak', () => {
+    const warm = ruleLines('kopf', 'warm').join(' ');
+    expect(warm).toContain('Hälfte');
+    expect(warm).not.toContain(KO_RULE);
+    const ko = ruleLines('kopf', 'ko').join(' ');
+    expect(ko).toContain(KO_RULE);
+    expect(ko).not.toContain('Hälfte');
+    const tie = ruleLines('kopf', 'tie').join(' ');
+    expect(tie).toContain(TIE_RULE);
+    expect(tie).toContain(`${Math.round(ERBE.kopfTieClockMs / 1000)} Sekunden`);
+    expect(tie).not.toContain(`${Math.round(ERBE.kopfClockMs / 1000)} Sekunden`);
+    expect(ruleLines('risk')).toEqual([]);
   });
 });
 
@@ -426,5 +462,43 @@ describe('mayTakeFocus', () => {
   });
   it('the own answer box and bar are always fine', () => {
     expect(mayTakeFocus(field('INPUT'), true)).toBe(true);
+  });
+});
+
+describe('"Bereit" in the intro', () => {
+  const intro = (over: Partial<ErbeState> = {}) => base({ step: 'intro', turn: null, q: null, warm: null, ...over });
+
+  it('asks the players of the stage: everybody in a warm-up, the two of a Kopf an Kopf', () => {
+    expect(canReady(intro(), 'a')).toBe(true);
+    expect(canReady(intro({ out: ['a'] }), 'a')).toBe(false);
+    expect(canReady(intro(), 'stranger')).toBe(false);
+    const k = intro({ phase: 'kopf', kopf: kopf() });
+    expect(canReady(k, 'a')).toBe(true);
+    expect(canReady(k, 'c')).toBe(false);
+    expect(missingReady(k)).toEqual(['a', 'b']);
+  });
+  it('is done once pressed, and never outside an intro or after the end', () => {
+    expect(canReady(intro({ ready: ['a'] }), 'a')).toBe(false);
+    expect(missingReady(intro({ ready: ['a', 'c'] }))).toEqual(['b', 'd']);
+    expect(canReady(base({ step: 'ask' }), 'a')).toBe(false);
+    expect(canReady(intro({ phase: 'done' }), 'a')).toBe(false);
+    expect(canReady(null, 'a')).toBe(false);
+    // An old state without the list reads as empty.
+    expect(missingReady(intro({ ready: undefined as never }))).toEqual(['a', 'b', 'c', 'd']);
+  });
+  it('Enter, the numpad Enter and Space press it; other keys, and a player who is ready, do not', () => {
+    const s = intro();
+    for (const code of ['Enter', 'NumpadEnter', 'Space']) expect(keyAction(s, 'a', code)).toEqual({ k: 'ready' });
+    expect(keyAction(s, 'a', 'Digit1')).toBeNull();
+    expect(keyAction(s, 'a', 'KeyA')).toBeNull();
+    expect(keyAction(intro({ ready: ['a'] }), 'a', 'Enter')).toBeNull();
+    expect(keyAction(s, 'stranger', 'Enter')).toBeNull();
+    expect(keyAction(base({ step: 'ask' }), 'a', 'Enter')).toBeNull();
+    // The digit keys of the stage are not there yet during an intro.
+    expect(keyAction(intro({ phase: 'jahre' }), 'a', 'Digit1')).toBeNull();
+  });
+  it('no countdown is needed: the intro is not an asking step, so the typing and the clock logic leave it alone', () => {
+    expect(typingNow(intro(), 'a')).toBe(false);
+    expect(screenOf(intro())).toBe('intro');
   });
 });

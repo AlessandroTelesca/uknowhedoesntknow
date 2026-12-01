@@ -13,6 +13,22 @@
 .er-lead { font: 500 11px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
 .er-pick { font-weight: 600; color: var(--fg); }
 .er-rule { max-width: 34em; }
+/* Rule text of an intro: a short list, left-aligned (centred bullets are hard to read), one idea per line. */
+.er-rules { list-style: none; margin: 0; padding: 0; width: 100%; max-width: 40em; display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.er-rules li { position: relative; padding-left: 16px; font-size: 14px; line-height: 1.45; color: var(--fg2); }
+.er-rules li::before { content: ""; position: absolute; left: 2px; top: .62em; width: 6px; height: 6px; background: var(--amber); }
+/* Who is ready for the stage: one chip per player, a tick once they pressed "Bereit" (Enter or Space). */
+.er-ready { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
+.er-ready li { display: flex; align-items: baseline; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-left: 3px solid var(--c, var(--line)); background: #0b1019; font: 600 13px/1.2 var(--font-body); color: var(--muted); }
+.er-ready li.ok { color: var(--fg); border-color: rgba(155, 255, 122, .5); border-left-color: var(--c, #9bff7a); }
+.er-ready .er-tick { font: 800 13px/1 var(--font-mono); color: var(--muted); }
+.er-ready li.ok .er-tick { color: #9bff7a; }
+/* Up to eight players: smaller chips so they stay on two rows. */
+.er-ready.dense { gap: 4px; }
+.er-ready.dense li { padding: 3px 7px; font-size: 12px; }
+.er-ready-note { text-align: center; }
+/* "Bereit" is the primary action of an intro; once pressed it stays visible as a quiet confirmation. */
+.er-ready-btn.done:disabled { opacity: 1; background: transparent; color: #9bff7a; border-color: rgba(155, 255, 122, .5); cursor: default; }
 .er-question { font-size: 2rem; max-width: 24em; }
 .er-name { font: 800 1.15rem/1 var(--font-display); letter-spacing: .02em; }
 .er-last { font-size: 12.5px; color: var(--muted); max-width: 40em; }
@@ -152,6 +168,7 @@
   .er-host { right: 8px; bottom: 8px; width: calc((100vw - 16px) / var(--ui)); }
   .er-nine, .er-tiles, .er-counts, .er-opps-many { grid-template-columns: repeat(2, 1fr); }
   .er-question { font-size: 1.5rem; }
+  .er-rules li { font-size: 13px; line-height: 1.4; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -216,3 +233,7 @@ body.benching .er-bar { width: min(760px, calc((100vw - 16px) / var(--ui) - var(
   body.benching.er-many .er-sub { font-size: 12.5px; min-height: 0; }
   body.wi-dialog.benching.er-many .er-host { left: 16px; bottom: 58px; width: 250px; max-height: none; }
 }
+
+/* Benchmark layout: the bar is narrower and the docked panel leaves less height, so the rule list is a little tighter. */
+body.benching .er-rules { gap: 4px; }
+body.benching .er-rules li { font-size: 13px; line-height: 1.38; }

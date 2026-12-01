@@ -138,6 +138,9 @@ per Sprachausgabe durch die Show führt. Seine Lautstärke ist der Regler „Dur
 Die Punkte sind Geld: jeder hat sein **Erbe**. Das Geld entscheidet, wer wie lange im Spiel bleibt; wer am Ende übrig
 ist, gewinnt.
 
+- **Bereit:** vor jeder Runde (auch vor jedem Kopf an Kopf) erklärt der Bildschirm die Regeln, und es geht erst los, wenn alle, die
+  mitspielen, auf „Bereit“ (<kbd>Enter</kbd> oder <kbd>Leertaste</kbd>) gedrückt haben. Bots drücken von selbst. Wer nicht warten will,
+  kann als Host mit „Ohne Warten starten“ beginnen.
 - **Aufwärmrunden:** vier Stück, jede mit eigenen Fragen: „Aus Fehlern lernt man“, „1, 2, 3 … das ist es!“,
   „Die Jahreszahlen“ und „Der Stromschlag“. Antwort tippen und <kbd>Enter</kbd>; Antworten, Felder und Gegner lassen sich
   auch mit den Zahlen <kbd>1</kbd> bis <kbd>9</kbd> wählen.

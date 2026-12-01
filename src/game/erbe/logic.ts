@@ -8,7 +8,7 @@ import { duellIntent, duellRedraw, duellTick, startDuell } from './rounds/duell'
 import { kopfBegin, kopfAfter, kopfAbandon, kopfIntent, kopfRedraw, kopfTick, startKopf } from './rounds/kopf';
 import { triellAfter, triellIntent, triellRedraw, triellRemove, triellTick, startTriell } from './rounds/triell';
 import { challenge, goRisk, riskIntent, riskTick, warmIntent, warmRedraw, warmTick, warmTurn } from './rounds/warm';
-import { USED_KEEP, WARM, type ErbeState, type Game, type Intent, type Reveal, type WarmGame } from './types';
+import { mustReady, USED_KEEP, WARM, type ErbeState, type Game, type Intent, type Reveal, type WarmGame } from './types';
 
 /** Kinds whose items have a question text `q`: the same text may sit in more than one of them. */
 const QUESTION_KINDS = ['schlag', 'triell', 'hundert'] as const;
@@ -59,6 +59,7 @@ export class ErbeHost {
       scores: Object.fromEntries(order.map((m) => [m.id, 0])),
       turn: null,
       deadline: null,
+      ready: [],
       risk: null,
       cut: null,
       q: null,
@@ -82,7 +83,6 @@ export class ErbeHost {
     }
     this.say('welcome');
     this.nextWarm(now);
-    if (this.s.deadline !== null) this.s.deadline += ERBE.welcomeMs;
   }
 
   /**
@@ -95,6 +95,7 @@ export class ErbeHost {
     const h = new ErbeHost([], bank, now);
     const s = structuredClone(state);
     s.undo ??= 0;
+    s.ready ??= [];
     // A deadline keeps the time that was left on it, whatever the two clocks read (the old host's clock may be ahead or behind).
     const shift = now - old.now;
     if (s.deadline !== null) s.deadline = Math.max(s.deadline + shift, now + ERBE.takeoverMs);
@@ -274,14 +275,42 @@ export class ErbeHost {
     return false;
   }
 
+  // ---------- the intro: "Bereit" ----------
+
+  /** Who must press "Bereit" in this intro and is in the room (an absent player never blocks the others). */
+  readyNeeded(): string[] {
+    const here = this.present;
+    return mustReady(this.s).filter((p) => !here || here.has(p));
+  }
+
+  /** Everybody who has to is ready (also true when nobody is left to wait for). */
+  allReady(): boolean {
+    return this.readyNeeded().every((p) => this.s.ready.includes(p));
+  }
+
+  /** The intro is over: the first turn of the stage. */
+  private beginStage(now: number): void {
+    switch (this.s.phase) {
+      case 'kopf':
+        return kopfBegin(this, now);
+      case 'triell':
+        return startTriell(this, now);
+      case 'duell':
+        return startDuell(this, now);
+      default:
+        return warmTurn(this, now);
+    }
+  }
+
   // ---------- stage order ----------
 
-  /** A stage is announced; it starts when the intro is over (see `tick`). */
+  /** A stage is announced; it starts when everybody who plays it is ready and `introMinMs` have passed (see `tick`, `intent`). */
   enterStage(game: Exclude<Game, 'kopf'>, now: number): void {
     const s = this.s;
     s.phase = game;
     s.step = 'intro';
-    s.deadline = now + ERBE.introMs;
+    s.deadline = now + ERBE.introMinMs;
+    s.ready = [];
     s.turn = null;
     s.q = null;
     s.reveal = null;
@@ -372,6 +401,19 @@ export class ErbeHost {
       this.finish(now, this.leader());
       return true;
     }
+    if (s.step === 'intro') {
+      // "Bereit" counts once, only from those who play the stage; the host may also start it without the others.
+      if (i.a === 'ready' && mustReady(s).includes(from) && !s.ready.includes(from)) {
+        s.ready.push(from);
+        this.tick(now);
+        return true;
+      }
+      if (i.a === 'start' && isHost) {
+        this.beginStage(now);
+        return true;
+      }
+      return t;
+    }
     if (s.step !== 'ask' || !this.active().includes(from)) return t;
     let r = false;
     switch (s.phase) {
@@ -402,20 +444,8 @@ export class ErbeHost {
     const s = this.s;
     if (s.phase === 'done') return false;
     if (s.step === 'intro') {
-      if (s.deadline === null || now < s.deadline) return false;
-      switch (s.phase) {
-        case 'kopf':
-          kopfBegin(this, now);
-          break;
-        case 'triell':
-          startTriell(this, now);
-          break;
-        case 'duell':
-          startDuell(this, now);
-          break;
-        default:
-          warmTurn(this, now);
-      }
+      if ((s.deadline !== null && now < s.deadline) || !this.allReady()) return false;
+      this.beginStage(now);
       return true;
     }
     if (s.step === 'reveal') {
@@ -529,6 +559,7 @@ export class ErbeHost {
     const wasTurn = s.turn === id;
     s.players = s.players.filter((p) => p !== id);
     s.out = s.out.filter((p) => p !== id);
+    s.ready = s.ready.filter((p) => p !== id);
     delete s.scores[id];
     if (s.warm) {
       delete s.warm.errors[id];
@@ -551,12 +582,16 @@ export class ErbeHost {
         break;
       case 'triell':
         if (s.triell) triellRemove(this, id, succ, wasTurn, now);
+        // Still in the intro (no Triell yet) and only two are left: on to the Duell, as after a cut (`post`), not a Triell for two.
+        else if (s.step === 'intro') this.post(now);
         break;
       case 'cut':
         break;
       default:
         if (s.step === 'ask' && wasTurn) warmTurn(this, now);
     }
+    // The one they were waiting for is gone: the intro may start now.
+    if (s.step === 'intro') this.tick(now);
     return true;
   }
 }

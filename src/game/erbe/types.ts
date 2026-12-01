@@ -165,8 +165,10 @@ export interface ErbeState {
   scores: Record<string, number>;
   /** Who has to act (answer, pick, or whose clock runs); null if nobody. */
   turn: string | null;
-  /** Host ms the current wait ends; null if none (Kopf an Kopf and Duell run on their clocks). */
+  /** Host ms the current wait ends; null if none (Kopf an Kopf and Duell run on their clocks). In an intro: the earliest start (see `ready`). */
   deadline: number | null;
+  /** Intro only: who pressed "Bereit" (cleared whenever an intro starts). The stage starts once everyone in `mustReady` is in here and `deadline` has passed. */
+  ready: string[];
   /** The player at risk (set when it is triggered, until the Kopf an Kopf starts). */
   risk: string | null;
   /** The eliminated player of the shown `cut`. */
@@ -190,6 +192,17 @@ export interface ErbeState {
   sayN: number;
 }
 
+/**
+ * Who has to press "Bereit" in the intro of this state: the players of the stage being introduced (the two of a Kopf an Kopf,
+ * else everybody still in: the three of the Triell, the two of the Duell, all of a warm-up). Pure on the public state, so the
+ * screen and the bots ask the same thing as the host; the host additionally leaves out players who are not in the room.
+ */
+export function mustReady(s: ErbeState): string[] {
+  const k = s.phase === 'kopf' ? s.kopf : null;
+  const who = k ? [k.first, k.second] : s.players;
+  return who.filter((p) => s.players.includes(p) && !s.out.includes(p));
+}
+
 // ---------- intents ----------
 
 export type Intent =
@@ -206,6 +219,10 @@ export type Intent =
   | { a: 'jolly' }
   /** Kopf an Kopf: give up the word on screen (costs `ERBE.kopfPassMs`), a new one comes. */
   | { a: 'pass' }
+  /** Intro: "Bereit", the player is ready to start the stage. */
+  | { a: 'ready' }
+  /** Host only, intro: start the stage now without waiting for the others. */
+  | { a: 'start' }
   /** Host only: end the game. */
   | { a: 'end' };
 
@@ -235,6 +252,8 @@ export function parseIntent(v: unknown): Intent | null {
       return typeof o.id === 'string' && o.id.length > 0 && o.id.length <= 64 ? { a: 'opponent', id: o.id } : null;
     case 'jolly':
     case 'pass':
+    case 'ready':
+    case 'start':
     case 'end':
       return { a: o.a };
     default:
@@ -312,6 +331,7 @@ export function parseState(v: unknown): (ErbeState & { sentAt: number }) | null 
   if (!isStrs(v.players, NET.maxSeats) || !isStrs(v.out, NET.maxSeats) || !isStrRec(v.names) || !isNumRec(v.scores)) return null;
   if (!orNull(v.turn, strOrNull) || !orNull(v.deadline, isNum) || !orNull(v.risk, strOrNull) || !orNull(v.cut, strOrNull) || !orNull(v.winner, strOrNull)) return null;
   if (!orNull(v.q, isQ) || !orNull(v.reveal, isReveal) || !orNull(v.warm, isWarm) || !orNull(v.kopf, isKopf) || !orNull(v.triell, isTriell) || !orNull(v.duell, isDuell)) return null;
+  if (v.ready !== undefined && !isStrs(v.ready, NET.maxSeats)) return null;
   if (!isStrs(v.warmLeft, 4) || !isStrs(v.used, USED_MAX) || typeof v.triellDone !== 'boolean') return null;
   if (!Array.isArray(v.says) || v.says.length > 64 || !v.says.every(isSay)) return null;
   return v as unknown as ErbeState & { sentAt: number };

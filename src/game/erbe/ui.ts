@@ -6,7 +6,7 @@ import { stepKey } from '../undo';
 import './erbe.css';
 import { formatEuro } from './lines';
 import { Presenter } from './presenter';
-import type { ErbeState, Kopf, Phase } from './types';
+import { mustReady, type ErbeState, type Kopf, type Phase } from './types';
 
 // ---------------------------------------------------------------------------------------------
 // Pure helpers (no DOM): what is shown for a state, clocks, keys. Tested in tests/erbe-ui.test.ts.
@@ -162,6 +162,7 @@ export function cluePoints(clues: number): number | null {
 }
 
 export type ErbeAction =
+  | { k: 'ready' }
   | { k: 'pick'; i: number }
   | { k: 'tile'; i: number }
   | { k: 'count'; n: 2 | 3 | 4 }
@@ -173,8 +174,22 @@ export function digitOf(code: string): number | null {
   return m ? Number(m[1]) : null;
 }
 
+/** Enter and Space press "Bereit" (see `canReady`). */
+export const READY_CODES: readonly string[] = ['Enter', 'NumpadEnter', 'Space'];
+
+/** Whether `me` still has to press "Bereit": it is an intro, they play the stage and have not pressed yet. */
+export function canReady(s: ErbeState | null, me: string): boolean {
+  return !!s && s.phase !== 'done' && s.step === 'intro' && mustReady(s).includes(me) && !(s.ready ?? []).includes(me);
+}
+
+/** The players of an intro who are not ready yet, in the order of `mustReady` (table order). */
+export function missingReady(s: ErbeState): string[] {
+  return mustReady(s).filter((p) => !(s.ready ?? []).includes(p));
+}
+
 /** What a key press (a `KeyboardEvent.code`) means for `me` in this state; null = ignore it. */
 export function keyAction(s: ErbeState | null, me: string, code: string): ErbeAction | null {
+  if (canReady(s, me) && READY_CODES.includes(code)) return { k: 'ready' };
   if (!s || s.step !== 'ask' || !s.players.includes(me) || s.out.includes(me)) return null;
   const d = digitOf(code);
   if (d === null || s.turn !== me) return null;
@@ -262,14 +277,59 @@ export function joinNames(names: string[]): string {
   return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} und ${names.at(-1)}`;
 }
 
-const RULES: Partial<Record<Phase, string>> = {
-  fehler: 'In der Redewendung steckt ein falsches Wort. Tippe das richtige Wort ein.',
-  hinweise: `Zu einem Thema erscheinen nach und nach bis zu drei Hinweise. Je früher du es errätst, desto mehr gibt es: ${ERBE.hinweisePoints.map(euro).join(', ')}.`,
-  jahre: 'Wann ist es passiert? Wähle aus vier Jahreszahlen die richtige.',
-  schlag: 'Neun Antworten, eine davon ist die richtige. Genau die willst du nicht erwischen: Sie gibt den Stromschlag.',
-  kopf: `Ein Begriff wird gesucht, alle ${Math.round(ERBE.kopfLetterMs / 1000)} Sekunden erscheint ein weiterer Buchstabe. Es läuft immer die Uhr des Spielers, der am Zug ist. Wer ein Wort nicht kennt, kann passen (−${Math.round(ERBE.kopfPassMs / 1000)} Sekunden). Wer beginnt, bekommt ${Math.round(ERBE.kopfStarterBonusMs / 1000)} Sekunden extra.`,
-  triell: 'Wähle ein Thema. Jede Frage hat vier Antworten, wer danebenliegt, gibt die Frage weiter.',
-  duell: `Eine gemeinsame Uhr läuft ${Math.round(ERBE.duellClockMs / 1000)} Sekunden. Wer richtig antwortet, bleibt dran, bei einer falschen Antwort darf der Gegner kontern. Der Führende hat einen Joker.`,
+/** Whole seconds of a time in ms, for the rule texts. */
+const sec = (ms: number): number => Math.round(ms / 1000);
+
+/** A count at the start of a sentence: "Zwei" for 2 (the rules are two errors), else the digits. */
+const count = (n: number): string => (n === 2 ? 'Zwei' : String(n));
+
+/**
+ * What a stage is about, shown on its intro screen: what you see, what you do and how, how long you have, what earns money
+ * and what puts you at risk. Numbers come from `ERBE`, so a rule change in the config cannot leave a stale text behind.
+ */
+const RULES: Partial<Record<Phase, string[]>> = {
+  fehler: [
+    'Reihum bekommt ihr einen bekannten Titel oder eine Redewendung, in der ein Wort ausgetauscht wurde.',
+    `Wenn du dran bist, tippst du das richtige Wort ein und sendest es mit der Eingabetaste. Du hast ${sec(ERBE.fehlerAnswerMs)} Sekunden, dazu kommt etwas Zeit zum Lesen.`,
+    `Richtig bringt ${euro(ERBE.fehlerPoints)}. Falsch oder zu langsam ist ein Fehler.`,
+    `${count(ERBE.fehlerErrors)} Fehler, und du bist in Gefahr: Du suchst dir einen Gegner für den Kopf an Kopf aus.`,
+  ],
+  hinweise: [
+    `Zu einem Thema erscheinen nacheinander bis zu drei Hinweise: der erste sofort, der zweite nach ${sec(ERBE.hinweiseClueMs)}, der dritte nach ${sec(2 * ERBE.hinweiseClueMs)} Sekunden.`,
+    `Wer dran ist, tippt die Lösung ein und sendet sie mit der Eingabetaste. Du hast insgesamt ${sec(ERBE.hinweiseAnswerMs)} Sekunden ab dem ersten Hinweis.`,
+    `Je früher du richtig liegst, desto mehr bekommst du: ${ERBE.hinweisePoints.map(euro).join(', ')}.`,
+    `${count(ERBE.hinweiseWrongRow)}mal hintereinander falsch (bei deinen eigenen Zügen), und du bist in Gefahr.`,
+  ],
+  jahre: [
+    `Zu einem Ereignis stehen vier Jahreszahlen zur Wahl, sie liegen höchstens ${ERBE.jahreSpread} Jahre auseinander.`,
+    `Wer dran ist, klickt das richtige Jahr an oder drückt die Taste 1 bis 4. Du hast ${sec(ERBE.jahreAnswerMs)} Sekunden, dazu kommt etwas Zeit zum Lesen.`,
+    `Richtig bringt ${euro(ERBE.jahrePoints)}. Falsch oder zu langsam ist ein Fehler.`,
+    `${count(ERBE.jahreErrors)} Fehler, und du bist in Gefahr: Du suchst dir einen Gegner für den Kopf an Kopf aus.`,
+  ],
+  schlag: [
+    'Eine Frage, neun Antworten, und nur eine ist richtig. Genau die willst du nicht erwischen: Sie gibt den Stromschlag.',
+    `Reihum wählt jeder eine Antwort, per Klick oder mit der Taste 1 bis 9, ${sec(ERBE.schlagPickMs)} Sekunden pro Wahl. Schon gewählte Antworten sind weg.`,
+    'Wer die Antwort kennt, weiß also, was er meiden muss. Geld gibt es hier nicht.',
+    'Wer die richtige Antwort wählt, ist in Gefahr und muss in den Kopf an Kopf.',
+  ],
+  kopf: [
+    `Zwei Spieler, jeder mit einer Schachuhr von ${sec(ERBE.kopfClockMs)} Sekunden. Es läuft immer nur die Uhr dessen, der gerade ein Wort sucht. Wer beginnt, bekommt ${sec(ERBE.kopfStarterBonusMs)} Sekunden extra.`,
+    `Du siehst eine Erklärung und ein Wort aus Strichen. Der erste Buchstabe steht da, alle ${sec(ERBE.kopfLetterMs)} Sekunden kommt ein weiterer dazu. Tippe das Wort ein, du darfst beliebig oft raten.`,
+    `Richtig: Die Uhr des Gegners läuft, und er bekommt ein neues Wort. Kennst du ein Wort nicht, drückst du Tab oder „Passen“: neues Wort, ${sec(ERBE.kopfPassMs)} Sekunden weniger.`,
+    `Wem die Zeit ausgeht, verliert. Der Sieger bekommt die Hälfte vom Erbe des Verlierers plus ${euro(ERBE.kopfBonus)}.`,
+  ],
+  triell: [
+    `Die letzten drei spielen um sechs Felder: fünf Themen mit ${euro(ERBE.triellValues[0])} bis ${euro(ERBE.triellValues[ERBE.triellValues.length - 1])} und eine Überraschung. Wer das niedrigste Erbe hat, wählt zuerst.`,
+    `Wähle ein Feld per Klick oder mit der Taste 1 bis 6 (${sec(ERBE.triellPickMs)} Sekunden). Dann kommt eine Frage mit vier Antworten, ${sec(ERBE.triellAnswerMs)} Sekunden zum Antworten, Taste 1 bis 4.`,
+    'Richtig: Du bekommst den Wert des Feldes und wählst das nächste. Falsch oder zu langsam: Die Frage geht reihum weiter, und der Nächste kann das Geld holen.',
+    `Die Überraschung wählst du allein: 2, 3 oder 4 Antworten für ${euro(ERBE.triellImprevisto[2])}, ${euro(ERBE.triellImprevisto[3])} oder ${euro(ERBE.triellImprevisto[4])}. Liegst du daneben, bekommen die anderen das Geld. Am Ende scheidet aus, wer das wenigste Erbe hat.`,
+  ],
+  duell: [
+    `Die letzten zwei, eine gemeinsame Uhr, die ${sec(ERBE.duellClockMs)} Sekunden läuft und nie stoppt. Niemand sieht, wie viel Zeit noch bleibt.`,
+    `Wer am Zug ist, tippt die Antwort ein (${sec(ERBE.duellAnswerMs)} Sekunden pro Frage, dazu kommt etwas Zeit zum Lesen). Richtig: Du bleibst dran und bekommst die nächste Frage.`,
+    'Falsch oder zu langsam: Der Gegner darf dieselbe Frage kontern. Weiß er sie, hat er jetzt den Zug, sonst geht es mit einer neuen Frage bei dir weiter.',
+    'Wer am Zug ist, wenn die Uhr abläuft, gewinnt das ganze Spiel, egal wie viel Geld er hat. Wer vorne liegt, beginnt und hat einmal einen Joker, um eine Frage zu überspringen.',
+  ],
 };
 
 /** With more players than this the Erbe column and the opponent choice use compact layouts. */
@@ -278,8 +338,22 @@ const DENSE_ABOVE = 4;
 /** Added to the Kopf an Kopf rule while more than four players are in. */
 export const KO_RULE = 'Wem die Zeit ausgeht, scheidet aus; es geht kein Geld über den Tisch.';
 
+/** The Kopf an Kopf that breaks a tie for the lowest Erbe: shorter clocks, the loser is out. */
+export const TIE_RULE = 'Gleichstand beim niedrigsten Erbe: Wem die Zeit ausgeht, scheidet aus.';
+
+/** The lines of the rule text of a stage (a bullet list on the intro screen); the Kopf an Kopf has its own ending per kind. */
+export function ruleLines(phase: Phase, kopf: Kopf['kind'] = 'warm'): string[] {
+  const lines = [...(RULES[phase] ?? [])];
+  if (phase !== 'kopf' || kopf === 'warm') return lines;
+  if (kopf === 'ko') return [...lines.slice(0, -1), KO_RULE];
+  // Tiebreak: the clock is shorter, and the loser is out.
+  lines[0] = lines[0].replace(`${sec(ERBE.kopfClockMs)} Sekunden`, `${sec(ERBE.kopfTieClockMs)} Sekunden`);
+  return [...lines.slice(0, -1), TIE_RULE];
+}
+
+/** The rule text of a stage as one paragraph. */
 export function ruleText(phase: Phase): string {
-  return RULES[phase] ?? '';
+  return ruleLines(phase).join(' ');
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -303,6 +377,8 @@ export interface ErbeGameView {
   opponent(id: string): void;
   jolly(): void;
   pass(): void;
+  ready(): void;
+  startNow(): void;
   endGame(): void;
 }
 
@@ -361,6 +437,8 @@ export class ErbeUi implements GameUi {
   private readonly jollyBtn: HTMLButtonElement;
   private readonly jollyNote = el('span', 'note', 'Dein Joker: gleich, bei der nächsten neuen Frage.');
   private readonly passBtn = el('button', 'btn small', '');
+  private readonly readyBtn = el('button', 'btn big er-ready-btn', '');
+  private readonly startBtn = el('button', 'btn small ghost er-start', 'Ohne Warten starten');
   private readonly typeNote = el('span', 'note');
   private readonly endBtn = el('button', 'btn small ghost danger er-end', 'Spiel beenden');
   private readonly board = el('aside', 'wi-board er-board');
@@ -409,6 +487,8 @@ export class ErbeUi implements GameUi {
 
     this.jollyBtn = this.btn('Joker einsetzen', () => this.game.jolly(), 'big');
     this.passBtn.type = 'button';
+    this.readyBtn.type = 'button';
+    this.startBtn.type = 'button';
     this.endBtn.type = 'button';
     this.buildFoot();
     this.input.type = 'text';
@@ -575,6 +655,8 @@ export class ErbeUi implements GameUi {
         return this.game.count(a.n);
       case 'opponent':
         return this.game.opponent(a.id);
+      case 'ready':
+        return this.game.ready();
     }
   }
 
@@ -582,6 +664,8 @@ export class ErbeUi implements GameUi {
     if (e.repeat || !this.visible || isTyping(e) || e.ctrlKey || e.altKey || e.metaKey) return;
     const a = keyAction(this.game.state, this.me(), e.code);
     if (!a) return;
+    // Enter and Space also press a focused button: leave them to the Esc menu while it is open.
+    if (a.k === 'ready' && e.target instanceof Element && e.target.closest('.pause')) return;
     e.preventDefault();
     this.act(a);
   }
@@ -727,6 +811,14 @@ export class ErbeUi implements GameUi {
     const want: HTMLElement[] = [];
     if (canJolly(s, me)) want.push(this.jollyBtn);
     else if (s.phase === 'duell' && s.step === 'ask' && s.duell?.jolly === me) want.push(this.jollyNote);
+    if (s.step === 'intro' && mustReady(s).includes(me)) {
+      const ready = !canReady(s, me);
+      this.readyBtn.textContent = ready ? 'Bereit ✓' : 'Bereit [Enter]';
+      this.readyBtn.disabled = ready;
+      this.readyBtn.classList.toggle('done', ready);
+      want.push(this.readyBtn);
+    }
+    if (s.step === 'intro' && this.game.isHost() && missingReady(s).length > 0) want.push(this.startBtn);
     if (canPass(s, me)) {
       this.passBtn.textContent = `Passen (−${Math.round(ERBE.kopfPassMs / 1000)} s)`;
       want.push(this.passBtn);
@@ -749,6 +841,18 @@ export class ErbeUi implements GameUi {
     this.passBtn.addEventListener('click', () => this.pass());
     // The mouse must not take the focus (and the cursor) out of the answer box.
     this.passBtn.addEventListener('mousedown', (e) => e.preventDefault());
+    // Same for the intro buttons: a clicked button keeps the focus, and a later Space would press it again.
+    this.readyBtn.addEventListener('mousedown', (e) => e.preventDefault());
+    this.startBtn.addEventListener('mousedown', (e) => e.preventDefault());
+    this.readyBtn.addEventListener('click', () => {
+      this.prime();
+      this.game.ready();
+    });
+    this.startBtn.title = 'Der Host startet die Runde, auch wenn noch nicht alle bereit sind';
+    this.startBtn.addEventListener('click', () => {
+      this.prime();
+      this.game.startNow();
+    });
     this.endBtn.addEventListener('click', () => {
       if (this.endAsk) {
         this.endAsk = 0;
@@ -813,9 +917,40 @@ export class ErbeUi implements GameUi {
 
   private intro(s: ErbeState): HTMLElement[] {
     const out: HTMLElement[] = [el('strong', 'er-big', stageTitle(s))];
-    const rule = ruleText(s.phase);
-    if (rule) out.push(el('p', 'note er-rule', rule));
+    const rule = this.rules(s.phase);
+    if (rule) out.push(rule);
+    out.push(...this.readyBlock(s));
     return out;
+  }
+
+  /** The rule text of a stage as a short list; null if the stage has none. */
+  private rules(phase: Phase, kopf: Kopf['kind'] = 'warm'): HTMLElement | null {
+    const lines = ruleLines(phase, kopf);
+    if (!lines.length) return null;
+    const ul = el('ul', 'er-rules');
+    for (const l of lines) ul.append(el('li', '', l));
+    return ul;
+  }
+
+  /**
+   * Who is ready for the stage and who is still missing, by name (the buttons are in the foot, see renderFoot). No countdown:
+   * the stage starts when everybody pressed "Bereit", not after a time.
+   */
+  private readyBlock(s: ErbeState): HTMLElement[] {
+    const need = mustReady(s);
+    if (!need.length) return [];
+    const ready = s.ready ?? [];
+    const row = el('ul', need.length > DENSE_ABOVE ? 'er-ready dense' : 'er-ready');
+    for (const id of need) {
+      const ok = ready.includes(id);
+      const li = el('li', ok ? 'ok' : 'wait');
+      li.style.setProperty('--c', hex(this.seatOf(id)));
+      li.append(el('span', 'er-tick', ok ? '✓' : '…'), el('span', 'er-rname', id === this.me() ? `${this.nameOf(id)} (du)` : this.nameOf(id)));
+      row.append(li);
+    }
+    const missing = missingReady(s);
+    const line = missing.length === 0 ? 'Alle sind bereit, es geht gleich los.' : missing.length <= 3 ? `Warte auf ${joinNames(missing.map((p) => this.nameOf(p)))} …` : `${need.length - missing.length} von ${need.length} sind bereit.`;
+    return [row, el('span', 'note er-ready-note', line)];
   }
 
   /** Names of the two in a duel, with colours. */
@@ -1008,7 +1143,9 @@ export class ErbeUi implements GameUi {
     clocks.append(this.clockBox(s, k.first), this.clockBox(s, k.second));
     out.push(clocks);
     if (s.step === 'intro') {
-      out.push(el('p', 'note er-rule', k.kind === 'ko' ? `${ruleText('kopf')} ${KO_RULE}` : ruleText('kopf')));
+      const rule = this.rules('kopf', k.kind);
+      if (rule) out.push(rule);
+      out.push(...this.readyBlock(s));
       return out;
     }
     if (q) {

@@ -26,7 +26,8 @@ export function startKopf(h: ErbeHost, kind: 'warm' | 'ko' | 'tie', a: string, b
   const clock = kind === 'tie' ? ERBE.kopfTieClockMs : ERBE.kopfClockMs;
   s.phase = 'kopf';
   s.step = 'intro';
-  s.deadline = now + ERBE.kopfIntroMs;
+  s.deadline = now + ERBE.introMinMs;
+  s.ready = [];
   s.turn = null;
   s.q = null;
   s.reveal = null;

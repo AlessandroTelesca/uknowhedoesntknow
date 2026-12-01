@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { ERBE, UNDO } from '../src/config';
 import { normalize, swapped } from '../src/game/erbe/answer';
 import { ErbeHost, parseIntent, parseState, USED_MAX, type ErbeState, type Intent } from '../src/game/erbe/logic';
-import { maskOf } from '../src/game/erbe/rounds/kopf';
-import { USED_KEEP } from '../src/game/erbe/types';
+import { maskOf, startKopf } from '../src/game/erbe/rounds/kopf';
+import { mustReady, USED_KEEP } from '../src/game/erbe/types';
 import { bankFrom, type Bank } from '../src/words/erbe/bank';
 import { fixtureBank, rawFiles, without, word } from './fixtures/erbe';
 
@@ -47,12 +47,18 @@ function rightIdx(h: ErbeHost): number {
 
 const wrongIdx = (h: ErbeHost): number => h.s.q!.opts.findIndex((_, k) => k !== rightIdx(h) && !h.s.q!.tried.includes(k));
 
-/** Advance time to the next deadline (or a second) until `pred` holds. */
+/** Everybody who plays the stage of the intro presses "Bereit" (the last one starts it once the minimum time has passed). */
+function readyAll(h: ErbeHost, now: number): void {
+  for (const p of mustReady(h.s)) if (h.s.step === 'intro') act(h, p, { a: 'ready' }, now);
+}
+
+/** Advance time to the next deadline (or a second) until `pred` holds; an intro on the way is readied up. */
 function wait(h: ErbeHost, now: number, pred: (s: ErbeState) => boolean, max = 5000): number {
   for (let k = 0; k < max; k++) {
     if (pred(h.s)) return now;
     now = Math.max(now + 1, h.s.deadline ?? now + 1000);
     h.tick(now);
+    readyAll(h, now);
   }
   throw new Error(`never reached (phase ${h.s.phase}, step ${h.s.step})`);
 }
@@ -123,6 +129,7 @@ function drive(h: ErbeHost, now: number, pol: Pol = {}, seen = { phases: new Set
     const big = s.phase === 'kopf' || s.phase === 'duell';
     now = Math.max(now + 1, big && s.step === 'ask' ? now + 1000 : (s.deadline ?? now + 1000));
     h.tick(now);
+    readyAll(h, now);
   }
   throw new Error(`game did not end (phase ${h.s.phase}/${h.s.step})`);
 }
@@ -1384,6 +1391,7 @@ describe('Erbe: nothing leaks', () => {
       }
       now = Math.max(now + 1, s.deadline ?? now + 1000);
       h.tick(now);
+      readyAll(h, now);
       if (s.phase === 'kopf' && st(h).phase === 'cut') break;
     }
     expect(new Set(seen).size).toBeGreaterThan(2);
@@ -1435,6 +1443,7 @@ describe('Erbe: presenter stream', () => {
       else {
         now = Math.max(now + 1, s.deadline ?? now + 1000);
         h.tick(now);
+        readyAll(h, now);
       }
       if (s.phase === 'risk' || s.phase === 'kopf') break;
     }
@@ -1743,6 +1752,7 @@ describe('Erbe: host takeover (fromState)', () => {
       if (changed) continue;
       now = Math.max(now + 1, s.step === 'ask' && (s.phase === 'kopf' || s.phase === 'duell') ? now + 1000 : (s.deadline ?? now + 1000));
       h.tick(now);
+      readyAll(h, now);
     }
     expect(st(h).phase).toBe('done');
     expect(st(h).winner).not.toBeNull();
@@ -2353,5 +2363,293 @@ describe('Erbe: five to eight players', () => {
     const nine = { ...structuredClone(h.s), sentAt: 1 };
     nine.players = [...nine.players, 'i'];
     expect(parseState(nine)).toBeNull();
+  });
+});
+
+describe('Erbe: "Bereit" before every stage', () => {
+  const MIN = ERBE.introMinMs;
+  const ready = (h: ErbeHost, p: string, now: number) => act(h, p, { a: 'ready' }, now);
+
+  /** A host of `n` players in the intro of the Triell (3) or the Duell (2). */
+  function lateIntro(n: 2 | 3): ErbeHost {
+    const h = mk(n);
+    st(h).warmLeft = [];
+    h.nextWarm(T0);
+    return h;
+  }
+
+  it('the first intro starts with an empty list and stays an intro however long nobody presses it', () => {
+    const h = mk(3);
+    expect(st(h)).toMatchObject({ phase: 'fehler', step: 'intro', ready: [] });
+    expect(h.tick(T0 + 10 * 60_000)).toBe(false);
+    expect(st(h).step).toBe('intro');
+  });
+
+  it('accepts "ready" once from each player of the stage; strangers, repeats and the wrong step change nothing', () => {
+    const h = mk(3);
+    expect(ready(h, 'a', T0 + 10)).toBe(true);
+    expect(st(h).ready).toEqual(['a']);
+    expect(ready(h, 'a', T0 + 20)).toBe(false);
+    expect(ready(h, 'nobody', T0 + 30)).toBe(false);
+    expect(st(h).ready).toEqual(['a']);
+    // Not an intro: ignored.
+    const t = toAsk(h, T0, 'fehler');
+    st(h).ready = [];
+    expect(ready(h, 'b', t + 10)).toBe(false);
+    expect(st(h).ready).toEqual([]);
+  });
+
+  it('an eliminated player does not have to (and cannot) press it', () => {
+    const h = mk(3);
+    st(h).out = ['c'];
+    expect(ready(h, 'c', T0 + 10)).toBe(false);
+    ready(h, 'a', T0 + 10);
+    ready(h, 'b', T0 + 20);
+    expect(h.tick(T0 + MIN)).toBe(true);
+    expect(st(h).step).toBe('ask');
+  });
+
+  it('the stage starts when the last one is ready and the minimum time has passed, whichever comes later', () => {
+    const early = mk(3);
+    for (const p of ['a', 'b', 'c']) ready(early, p, T0 + 100);
+    expect(st(early).step).toBe('intro');
+    expect(early.tick(T0 + MIN - 1)).toBe(false);
+    expect(early.tick(T0 + MIN)).toBe(true);
+    expect(st(early).step).toBe('ask');
+    expect(st(early).turn).toBe(early.active()[0]);
+
+    const late = mk(3);
+    ready(late, 'a', T0 + 100);
+    ready(late, 'b', T0 + 200);
+    expect(late.tick(T0 + MIN + 5000)).toBe(false);
+    // The last "Bereit" after the minimum time starts it at once, no tick needed.
+    expect(ready(late, 'c', T0 + MIN + 6000)).toBe(true);
+    expect(st(late).step).toBe('ask');
+  });
+
+  it('a warm-up is for everybody still in: eliminated players are left out', () => {
+    const h = mk(4);
+    const t = toAsk(h, T0, 'fehler');
+    void t;
+    // Next stages after a knockout: everybody in the list has to press.
+    st(h).out = ['d'];
+    h.nextWarm(t + 100);
+    expect(st(h).step).toBe('intro');
+    expect(ready(h, 'd', t + 200)).toBe(false);
+  });
+
+  it('a Kopf an Kopf waits for its two players only, a knockout too, and the tiebreak', () => {
+    for (const kind of ['warm', 'ko', 'tie'] as const) {
+      const h = mk(4);
+      startKopf(h, kind, 'b', 'c', T0);
+      expect(st(h)).toMatchObject({ phase: 'kopf', step: 'intro', ready: [] });
+      expect(ready(h, 'a', T0 + 10)).toBe(false);
+      expect(ready(h, 'd', T0 + 10)).toBe(false);
+      ready(h, 'b', T0 + 100);
+      expect(h.tick(T0 + MIN + 100)).toBe(false);
+      ready(h, 'c', T0 + MIN + 200);
+      expect(st(h)).toMatchObject({ phase: 'kopf', step: 'ask', turn: 'b' });
+    }
+  });
+
+  it('the Triell waits for its three, the Duell for its two', () => {
+    const tri = lateIntro(3);
+    expect(st(tri)).toMatchObject({ phase: 'triell', step: 'intro' });
+    for (const p of ['a', 'b']) ready(tri, p, T0 + 10);
+    expect(tri.tick(T0 + MIN + 10)).toBe(false);
+    ready(tri, 'c', T0 + MIN + 20);
+    expect(st(tri)).toMatchObject({ phase: 'triell', step: 'ask' });
+    expect(st(tri).triell).not.toBeNull();
+
+    const duo = lateIntro(2);
+    expect(st(duo)).toMatchObject({ phase: 'duell', step: 'intro' });
+    ready(duo, 'a', T0 + 10);
+    expect(duo.tick(T0 + MIN + 10)).toBe(false);
+    ready(duo, 'b', T0 + MIN + 20);
+    expect(st(duo)).toMatchObject({ phase: 'duell', step: 'ask' });
+  });
+
+  it('a leaver of the Triell intro leaves two players: the Duell intro follows, not a Triell for two', () => {
+    const h = lateIntro(3);
+    expect(st(h)).toMatchObject({ phase: 'triell', step: 'intro' });
+    ready(h, 'a', T0 + 10);
+    expect(h.removePlayer('c', T0 + 20)).toBe(true);
+    expect(st(h)).toMatchObject({ phase: 'duell', step: 'intro', ready: [], players: ['a', 'b'] });
+    expect(st(h).triell).toBeNull();
+    ready(h, 'a', T0 + 30);
+    ready(h, 'b', T0 + MIN + 40);
+    expect(st(h)).toMatchObject({ phase: 'duell', step: 'ask' });
+    expect(st(h).duell).not.toBeNull();
+  });
+
+  it('every intro starts with an empty list', () => {
+    const h = mk(3);
+    for (const p of ['a', 'b', 'c']) ready(h, p, T0 + 10);
+    expect(st(h).ready).toHaveLength(3);
+    h.nextWarm(T0 + 5000);
+    expect(st(h)).toMatchObject({ step: 'intro', ready: [] });
+    expect(st(h).deadline).toBe(T0 + 5000 + MIN);
+    startKopf(h, 'warm', 'a', 'b', T0 + 6000);
+    ready(h, 'a', T0 + 6100);
+    startKopf(h, 'warm', 'a', 'b', T0 + 7000);
+    expect(st(h).ready).toEqual([]);
+  });
+
+  it('somebody who is not in the room never blocks the others; coming back is waited for again', () => {
+    const h = mk(3);
+    h.present = new Set(['a', 'b']);
+    ready(h, 'a', T0 + 10);
+    ready(h, 'b', T0 + 20);
+    expect(h.tick(T0 + MIN)).toBe(true);
+    expect(st(h).step).toBe('ask');
+
+    const back = mk(3);
+    back.present = new Set(['a', 'b']);
+    ready(back, 'a', T0 + 10);
+    ready(back, 'b', T0 + 20);
+    back.present = new Set(['a', 'b', 'c']);
+    expect(back.tick(T0 + MIN)).toBe(false);
+    expect(st(back).step).toBe('intro');
+  });
+
+  it('removePlayer of the one still missing starts the stage; the leaver is gone from the list', () => {
+    const h = mk(3);
+    ready(h, 'a', T0 + 10);
+    ready(h, 'c', T0 + 20);
+    expect(h.tick(T0 + MIN + 100)).toBe(false);
+    expect(h.removePlayer('b', T0 + MIN + 200)).toBe(true);
+    expect(st(h).ready).toEqual(['a', 'c']);
+    expect(st(h).step).toBe('ask');
+
+    const gone = mk(3);
+    ready(gone, 'b', T0 + 10);
+    gone.removePlayer('b', T0 + 20);
+    expect(st(gone).ready).toEqual([]);
+    expect(st(gone).step).toBe('intro');
+  });
+
+  it('a leaver of the Kopf an Kopf intro ends the duel; one who is only watching changes nothing', () => {
+    const h = mk(4);
+    startKopf(h, 'ko', 'a', 'b', T0);
+    ready(h, 'a', T0 + 10);
+    h.removePlayer('d', T0 + 20);
+    expect(st(h)).toMatchObject({ phase: 'kopf', step: 'intro' });
+    h.removePlayer('b', T0 + 30);
+    expect(st(h).kopf!.result).toMatchObject({ winner: 'a', loser: 'b' });
+  });
+
+  describe('the host starts without waiting', () => {
+    it('only the host may, only in an intro, at once and without the minimum time', () => {
+      const h = mk(3);
+      ready(h, 'a', T0 + 10);
+      expect(h.intent('b', { a: 'start' }, T0 + 20, false)).toBe(false);
+      expect(st(h).step).toBe('intro');
+      expect(h.intent('a', { a: 'start' }, T0 + 30, true)).toBe(true);
+      expect(st(h).step).toBe('ask');
+      // Not an intro any more: nothing to start.
+      expect(h.intent('a', { a: 'start' }, T0 + 40, true)).toBe(false);
+    });
+
+    it('starts the Kopf an Kopf and the Triell as well', () => {
+      const k = mk(4);
+      startKopf(k, 'warm', 'a', 'b', T0);
+      expect(k.intent('a', { a: 'start' }, T0 + 5, true)).toBe(true);
+      expect(st(k).step).toBe('ask');
+      const tri = lateIntro(3);
+      expect(tri.intent('a', { a: 'start' }, T0 + 5, true)).toBe(true);
+      expect(st(tri).triell).not.toBeNull();
+    });
+  });
+
+  it('replace: a rejoining player keeps their "Bereit"', () => {
+    const h = mk(3);
+    ready(h, 'b', T0 + 10);
+    h.replace('b', 'b2');
+    expect(st(h).ready).toEqual(['b2']);
+    expect(st(h).players).toContain('b2');
+    ready(h, 'a', T0 + 20);
+    ready(h, 'c', T0 + 30);
+    expect(h.tick(T0 + MIN)).toBe(true);
+    expect(st(h).step).toBe('ask');
+  });
+
+  it('a new host (fromState) keeps the list, waits for the rest and never starts by a timeout', () => {
+    const h = mk(3);
+    ready(h, 'a', T0 + 10);
+    ready(h, 'b', T0 + 20);
+    const copy = ErbeHost.fromState(JSON.parse(JSON.stringify(st(h))), BANK, T0 + 5000);
+    expect(st(copy).ready).toEqual(['a', 'b']);
+    expect(copy.tick(T0 + 5000 + ERBE.takeoverMs + 60_000)).toBe(false);
+    ready(copy, 'c', T0 + 70_000);
+    expect(st(copy).step).toBe('ask');
+    // A state from an older host has no list at all: treated as empty.
+    const old = JSON.parse(JSON.stringify(st(h)));
+    delete old.ready;
+    expect(st(ErbeHost.fromState(old, BANK, T0)).ready).toEqual([]);
+  });
+
+  it('a new host with everybody ready already starts after the takeover grace', () => {
+    const h = mk(3);
+    for (const p of ['a', 'b', 'c']) ready(h, p, T0 + 10);
+    const copy = ErbeHost.fromState(JSON.parse(JSON.stringify(st(h))), BANK, T0 + 100);
+    expect(copy.tick(T0 + 100 + ERBE.takeoverMs)).toBe(true);
+    expect(st(copy).step).toBe('ask');
+  });
+
+  it('is no decision for Zug zurück: readying leaves the history alone, and an undo during an intro goes to the last decision', () => {
+    const h = mk(3);
+    expect(h.canUndo).toBe(false);
+    ready(h, 'a', T0 + 10);
+    expect(h.canUndo).toBe(false);
+    // Play on until the intro of the second stage; the answers before are the history.
+    const t = drive(h, T0, { stop: (s) => s.phase !== 'fehler' && s.step === 'intro' });
+    expect(st(h).step).toBe('intro');
+    expect(h.canUndo).toBe(true);
+    expect(h.undo(t + 100)).toBe(true);
+    expect(st(h).step).toBe('ask');
+    // The game goes on from there, through every intro again, to a winner.
+    drive(h, t + 200);
+    expect(st(h).phase).toBe('done');
+  });
+
+  it('Zug zurück over an intro: the end of the game taken back brings the intro with the list it had', () => {
+    const h = mk(3);
+    ready(h, 'a', T0 + 10);
+    expect(h.intent('a', { a: 'end' }, T0 + 20, true)).toBe(true);
+    expect(st(h).phase).toBe('done');
+    expect(h.undo(T0 + 30)).toBe(true);
+    expect(st(h)).toMatchObject({ phase: 'fehler', step: 'intro', ready: ['a'] });
+    ready(h, 'b', T0 + 40);
+    ready(h, 'c', T0 + 50);
+    h.tick(T0 + MIN + 100);
+    expect(st(h).step).toBe('ask');
+  });
+
+  it('no Schaffner fine during the wait for "Bereit"', () => {
+    const h = mk(3);
+    expect(h.penalize('a', 1)).toBe(false);
+  });
+
+  it('parseIntent knows ready and start; parseState takes the list (an old state without it too)', () => {
+    expect(parseIntent({ a: 'ready' })).toEqual({ a: 'ready' });
+    expect(parseIntent({ a: 'start', extra: 1 })).toEqual({ a: 'start' });
+    const s = { ...JSON.parse(JSON.stringify(st(mk(3)))), sentAt: 1 };
+    expect(parseState(s)).not.toBeNull();
+    expect(parseState({ ...s, ready: ['a', 'b'] })).not.toBeNull();
+    expect(parseState({ ...s, ready: 'a' })).toBeNull();
+    expect(parseState({ ...s, ready: [1] })).toBeNull();
+    const old = { ...s };
+    delete (old as { ready?: unknown }).ready;
+    expect(parseState(old)).not.toBeNull();
+  });
+
+  it('eight players: the list fits the state check and the whole game still plays', () => {
+    const members = Array.from({ length: 8 }, (_, i) => ({ id: `p${i}`, seat: i, name: `Sp${i}` }));
+    const h = new ErbeHost(members, BANK, T0, 1, 5);
+    for (const m of members) ready(h, m.id, T0 + 10);
+    expect(st(h).ready).toHaveLength(8);
+    expect(parseState({ ...JSON.parse(JSON.stringify(st(h))), sentAt: 1 })).not.toBeNull();
+    h.tick(T0 + MIN);
+    expect(st(h).step).toBe('ask');
   });
 });

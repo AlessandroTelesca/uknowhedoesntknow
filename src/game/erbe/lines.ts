@@ -165,58 +165,58 @@ function makeCtx(args: Record<string, unknown> | undefined, mode: RenderMode): L
 // Variants
 // ---------------------------------------------------------------------------------------------
 
-/** Rules per game, one or two short sentences, at least four wordings each. */
+/** Rules per game, two or three sentences (spoken, so no more), at least four wordings each. The screen shows the full rule text (ui.ts). */
 export const INTRO_VARIANTS: Record<GameId, Variant[]> = {
   fehler: [
-    (c) => `${c.title('fehler')}! In jedem bekannten Satz steckt ein falsches Wort, ihr tippt das richtige. Zwei Fehler, und es wird gefährlich.`,
-    (c) => `Erste Runde: ${c.title('fehler')}. Ich lese einen berühmten Titel mit einem falschen Wort vor, und ihr findet das richtige. Zweimal daneben, und ihr seid in Gefahr.`,
-    (c) => `Allora, es geht los mit ${c.title('fehler')}! Ein Wort ist falsch, ihr tippt das richtige. Bei zwei Fehlern seid ihr in Gefahr.`,
-    () => `Aufgepasst, liebe Zuschauer: In diesen Sätzen hat sich ein Fehler eingeschlichen. Tippt das richtige Wort ein, denn zwei Fehler bringen euch in Gefahr.`,
+    (c) => `${c.title('fehler')}! In jedem bekannten Satz steckt ein falsches Wort, und ihr tippt das richtige ein. Richtig bringt Geld, aber zwei Fehler, und es wird gefährlich. Drückt auf Bereit, wenn ihr loslegen wollt.`,
+    (c) => `Erste Runde: ${c.title('fehler')}. Ich zeige einen berühmten Titel mit einem falschen Wort, und ihr findet das richtige, reihum und gegen die Uhr. Zweimal daneben, und ihr seid in Gefahr.`,
+    (c) => `Allora, es geht los mit ${c.title('fehler')}! Ein Wort ist falsch, ihr tippt das richtige und sendet es mit der Eingabetaste. Wer zweimal danebenliegt, landet im Kopf an Kopf.`,
+    () => `Aufgepasst, liebe Zuschauer: In diesen Sätzen hat sich ein Fehler eingeschlichen. Tippt das richtige Wort ein, bevor die Zeit abläuft, denn zwei Fehler bringen euch in Gefahr.`,
   ],
   hinweise: [
-    (c) => `${c.title('hinweise')} Ich nenne ein Thema und bis zu drei Hinweise. Wer früher richtig rät, bekommt mehr Geld.`,
-    (c) => `Weiter mit ${c.title('hinweise')} Je weniger Hinweise ihr braucht, desto mehr Geld gibt es. Zweimal hintereinander daneben, und ihr seid in Gefahr.`,
+    (c) => `${c.title('hinweise')} Ich nenne ein Thema und dazu bis zu drei Hinweise, einen nach dem anderen. Wer früher richtig rät, bekommt mehr Geld. Drückt auf Bereit, wenn ihr so weit seid.`,
+    (c) => `Weiter mit ${c.title('hinweise')} Je weniger Hinweise ihr braucht, desto mehr Geld gibt es, und ihr tippt eure Lösung selbst ein. Zweimal hintereinander daneben, und ihr seid in Gefahr.`,
     () => `Jetzt wird gerätselt! Zu einem Thema gibt es bis zu drei Hinweise, und wer früh richtig liegt, kassiert mehr. Zwei Fehlversuche in Folge bedeuten Gefahr.`,
-    (c) => `Bravo, weiter geht es mit ${c.title('hinweise')} Ein Thema, drei Hinweise, und die Uhr drängt: Früh geraten lohnt sich.`,
+    (c) => `Bravo, weiter geht es mit ${c.title('hinweise')} Ein Thema, drei Hinweise, und die Uhr drängt. Früh geraten lohnt sich, aber wer zweimal hintereinander danebenliegt, muss zittern.`,
   ],
   jahre: [
-    (c) => `${c.title('jahre')}! Zu jeder Frage gibt es vier Jahre, und nur eins stimmt. Zwei Fehler, und ihr seid in Gefahr.`,
-    (c) => `Jetzt kommt ${c.title('jahre')}: Ich stelle eine Frage, ihr wählt aus vier Jahren das richtige. Wer zweimal danebenliegt, ist in Gefahr.`,
-    () => `Wann war das noch gleich? Aus vier Jahren wählt ihr das richtige, bei zwei Fehlern wird es gefährlich.`,
-    (c) => `Allora, ${c.title('jahre')}! Vier Jahre stehen zur Wahl, nur eins ist richtig. Zwei Fehler bringen euch in Gefahr.`,
+    (c) => `${c.title('jahre')}! Zu jeder Frage gibt es vier Jahre, und nur eins stimmt. Ihr klickt es an oder drückt die passende Zahl. Zwei Fehler, und ihr seid in Gefahr.`,
+    (c) => `Jetzt kommt ${c.title('jahre')}: Ich stelle eine Frage, ihr wählt aus vier Jahren das richtige, und zwar reihum. Wer zweimal danebenliegt, ist in Gefahr. Drückt auf Bereit, wenn es losgehen kann.`,
+    () => `Wann war das noch gleich? Aus vier Jahren wählt ihr das richtige, und die Zeit dafür ist knapp. Richtig bringt Geld, bei zwei Fehlern wird es gefährlich.`,
+    (c) => `Allora, ${c.title('jahre')}! Vier Jahre stehen zur Wahl, nur eins ist richtig, und jeder kommt reihum dran. Zwei Fehler bringen euch in Gefahr.`,
   ],
   schlag: [
-    (c) => `${c.title('schlag')}! Neun Antworten, nur eine ist richtig, und genau die wollt ihr nicht. Wer sie wählt, bekommt den Schlag und muss ins Kopf an Kopf.`,
-    (c) => `Jetzt wird es elektrisch: ${c.title('schlag')}! Wählt eine der neun Antworten, aber bloß nicht die richtige, sonst gibt es den Stromschlag und ein Duell.`,
-    () => `Vorsicht, liebe Zuschauer, hier ist Wissen gefährlich: Unter neun Antworten verbirgt sich die richtige. Wer sie erwischt, bekommt den Stromschlag und muss ins Kopf an Kopf.`,
-    (c) => `Mamma mia, ${c.title('schlag')}! Neun Antworten, nur eine stimmt, und die wollt ihr auf keinen Fall treffen.`,
+    (c) => `${c.title('schlag')}! Neun Antworten, nur eine ist richtig, und genau die wollt ihr nicht. Ihr wählt reihum, und wer sie erwischt, bekommt den Schlag und muss ins Kopf an Kopf.`,
+    (c) => `Jetzt wird es elektrisch: ${c.title('schlag')}! Wählt eine der neun Antworten, aber bloß nicht die richtige, sonst gibt es den Stromschlag und ein Duell. Geld gibt es hier nicht zu holen. Drückt auf Bereit, wenn ihr euch traut.`,
+    () => `Vorsicht, liebe Zuschauer, hier ist Wissen gefährlich: Unter neun Antworten verbirgt sich die richtige, und jede Antwort darf nur einmal gewählt werden. Wer sie erwischt, bekommt den Stromschlag und muss ins Kopf an Kopf.`,
+    (c) => `Mamma mia, ${c.title('schlag')}! Neun Antworten, nur eine stimmt, und die wollt ihr auf keinen Fall treffen. Wer die Antwort kennt, weiß also, was er meiden muss.`,
   ],
   kopf: [
-    (c) => `${c.title('kopf')}! Zu einer Erklärung erscheinen nach und nach die Buchstaben, und eure Schachuhr läuft. Wem die Zeit ausgeht, verliert.`,
-    (c) => `Jetzt wird es ernst: ${c.title('kopf')}. Der Sieger bekommt die Hälfte vom Geld des Gegners plus Bonus, im Stechen scheidet der Verlierer aus.`,
-    () => `Zwei Kandidaten, eine Schachuhr und ein gesuchtes Wort, dessen Buchstaben nach und nach erscheinen. Wem zuerst die Zeit ausgeht, hat verloren.`,
-    (c) => `Ring frei für ${c.title('kopf')}! Ich lese die Erklärung vor, ihr ratet um die Wette, und der Sieger holt sich die Hälfte vom Geld des anderen.`,
+    (c) => `${c.title('kopf')}! Zu einer Erklärung erscheinen nach und nach die Buchstaben, und eure Schachuhr läuft. Wem die Zeit ausgeht, verliert. Wer ein Wort nicht kennt, kann passen, das kostet aber Zeit.`,
+    (c) => `Jetzt wird es ernst: ${c.title('kopf')}. Der Sieger bekommt die Hälfte vom Geld des Gegners plus Bonus, im Stechen scheidet der Verlierer aus. Drückt auf Bereit, wenn ihr euch traut.`,
+    () => `Zwei Kandidaten, eine Schachuhr und ein gesuchtes Wort, dessen Buchstaben nach und nach erscheinen. Es läuft immer nur die Uhr dessen, der dran ist, und wem zuerst die Zeit ausgeht, hat verloren.`,
+    (c) => `Ring frei für ${c.title('kopf')}! Ich lese die Erklärung vor, ihr ratet gegen die Uhr, und der Sieger holt sich die Hälfte vom Geld des anderen. Ein unbekanntes Wort könnt ihr gegen Zeit passen.`,
   ],
   triell: [
-    (c) => `${c.title('triell')}! Ihr wählt reihum ein Thema mit einem Wert, falsche Antworten wandern weiter. Wer am Ende Letzter ist, scheidet aus.`,
-    (c) => `Jetzt folgt ${c.title('triell')}: Wer dran ist, sucht sich ein Thema aus, und wer falsch liegt, reicht die Frage weiter. Aber Vorsicht, es gibt auch ein Überraschungsthema.`,
-    () => `Themen mit Werten, Fragen, die weiterwandern, und ein Überraschungsthema: Das ist das Triell. Der Letzte scheidet aus.`,
-    (c) => `Allora, ${c.title('triell')}! Wählt euer Thema weise, denn am Ende ist für den Letzten Schluss.`,
+    (c) => `${c.title('triell')}! Ihr wählt reihum ein Thema mit einem Wert, falsche Antworten wandern zum Nächsten weiter. Wer am Ende das wenigste Geld hat, scheidet aus. Drückt auf Bereit, wenn ihr euch gewappnet fühlt.`,
+    (c) => `Jetzt folgt ${c.title('triell')}: Wer dran ist, sucht sich ein Thema aus, und wer falsch liegt, reicht die Frage weiter. Aber Vorsicht, es gibt auch ein Überraschungsthema, bei dem ihr allein antwortet.`,
+    () => `Themen mit Werten, Fragen, die weiterwandern, und ein Überraschungsthema, bei dem ein Fehler den anderen Geld schenkt: Das ist das Triell. Der mit dem wenigsten Geld scheidet aus.`,
+    (c) => `Allora, ${c.title('triell')}! Wählt euer Thema weise, wer das wenigste Geld hat, beginnt, und am Ende ist für den Letzten Schluss.`,
   ],
   duell: [
-    (c) => `${c.title('duell')}! Hundert versteckte Sekunden laufen, und wer beim Ablauf am Zug ist, gewinnt alles. Wer führt, hat einen Joker und darf eine Frage überspringen.`,
-    (c) => `Zum Finale: ${c.title('duell')}. Niemand weiß, wie viel Zeit noch bleibt, und wer am Zug ist, wenn die Uhr abläuft, gewinnt das ganze Geld.`,
-    () => `Letzte Runde, liebe Zuschauer! Hundert geheime Sekunden entscheiden alles, und der Führende darf einmal den Joker ziehen.`,
-    (c) => `Und nun ${c.title('duell')}! Die Uhr tickt im Verborgenen, wer dann am Zug ist, nimmt alles mit. Der Joker rettet euch einmal vor einer Frage.`,
+    (c) => `${c.title('duell')}! Hundert versteckte Sekunden laufen, und wer beim Ablauf am Zug ist, gewinnt alles. Wer richtig antwortet, bleibt dran, wer danebenliegt, lässt den anderen kontern. Wer führt, hat einen Joker.`,
+    (c) => `Zum Finale: ${c.title('duell')}. Niemand weiß, wie viel Zeit noch bleibt, und wer am Zug ist, wenn die Uhr abläuft, gewinnt das ganze Spiel. Drückt auf Bereit, wenn ihr so weit seid.`,
+    () => `Letzte Runde, liebe Zuschauer! Hundert geheime Sekunden entscheiden alles, und der Führende darf einmal den Joker ziehen. Wer falsch antwortet, gibt dieselbe Frage an den Gegner.`,
+    (c) => `Und nun ${c.title('duell')}! Die Uhr tickt im Verborgenen, und wer dann am Zug ist, nimmt alles mit. Der Joker rettet euch einmal vor einer Frage, ein Fehler gibt dem Gegner die Chance zum Konter.`,
   ],
 };
 
 /** The Kopf an Kopf with more than four players still in: the loser is out, no money changes hands. */
 export const INTRO_KO: Variant[] = [
-  (c) => `${c.title('kopf')}! Zu einer Erklärung erscheinen nach und nach die Buchstaben, und eure Schachuhr läuft. Wem die Zeit ausgeht, scheidet aus, und es geht kein Geld über den Tisch.`,
-  (c) => `Jetzt wird es ernst: ${c.title('kopf')}. Solange mehr als vier von euch im Spiel sind, ist der Verlierer raus.`,
-  () => `Zwei Kandidaten, eine Schachuhr und ein gesuchtes Wort. Wem zuerst die Zeit ausgeht, muss gehen.`,
-  (c) => `Ring frei für ${c.title('kopf')}! Ich lese die Erklärung vor, ihr ratet um die Wette, und wer verliert, scheidet aus.`,
+  (c) => `${c.title('kopf')}! Zu einer Erklärung erscheinen nach und nach die Buchstaben, und eure Schachuhr läuft. Wem die Zeit ausgeht, scheidet aus, und es geht kein Geld über den Tisch. Wer ein Wort nicht kennt, kann passen, das kostet Zeit.`,
+  (c) => `Jetzt wird es ernst: ${c.title('kopf')}. Solange mehr als vier von euch im Spiel sind, ist der Verlierer raus. Es läuft immer nur die Uhr dessen, der dran ist.`,
+  () => `Zwei Kandidaten, eine Schachuhr und ein gesuchtes Wort, dessen Buchstaben nach und nach erscheinen. Wem zuerst die Zeit ausgeht, muss gehen. Drückt auf Bereit, wenn ihr so weit seid.`,
+  (c) => `Ring frei für ${c.title('kopf')}! Ich lese die Erklärung vor, ihr ratet gegen die Uhr, und wer verliert, scheidet aus. Ein unbekanntes Wort könnt ihr gegen Zeit passen.`,
 ];
 
 /** `kopfWin` of a knockout duel (`out` argument): the loser is out. */

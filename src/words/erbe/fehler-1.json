@@ -380,9 +380,9 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Schuster, bleib bei deinen Schafen.",
-    "right": "Schuster, bleib bei deinen Leisten.",
-    "answer": "Leisten",
+    "wrong": "Humor ist, wenn man trotzdem weint.",
+    "right": "Humor ist, wenn man trotzdem lacht.",
+    "answer": "lacht",
     "alt": []
   },
   {
@@ -457,12 +457,10 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Spaziergang ist aller Laster Anfang.",
-    "right": "Müßiggang ist aller Laster Anfang.",
-    "answer": "Müßiggang",
-    "alt": [
-      "Müssiggang"
-    ]
+    "wrong": "Übermut tut selten weh.",
+    "right": "Übermut tut selten gut.",
+    "answer": "gut",
+    "alt": []
   },
   {
     "cat": "Sprichwort",
@@ -571,9 +569,9 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Jedem Tierchen sein Plätzchen.",
-    "right": "Jedem Tierchen sein Pläsierchen.",
-    "answer": "Pläsierchen",
+    "wrong": "Wer nicht fragt, bleibt klug.",
+    "right": "Wer nicht fragt, bleibt dumm.",
+    "answer": "dumm",
     "alt": []
   },
   {
@@ -676,9 +674,9 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Dem Glücklichen schlägt keine Stange.",
-    "right": "Dem Glücklichen schlägt keine Stunde.",
-    "answer": "Stunde",
+    "wrong": "In der Ruhe liegt die Wut.",
+    "right": "In der Ruhe liegt die Kraft.",
+    "answer": "Kraft",
     "alt": []
   },
   {
@@ -916,16 +914,18 @@
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Lehrjahre sind keine Urlaubsjahre.",
-    "right": "Lehrjahre sind keine Herrenjahre.",
-    "answer": "Herrenjahre",
-    "alt": []
+    "wrong": "Am Abend wird der Faule müde.",
+    "right": "Am Abend wird der Faule fleißig.",
+    "answer": "fleißig",
+    "alt": [
+      "fleissig"
+    ]
   },
   {
     "cat": "Sprichwort",
-    "wrong": "Wer sich grün macht, den fressen die Zebras.",
-    "right": "Wer sich grün macht, den fressen die Ziegen.",
-    "answer": "Ziegen",
+    "wrong": "Vertrauen ist gut, Kaffee ist besser.",
+    "right": "Vertrauen ist gut, Kontrolle ist besser.",
+    "answer": "Kontrolle",
     "alt": []
   },
   {
@@ -1708,9 +1708,9 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Der Aufgang",
-    "right": "Der Untergang",
-    "answer": "Untergang",
+    "wrong": "Die Wespe Maja",
+    "right": "Die Biene Maja",
+    "answer": "Biene",
     "alt": []
   },
   {
@@ -1729,9 +1729,9 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Der Name der Katze",
-    "right": "Der Name der Rose",
-    "answer": "Rose",
+    "wrong": "Der Wichtel",
+    "right": "Der Grinch",
+    "answer": "Grinch",
     "alt": []
   },
   {
@@ -1827,72 +1827,72 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Schindlers Küste",
-    "right": "Schindlers Liste",
-    "answer": "Liste",
+    "wrong": "Jurassic Zoo",
+    "right": "Jurassic Park",
+    "answer": "Park",
     "alt": []
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Die Ritter der Kürbis",
-    "right": "Die Ritter der Kokosnuss",
-    "answer": "Kokosnuss",
+    "wrong": "Pretty Man",
+    "right": "Pretty Woman",
+    "answer": "Woman",
     "alt": []
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Das Sterben des Brian",
-    "right": "Das Leben des Brian",
-    "answer": "Leben",
+    "wrong": "Zweiohrhasen",
+    "right": "Keinohrhasen",
+    "answer": "Keinohrhasen",
     "alt": []
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Das dreiste Dutzend",
-    "right": "Das dreckige Dutzend",
-    "answer": "dreckige",
+    "wrong": "Die Oma",
+    "right": "Die Mumie",
+    "answer": "Mumie",
     "alt": []
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Die Brause am Kwai",
-    "right": "Die Brücke am Kwai",
-    "answer": "Brücke",
+    "wrong": "Der Eliminator",
+    "right": "Der Terminator",
+    "answer": "Terminator",
     "alt": []
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Abendbrot bei Tiffany",
-    "right": "Frühstück bei Tiffany",
-    "answer": "Frühstück",
+    "wrong": "Der Venusianer",
+    "right": "Der Marsianer",
+    "answer": "Marsianer",
     "alt": []
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Ein Herz und eine Kirche",
-    "right": "Ein Herz und eine Krone",
-    "answer": "Krone",
+    "wrong": "Tags im Museum",
+    "right": "Nachts im Museum",
+    "answer": "Nachts",
     "alt": []
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Das Waschhaus im Spessart",
-    "right": "Das Wirtshaus im Spessart",
-    "answer": "Wirtshaus",
+    "wrong": "Der Hobbit – Eine unerwartete Party",
+    "right": "Der Hobbit – Eine unerwartete Reise",
+    "answer": "Reise",
     "alt": []
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Das Fenster zum Hund",
-    "right": "Das Fenster zum Hof",
-    "answer": "Hof",
+    "wrong": "Bibi und Tom",
+    "right": "Bibi und Tina",
+    "answer": "Tina",
     "alt": []
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Die Völker",
-    "right": "Die Vögel",
-    "answer": "Vögel",
+    "wrong": "Die wilden Kätzchen",
+    "right": "Die wilden Kerle",
+    "answer": "Kerle",
     "alt": []
   },
   {
@@ -1904,16 +1904,16 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Der bezahlte Mann",
-    "right": "Der bewegte Mann",
-    "answer": "bewegte",
+    "wrong": "Atlantic",
+    "right": "Titanic",
+    "answer": "Titanic",
     "alt": []
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Otto – Der Fisch",
-    "right": "Otto – Der Film",
-    "answer": "Film",
+    "wrong": "Matador",
+    "right": "Gladiator",
+    "answer": "Gladiator",
     "alt": []
   },
   {
@@ -1932,9 +1932,9 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Vincent will Pizza",
-    "right": "Vincent will Meer",
-    "answer": "Meer",
+    "wrong": "Matratze",
+    "right": "Matrix",
+    "answer": "Matrix",
     "alt": []
   },
   {
@@ -1953,9 +1953,9 @@
   },
   {
     "cat": "Filmtitel",
-    "wrong": "Ein Mann sieht blau",
-    "right": "Ein Mann sieht rot",
-    "answer": "rot",
+    "wrong": "Die Zwerge",
+    "right": "Die Schlümpfe",
+    "answer": "Schlümpfe",
     "alt": []
   },
   {
@@ -1966,11 +1966,13 @@
     "alt": []
   },
   {
-    "cat": "Filmtitel",
-    "wrong": "Die Drei von der Tanzstunde",
-    "right": "Die Drei von der Tankstelle",
-    "answer": "Tankstelle",
-    "alt": []
+    "cat": "Sprichwort",
+    "wrong": "Stillstand ist Fortschritt.",
+    "right": "Stillstand ist Rückschritt.",
+    "answer": "Rückschritt",
+    "alt": [
+      "Rueckschritt"
+    ]
   },
   {
     "cat": "Filmtitel",
@@ -2001,17 +2003,17 @@
     "alt": []
   },
   {
-    "cat": "Filmtitel",
-    "wrong": "Es war einmal in Afrika",
-    "right": "Es war einmal in Amerika",
-    "answer": "Amerika",
+    "cat": "Sprichwort",
+    "wrong": "Gemeinsam sind wir müde.",
+    "right": "Gemeinsam sind wir stark.",
+    "answer": "stark",
     "alt": []
   },
   {
-    "cat": "Filmtitel",
-    "wrong": "Zwölf Uhr nachts",
-    "right": "Zwölf Uhr mittags",
-    "answer": "mittags",
+    "cat": "Sprichwort",
+    "wrong": "Keine Antwort ist auch eine Frage.",
+    "right": "Keine Antwort ist auch eine Antwort.",
+    "answer": "Antwort",
     "alt": []
   },
   {
@@ -2129,17 +2131,17 @@
     "alt": []
   },
   {
-    "cat": "Filmtitel",
-    "wrong": "Der Pilot",
-    "right": "Der Pianist",
-    "answer": "Pianist",
+    "cat": "Sprichwort",
+    "wrong": "Irren ist göttlich.",
+    "right": "Irren ist menschlich.",
+    "answer": "menschlich",
     "alt": []
   },
   {
-    "cat": "Filmtitel",
-    "wrong": "Wer früher stirbt, ist kürzer tot",
-    "right": "Wer früher stirbt, ist länger tot",
-    "answer": "länger",
+    "cat": "Sprichwort",
+    "wrong": "Die Klugen sterben nicht aus.",
+    "right": "Die Dummen sterben nicht aus.",
+    "answer": "Dummen",
     "alt": []
   },
   {
@@ -2150,24 +2152,24 @@
     "alt": []
   },
   {
-    "cat": "Filmtitel",
-    "wrong": "Der Mann, der zu viel aß",
-    "right": "Der Mann, der zu viel wusste",
-    "answer": "wusste",
+    "cat": "Sprichwort",
+    "wrong": "Jeder hat sein Päckchen zu essen.",
+    "right": "Jeder hat sein Päckchen zu tragen.",
+    "answer": "tragen",
     "alt": []
   },
   {
-    "cat": "Filmtitel",
-    "wrong": "Die Nacht der lebenden Tomaten",
-    "right": "Die Nacht der lebenden Toten",
-    "answer": "Toten",
+    "cat": "Sprichwort",
+    "wrong": "Wo Licht ist, ist auch Wasser.",
+    "right": "Wo Licht ist, ist auch Schatten.",
+    "answer": "Schatten",
     "alt": []
   },
   {
-    "cat": "Filmtitel",
-    "wrong": "Die Reise der Pilger",
-    "right": "Die Reise der Pinguine",
-    "answer": "Pinguine",
+    "cat": "Sprichwort",
+    "wrong": "Faulheit ist eine Tugend.",
+    "right": "Geduld ist eine Tugend.",
+    "answer": "Geduld",
     "alt": []
   },
   {
@@ -2178,52 +2180,52 @@
     "alt": []
   },
   {
-    "cat": "Filmtitel",
-    "wrong": "Der vierte Mann",
-    "right": "Der dritte Mann",
-    "answer": "dritte",
+    "cat": "Redewendung",
+    "wrong": "Gesagt, vergessen.",
+    "right": "Gesagt, getan.",
+    "answer": "getan",
     "alt": []
   },
   {
-    "cat": "Filmtitel",
-    "wrong": "Sissi – Die junge Köchin",
-    "right": "Sissi – Die junge Kaiserin",
-    "answer": "Kaiserin",
-    "alt": []
-  },
-  {
-    "cat": "Buchtitel",
-    "wrong": "Die Verspätung",
-    "right": "Die Verwandlung",
-    "answer": "Verwandlung",
+    "cat": "Redewendung",
+    "wrong": "Da liegt der Kuchen begraben.",
+    "right": "Da liegt der Hund begraben.",
+    "answer": "Hund",
     "alt": []
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Der Prozent",
-    "right": "Der Prozess",
-    "answer": "Prozess",
+    "wrong": "Ich bin dann mal da",
+    "right": "Ich bin dann mal weg",
+    "answer": "weg",
     "alt": []
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Die Freuden des jungen Werther",
-    "right": "Die Leiden des jungen Werther",
-    "answer": "Leiden",
+    "wrong": "Die Chroniken von Berlin",
+    "right": "Die Chroniken von Narnia",
+    "answer": "Narnia",
     "alt": []
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Die Blechtrompete",
-    "right": "Die Blechtrommel",
-    "answer": "Blechtrommel",
+    "wrong": "Asterix und Idefix",
+    "right": "Asterix und Obelix",
+    "answer": "Obelix",
     "alt": []
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Der Steppenhund",
-    "right": "Der Steppenwolf",
-    "answer": "Steppenwolf",
+    "wrong": "Tim und Bello",
+    "right": "Tim und Struppi",
+    "answer": "Struppi",
+    "alt": []
+  },
+  {
+    "cat": "Buchtitel",
+    "wrong": "Meister Eder und sein Hund",
+    "right": "Meister Eder und sein Pumuckl",
+    "answer": "Pumuckl",
     "alt": []
   },
   {
@@ -2249,30 +2251,32 @@
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Der Versager",
-    "right": "Der Vorleser",
-    "answer": "Vorleser",
+    "wrong": "Hanni und Bianca",
+    "right": "Hanni und Nanni",
+    "answer": "Nanni",
     "alt": []
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Der Richter und sein Hengst",
-    "right": "Der Richter und sein Henker",
-    "answer": "Henker",
+    "wrong": "Pettersson und Fido",
+    "right": "Pettersson und Findus",
+    "answer": "Findus",
     "alt": []
   },
   {
     "cat": "Buchtitel",
-    "wrong": "Der Besen der alten Dame",
-    "right": "Der Besuch der alten Dame",
-    "answer": "Besuch",
-    "alt": []
+    "wrong": "Der Struwwelhans",
+    "right": "Der Struwwelpeter",
+    "answer": "Struwwelpeter",
+    "alt": [
+      "Struwelpeter"
+    ]
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Die Musiker",
-    "right": "Die Physiker",
-    "answer": "Physiker",
+    "cat": "Redewendung",
+    "wrong": "Das ist Regen von gestern.",
+    "right": "Das ist Schnee von gestern.",
+    "answer": "Schnee",
     "alt": []
   },
   {
@@ -2304,10 +2308,10 @@
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Die Nadeln von Avalon",
-    "right": "Die Nebel von Avalon",
-    "answer": "Nebel",
+    "cat": "Redewendung",
+    "wrong": "Alles im roten Bereich.",
+    "right": "Alles im grünen Bereich.",
+    "answer": "grünen",
     "alt": []
   },
   {
@@ -2318,40 +2322,38 @@
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Das Schiff",
-    "right": "Das Schloss",
-    "answer": "Schloss",
+    "cat": "Redewendung",
+    "wrong": "Mir platzt der Schuh.",
+    "right": "Mir platzt der Kragen.",
+    "answer": "Kragen",
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Der Tod in Verona",
-    "right": "Der Tod in Venedig",
-    "answer": "Venedig",
+    "cat": "Redewendung",
+    "wrong": "Ich glaub, ich steh im Schnee.",
+    "right": "Ich glaub, ich steh im Wald.",
+    "answer": "Wald",
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Tausend Jahre Einsamkeit",
-    "right": "Hundert Jahre Einsamkeit",
-    "answer": "Hundert",
-    "alt": [
-      "100"
-    ]
-  },
-  {
-    "cat": "Buchtitel",
-    "wrong": "Der alte Mann und das Moor",
-    "right": "Der alte Mann und das Meer",
-    "answer": "Meer",
+    "cat": "Redewendung",
+    "wrong": "Ach du dickes Huhn!",
+    "right": "Ach du dickes Ei!",
+    "answer": "Ei",
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Schuld und Sünde",
-    "right": "Schuld und Sühne",
-    "answer": "Sühne",
+    "cat": "Redewendung",
+    "wrong": "Das ist nicht das Grüne vom Ei.",
+    "right": "Das ist nicht das Gelbe vom Ei.",
+    "answer": "Gelbe",
+    "alt": []
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Auf die Plätze, fertig, Tor!",
+    "right": "Auf die Plätze, fertig, los!",
+    "answer": "los",
     "alt": []
   },
   {
@@ -2362,10 +2364,10 @@
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Der Gaul von Monte Christo",
-    "right": "Der Graf von Monte Christo",
-    "answer": "Graf",
+    "cat": "Redewendung",
+    "wrong": "Gut gebellt, Löwe.",
+    "right": "Gut gebrüllt, Löwe.",
+    "answer": "gebrüllt",
     "alt": []
   },
   {
@@ -2392,52 +2394,52 @@
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Der Fänger im Regen",
-    "right": "Der Fänger im Roggen",
-    "answer": "Roggen",
+    "cat": "Redewendung",
+    "wrong": "Wer das liest, ist klug.",
+    "right": "Wer das liest, ist doof.",
+    "answer": "doof",
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Wer die Nachtschicht stört",
-    "right": "Wer die Nachtigall stört",
-    "answer": "Nachtigall",
+    "cat": "Redewendung",
+    "wrong": "Das ist der Schraubenzieher.",
+    "right": "Das ist der Hammer.",
+    "answer": "Hammer",
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Der Herr der Ziegen",
-    "right": "Der Herr der Fliegen",
-    "answer": "Fliegen",
+    "cat": "Redewendung",
+    "wrong": "Das geht mir auf den Kuchen.",
+    "right": "Das geht mir auf den Keks.",
+    "answer": "Keks",
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Schöne alte Welt",
-    "right": "Schöne neue Welt",
-    "answer": "neue",
+    "cat": "Redewendung",
+    "wrong": "Jemandem auf den Toaster gehen.",
+    "right": "Jemandem auf den Wecker gehen.",
+    "answer": "Wecker",
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Farm der Türen",
-    "right": "Farm der Tiere",
-    "answer": "Tiere",
+    "cat": "Redewendung",
+    "wrong": "Das ist die Tiefe!",
+    "right": "Das ist die Höhe!",
+    "answer": "Höhe",
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Mutter Courage und ihre Köche",
-    "right": "Mutter Courage und ihre Kinder",
-    "answer": "Kinder",
+    "cat": "Redewendung",
+    "wrong": "Mein lieber Hahn!",
+    "right": "Mein lieber Schwan!",
+    "answer": "Schwan",
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Die Insel der blauen Dromedare",
-    "right": "Die Insel der blauen Delphine",
-    "answer": "Delphine",
+    "cat": "Redewendung",
+    "wrong": "Da weinen ja die Hühner.",
+    "right": "Da lachen ja die Hühner.",
+    "answer": "lachen",
     "alt": []
   },
   {
@@ -2462,10 +2464,10 @@
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Die Kegelrunde der Tiere",
-    "right": "Die Konferenz der Tiere",
-    "answer": "Konferenz",
+    "cat": "Redewendung",
+    "wrong": "Da brat mir einer einen Fisch.",
+    "right": "Da brat mir einer einen Storch.",
+    "answer": "Storch",
     "alt": []
   },
   {
@@ -2483,11 +2485,13 @@
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Der Wind in den Wiesen",
-    "right": "Der Wind in den Weiden",
-    "answer": "Weiden",
-    "alt": []
+    "cat": "Redewendung",
+    "wrong": "Einen Mäusehunger haben.",
+    "right": "Einen Bärenhunger haben.",
+    "answer": "Bärenhunger",
+    "alt": [
+      "Baerenhunger"
+    ]
   },
   {
     "cat": "Buchtitel",
@@ -2504,24 +2508,26 @@
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Sofies Wurst",
-    "right": "Sofies Welt",
-    "answer": "Welt",
+    "cat": "Redewendung",
+    "wrong": "Mir ist das Herz in die Schuhe gerutscht.",
+    "right": "Mir ist das Herz in die Hose gerutscht.",
+    "answer": "Hose",
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Die Verwaltung der Welt",
-    "right": "Die Vermessung der Welt",
-    "answer": "Vermessung",
-    "alt": []
+    "cat": "Redewendung",
+    "wrong": "Eine Entenhaut bekommen.",
+    "right": "Eine Gänsehaut bekommen.",
+    "answer": "Gänsehaut",
+    "alt": [
+      "Gaensehaut"
+    ]
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Schlecht gegen Nordwind",
-    "right": "Gut gegen Nordwind",
-    "answer": "Gut",
+    "cat": "Redewendung",
+    "wrong": "Ein Schuss in den Kühlschrank.",
+    "right": "Ein Schuss in den Ofen.",
+    "answer": "Ofen",
     "alt": []
   },
   {
@@ -2532,10 +2538,10 @@
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Der Alarm",
-    "right": "Der Schwarm",
-    "answer": "Schwarm",
+    "cat": "Redewendung",
+    "wrong": "Das geht unter die Mütze.",
+    "right": "Das geht unter die Haut.",
+    "answer": "Haut",
     "alt": []
   },
   {
@@ -2617,16 +2623,16 @@
   },
   {
     "cat": "Märchen & Sagen",
-    "wrong": "Der Fleischer und seine Frau",
-    "right": "Der Fischer und seine Frau",
-    "answer": "Fischer",
+    "wrong": "Ach, wie gut, dass jeder weiß, dass ich Rumpelstilzchen heiß.",
+    "right": "Ach, wie gut, dass niemand weiß, dass ich Rumpelstilzchen heiß.",
+    "answer": "niemand",
     "alt": []
   },
   {
     "cat": "Märchen & Sagen",
-    "wrong": "Der süße Senf",
-    "right": "Der süße Brei",
-    "answer": "Brei",
+    "wrong": "Die Mondtaler",
+    "right": "Die Sterntaler",
+    "answer": "Sterntaler",
     "alt": []
   },
   {
@@ -2638,9 +2644,9 @@
   },
   {
     "cat": "Märchen & Sagen",
-    "wrong": "Der Teufel mit den drei goldenen Hüten",
-    "right": "Der Teufel mit den drei goldenen Haaren",
-    "answer": "Haaren",
+    "wrong": "Peterchens Mondrakete",
+    "right": "Peterchens Mondfahrt",
+    "answer": "Mondfahrt",
     "alt": []
   },
   {
@@ -2673,9 +2679,9 @@
   },
   {
     "cat": "Märchen & Sagen",
-    "wrong": "Der wankelmütige Zinnsoldat",
-    "right": "Der standhafte Zinnsoldat",
-    "answer": "standhafte",
+    "wrong": "Die roten ins Töpfchen, die schlechten ins Kröpfchen.",
+    "right": "Die guten ins Töpfchen, die schlechten ins Kröpfchen.",
+    "answer": "guten",
     "alt": []
   },
   {
@@ -2694,9 +2700,9 @@
   },
   {
     "cat": "Märchen & Sagen",
-    "wrong": "Sindbad der Busfahrer",
-    "right": "Sindbad der Seefahrer",
-    "answer": "Seefahrer",
+    "wrong": "Damit ich dich besser streicheln kann!",
+    "right": "Damit ich dich besser fressen kann!",
+    "answer": "fressen",
     "alt": []
   },
   {
@@ -2918,9 +2924,9 @@
   },
   {
     "cat": "Liedtitel",
-    "wrong": "Wenn alle Brötchen fließen",
-    "right": "Wenn alle Brünnlein fließen",
-    "answer": "Brünnlein",
+    "wrong": "Cordula Blau",
+    "right": "Cordula Grün",
+    "answer": "Grün",
     "alt": []
   },
   {
@@ -3100,16 +3106,16 @@
   },
   {
     "cat": "Zitat",
-    "wrong": "Eitel sei der Mensch, hilfreich und gut.",
-    "right": "Edel sei der Mensch, hilfreich und gut.",
-    "answer": "Edel",
+    "wrong": "Ich bin ein Hamburger.",
+    "right": "Ich bin ein Berliner.",
+    "answer": "Berliner",
     "alt": []
   },
   {
     "cat": "Zitat",
-    "wrong": "Es irrt der Mensch, solang er schläft.",
-    "right": "Es irrt der Mensch, solang er strebt.",
-    "answer": "strebt",
+    "wrong": "Möge die Pizza mit dir sein.",
+    "right": "Möge die Macht mit dir sein.",
+    "answer": "Macht",
     "alt": []
   },
   {
@@ -3135,51 +3141,51 @@
   },
   {
     "cat": "Zitat",
-    "wrong": "Willst du immer weiter schweifen? Sieh, das Bier liegt so nah.",
-    "right": "Willst du immer weiter schweifen? Sieh, das Gute liegt so nah.",
-    "answer": "Gute",
+    "wrong": "Houston, wir haben ein Eis.",
+    "right": "Houston, wir haben ein Problem.",
+    "answer": "Problem",
     "alt": []
   },
   {
     "cat": "Zitat",
-    "wrong": "Name ist Schnee und Rauch.",
-    "right": "Name ist Schall und Rauch.",
-    "answer": "Schall",
+    "wrong": "Wir lassen das.",
+    "right": "Wir schaffen das.",
+    "answer": "schaffen",
     "alt": []
   },
   {
     "cat": "Zitat",
-    "wrong": "Getretener Pudding wird breit, nicht stark.",
-    "right": "Getretener Quark wird breit, nicht stark.",
-    "answer": "Quark",
+    "wrong": "Ich bin dein Opa.",
+    "right": "Ich bin dein Vater.",
+    "answer": "Vater",
     "alt": []
   },
   {
     "cat": "Zitat",
-    "wrong": "Was du ererbt von deinen Vettern hast, erwirb es, um es zu besitzen.",
-    "right": "Was du ererbt von deinen Vätern hast, erwirb es, um es zu besitzen.",
-    "answer": "Vätern",
+    "wrong": "Mein Hund ist Bond, James Bond.",
+    "right": "Mein Name ist Bond, James Bond.",
+    "answer": "Name",
     "alt": []
   },
   {
     "cat": "Zitat",
-    "wrong": "Wo viel Licht ist, ist starker Kaffee.",
-    "right": "Wo viel Licht ist, ist starker Schatten.",
-    "answer": "Schatten",
+    "wrong": "Das Leben ist wie eine Schachtel Nägel.",
+    "right": "Das Leben ist wie eine Schachtel Pralinen.",
+    "answer": "Pralinen",
     "alt": []
   },
   {
     "cat": "Zitat",
-    "wrong": "Der Worte sind genug gewechselt, lasst mich auch endlich Torten sehn!",
-    "right": "Der Worte sind genug gewechselt, lasst mich auch endlich Taten sehn!",
-    "answer": "Taten",
+    "wrong": "Ein Königreich für ein Eis!",
+    "right": "Ein Königreich für ein Pferd!",
+    "answer": "Pferd",
     "alt": []
   },
   {
     "cat": "Zitat",
-    "wrong": "Der Mensch ist nur da ganz Mensch, wo er schweigt.",
-    "right": "Der Mensch ist nur da ganz Mensch, wo er spielt.",
-    "answer": "spielt",
+    "wrong": "Wir sind Kaiser!",
+    "right": "Wir sind Papst!",
+    "answer": "Papst",
     "alt": []
   },
   {
@@ -3198,44 +3204,44 @@
   },
   {
     "cat": "Zitat",
-    "wrong": "Es kann der Fleißigste nicht in Frieden bleiben, wenn es dem bösen Nachbarn nicht gefällt.",
-    "right": "Es kann der Frömmste nicht in Frieden bleiben, wenn es dem bösen Nachbarn nicht gefällt.",
-    "answer": "Frömmste",
+    "wrong": "Der Ball ist eckig.",
+    "right": "Der Ball ist rund.",
+    "answer": "rund",
     "alt": []
   },
   {
     "cat": "Zitat",
-    "wrong": "Der böse Mann denkt an sich selbst zuletzt.",
-    "right": "Der brave Mann denkt an sich selbst zuletzt.",
-    "answer": "brave",
+    "wrong": "Ich habe Hunger.",
+    "right": "Ich habe fertig.",
+    "answer": "fertig",
     "alt": []
   },
   {
     "cat": "Zitat",
-    "wrong": "Durch diese hohle Nuss muss er kommen.",
-    "right": "Durch diese hohle Gasse muss er kommen.",
-    "answer": "Gasse",
+    "wrong": "Nach dem Spiel ist hinter dem Spiel.",
+    "right": "Nach dem Spiel ist vor dem Spiel.",
+    "answer": "vor",
     "alt": []
   },
   {
     "cat": "Zitat",
-    "wrong": "Es war, als hätt der Postbote die Erde still geküsst.",
-    "right": "Es war, als hätt der Himmel die Erde still geküsst.",
-    "answer": "Himmel",
+    "wrong": "Ich sehe was, was du nicht isst.",
+    "right": "Ich sehe was, was du nicht siehst.",
+    "answer": "siehst",
     "alt": []
   },
   {
     "cat": "Zitat",
-    "wrong": "Dem Mann kann geschadet werden.",
-    "right": "Dem Mann kann geholfen werden.",
-    "answer": "geholfen",
+    "wrong": "Die Würde des Menschen ist unbezahlbar.",
+    "right": "Die Würde des Menschen ist unantastbar.",
+    "answer": "unantastbar",
     "alt": []
   },
   {
     "cat": "Zitat",
-    "wrong": "Du bist wie eine Tomate, so hold und schön und rein.",
-    "right": "Du bist wie eine Blume, so hold und schön und rein.",
-    "answer": "Blume",
+    "wrong": "Zu Risiken und Nebenwirkungen lesen Sie die Packungsbeilage und fragen Sie Ihren Arzt oder Bäcker.",
+    "right": "Zu Risiken und Nebenwirkungen lesen Sie die Packungsbeilage und fragen Sie Ihren Arzt oder Apotheker.",
+    "answer": "Apotheker",
     "alt": []
   },
   {
@@ -3247,16 +3253,16 @@
   },
   {
     "cat": "Zitat",
-    "wrong": "Habe Lust, dich deines eigenen Verstandes zu bedienen!",
-    "right": "Habe Mut, dich deines eigenen Verstandes zu bedienen!",
-    "answer": "Mut",
+    "wrong": "Mehr Nacht!",
+    "right": "Mehr Licht!",
+    "answer": "Licht",
     "alt": []
   },
   {
-    "cat": "Zitat",
-    "wrong": "Der bewölkte Himmel über mir und das moralische Gesetz in mir.",
-    "right": "Der bestirnte Himmel über mir und das moralische Gesetz in mir.",
-    "answer": "bestirnte",
+    "cat": "Redewendung",
+    "wrong": "Mit Kind und Hund.",
+    "right": "Mit Kind und Kegel.",
+    "answer": "Kegel",
     "alt": []
   },
   {
@@ -3267,24 +3273,24 @@
     "alt": []
   },
   {
-    "cat": "Zitat",
-    "wrong": "Wes das Glas voll ist, des geht der Mund über.",
-    "right": "Wes das Herz voll ist, des geht der Mund über.",
-    "answer": "Herz",
+    "cat": "Redewendung",
+    "wrong": "Dumm wie Brot.",
+    "right": "Dumm wie Stroh.",
+    "answer": "Stroh",
     "alt": []
   },
   {
-    "cat": "Zitat",
-    "wrong": "Ein feste Bude ist unser Gott.",
-    "right": "Ein feste Burg ist unser Gott.",
-    "answer": "Burg",
+    "cat": "Redewendung",
+    "wrong": "Schlau wie ein Schaf.",
+    "right": "Schlau wie ein Fuchs.",
+    "answer": "Fuchs",
     "alt": []
   },
   {
-    "cat": "Zitat",
-    "wrong": "Dem Volk aufs Handy schauen.",
-    "right": "Dem Volk aufs Maul schauen.",
-    "answer": "Maul",
+    "cat": "Redewendung",
+    "wrong": "Fleißig wie eine Schnecke.",
+    "right": "Fleißig wie eine Biene.",
+    "answer": "Biene",
     "alt": []
   },
   {
@@ -3309,10 +3315,10 @@
     "alt": []
   },
   {
-    "cat": "Zitat",
-    "wrong": "Stets findet Überschwemmung statt, da, wo man's nicht erwartet hat.",
-    "right": "Stets findet Überraschung statt, da, wo man's nicht erwartet hat.",
-    "answer": "Überraschung",
+    "cat": "Redewendung",
+    "wrong": "Stolz wie ein Spatz.",
+    "right": "Stolz wie ein Pfau.",
+    "answer": "Pfau",
     "alt": []
   },
   {
@@ -3323,10 +3329,10 @@
     "alt": []
   },
   {
-    "cat": "Zitat",
-    "wrong": "Wer nie sein Brot mit Trauben aß, der kennt euch nicht, ihr himmlischen Mächte.",
-    "right": "Wer nie sein Brot mit Tränen aß, der kennt euch nicht, ihr himmlischen Mächte.",
-    "answer": "Tränen",
+    "cat": "Redewendung",
+    "wrong": "Blau hinter den Ohren sein.",
+    "right": "Grün hinter den Ohren sein.",
+    "answer": "Grün",
     "alt": []
   },
   {
@@ -3379,17 +3385,17 @@
     "alt": []
   },
   {
-    "cat": "Zitat",
-    "wrong": "Nur wer die Steuererklärung kennt, weiß, was ich leide.",
-    "right": "Nur wer die Sehnsucht kennt, weiß, was ich leide.",
-    "answer": "Sehnsucht",
+    "cat": "Redewendung",
+    "wrong": "Das ist das Ende vom Film.",
+    "right": "Das ist das Ende vom Lied.",
+    "answer": "Lied",
     "alt": []
   },
   {
-    "cat": "Zitat",
-    "wrong": "Kennst du das Land, wo die Zwiebeln blühn?",
-    "right": "Kennst du das Land, wo die Zitronen blühn?",
-    "answer": "Zitronen",
+    "cat": "Redewendung",
+    "wrong": "Wie Hund und Maus.",
+    "right": "Wie Hund und Katze.",
+    "answer": "Katze",
     "alt": []
   },
   {
@@ -3416,10 +3422,10 @@
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Der Hundertjährige, der aus dem Flugzeug stieg und verschwand",
-    "right": "Der Hundertjährige, der aus dem Fenster stieg und verschwand",
-    "answer": "Fenster",
+    "cat": "Redewendung",
+    "wrong": "Das Wasser steht mir bis zum Knie.",
+    "right": "Das Wasser steht mir bis zum Hals.",
+    "answer": "Hals",
     "alt": []
   },
   {
@@ -3437,17 +3443,17 @@
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Kaffee und Liebe",
-    "right": "Kabale und Liebe",
-    "answer": "Kabale",
+    "cat": "Redewendung",
+    "wrong": "Ich bin fix und müde.",
+    "right": "Ich bin fix und fertig.",
+    "answer": "fertig",
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Nathan der Dumme",
-    "right": "Nathan der Weise",
-    "answer": "Weise",
+    "cat": "Redewendung",
+    "wrong": "Auf Nummer neun gehen.",
+    "right": "Auf Nummer sicher gehen.",
+    "answer": "sicher",
     "alt": []
   },
   {
@@ -3458,24 +3464,26 @@
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Die Reiter",
-    "right": "Die Räuber",
-    "answer": "Räuber",
+    "cat": "Redewendung",
+    "wrong": "Das hat Hand und Bein.",
+    "right": "Das hat Hand und Fuß.",
+    "answer": "Fuß",
+    "alt": [
+      "Fuss"
+    ]
+  },
+  {
+    "cat": "Redewendung",
+    "wrong": "Da haben wir den Kuchen.",
+    "right": "Da haben wir den Salat.",
+    "answer": "Salat",
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Der zerbrochne Kuchen",
-    "right": "Der zerbrochne Krug",
-    "answer": "Krug",
-    "alt": []
-  },
-  {
-    "cat": "Buchtitel",
-    "wrong": "Der Hausmeister von Köpenick",
-    "right": "Der Hauptmann von Köpenick",
-    "answer": "Hauptmann",
+    "cat": "Redewendung",
+    "wrong": "Das ist ein Hundespiel.",
+    "right": "Das ist ein Kinderspiel.",
+    "answer": "Kinderspiel",
     "alt": []
   },
   {
@@ -3486,38 +3494,38 @@
     "alt": []
   },
   {
-    "cat": "Buchtitel",
-    "wrong": "Das Haus der Gäste",
-    "right": "Das Haus der Geister",
-    "answer": "Geister",
+    "cat": "Redewendung",
+    "wrong": "Hier ist dünne Luft.",
+    "right": "Hier ist dicke Luft.",
+    "answer": "dicke",
     "alt": []
   },
   {
-    "cat": "Zitat",
-    "wrong": "Wer immer schlafend sich bemüht, den können wir erlösen.",
-    "right": "Wer immer strebend sich bemüht, den können wir erlösen.",
-    "answer": "strebend",
+    "cat": "Redewendung",
+    "wrong": "Leben wie Gott in Italien.",
+    "right": "Leben wie Gott in Frankreich.",
+    "answer": "Frankreich",
     "alt": []
   },
   {
-    "cat": "Zitat",
-    "wrong": "Von der Stirne heiß rinnen muss der Schaum, soll das Werk den Meister loben.",
-    "right": "Von der Stirne heiß rinnen muss der Schweiß, soll das Werk den Meister loben.",
-    "answer": "Schweiß",
+    "cat": "Redewendung",
+    "wrong": "Durch den Regen sein.",
+    "right": "Durch den Wind sein.",
+    "answer": "Wind",
     "alt": []
   },
   {
-    "cat": "Zitat",
-    "wrong": "Apfelsaft ist für alte Knaben eine von den besten Gaben.",
-    "right": "Rotwein ist für alte Knaben eine von den besten Gaben.",
-    "answer": "Rotwein",
+    "cat": "Redewendung",
+    "wrong": "Blau sehen.",
+    "right": "Rot sehen.",
+    "answer": "Rot",
     "alt": []
   },
   {
-    "cat": "Zitat",
-    "wrong": "Die Postkarte hör ich wohl, allein mir fehlt der Glaube.",
-    "right": "Die Botschaft hör ich wohl, allein mir fehlt der Glaube.",
-    "answer": "Botschaft",
+    "cat": "Redewendung",
+    "wrong": "Einen Clown an jemandem gefressen haben.",
+    "right": "Einen Narren an jemandem gefressen haben.",
+    "answer": "Narren",
     "alt": []
   },
   {

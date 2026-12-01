@@ -84,7 +84,7 @@ describe('erbe lines: coverage', () => {
   it('keeps lines short (about 20 words, rules a little more)', () => {
     for (const { kind, args, v } of allVariants()) {
       const words = renderSay(say(kind, args, v)).text.split(/\s+/).length;
-      expect(words, `${kind}#${v}`).toBeLessThanOrEqual(kind === 'intro' ? 42 : 28);
+      expect(words, `${kind}#${v}`).toBeLessThanOrEqual(kind === 'intro' ? 50 : 28);
     }
   });
 

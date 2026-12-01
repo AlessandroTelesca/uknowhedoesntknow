@@ -131,6 +131,16 @@ export class ErbeGame implements PlayableGame {
     this.toHost({ a: 'pass' });
   }
 
+  /** Intro: "Bereit". The stage starts when everybody who plays it said so. */
+  ready(): void {
+    this.toHost({ a: 'ready' });
+  }
+
+  /** Host only (the host's rules ignore anyone else): start the stage of the intro now, without waiting for the others. */
+  startNow(): void {
+    this.toHost({ a: 'start' });
+  }
+
   /** Host only (the host's rules ignore anyone else): end the game, the leader wins. */
   endGame(): void {
     this.toHost({ a: 'end' });
@@ -353,6 +363,7 @@ export class ErbeGame implements PlayableGame {
   private applyState(s: ErbeState & { sentAt: number }): void {
     const { sentAt: _sentAt, ...state } = s;
     state.undo ??= 0;
+    state.ready ??= [];
     this.s = state;
     this.emit();
   }
