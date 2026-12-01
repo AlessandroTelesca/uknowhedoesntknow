@@ -92,6 +92,8 @@ export interface Settings {
   musicVolume: number;
   /** "Durchsagen": gong and spoken lines (stops, number calls). 0 = off, except the Schaffner, who keeps `SCHAFFNER.minVolume`. */
   announceVolume: number;
+  /** "Sprachausgabe": name of the speech-synthesis voice for announcements and the Erbe presenter; '' = best German one. */
+  ttsVoice: string;
 }
 
 type Stored = Record<string, unknown>;
@@ -124,6 +126,7 @@ function defaults(): Settings {
     quietAmbience: false,
     musicVolume: 0.7,
     announceVolume: 0.8,
+    ttsVoice: '',
   };
 }
 
@@ -204,6 +207,7 @@ export function parseSettings(o: Stored): Settings {
     quietAmbience: bool(o.quietAmbience, d.quietAmbience),
     musicVolume: num(o.musicVolume, 0, 1.5, d.musicVolume),
     announceVolume: num(o.announceVolume, 0, 1.5, d.announceVolume),
+    ttsVoice: typeof o.ttsVoice === 'string' && o.ttsVoice.length < 300 ? o.ttsVoice : d.ttsVoice,
   };
 }
 

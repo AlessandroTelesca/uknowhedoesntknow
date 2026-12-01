@@ -1,6 +1,7 @@
 import type { MapDef, MapSound, SoundKit } from '../maps/types';
 import { AMBIENCE, SCHAFFNER } from '../config';
 import { onSettings, settings } from '../ui/store';
+import { pickVoice } from './speechVoice';
 import { impulse, type Voice } from './voice';
 
 /**
@@ -201,7 +202,8 @@ export class Ambience implements SoundKit {
     if (volume <= 0 || typeof speechSynthesis === 'undefined') return;
     const u = new SpeechSynthesisUtterance(text);
     u.lang = 'de-DE';
-    const de = speechSynthesis.getVoices().find((v) => v.lang.startsWith('de'));
+    // Same voice as the Erbe presenter (shared picker and the "Sprachausgabe" setting).
+    const de = pickVoice(speechSynthesis.getVoices(), settings.ttsVoice);
     if (de) u.voice = de;
     u.rate = 0.95;
     u.pitch = 0.85;

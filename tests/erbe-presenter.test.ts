@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SCHAFFNER } from '../src/config';
+import { germanVoices } from '../src/audio/speechVoice';
 import { formatEuro, formatNumber, GAMES, INTRO_VARIANTS, KINDS, parseOptions, renderSay, VARIANTS, type Say } from '../src/game/erbe/lines';
 import {
   MAX_CHUNK,
@@ -278,7 +279,7 @@ class FakeSynth implements SpeechSynthesisLike {
   }
 }
 
-function setup(over: { volume?: () => number; important?: boolean; voices?: VoiceLike[] } = {}) {
+function setup(over: { volume?: () => number; important?: boolean; voices?: VoiceLike[]; preferredVoice?: () => string } = {}) {
   const synth = new FakeSynth();
   synth.voices = over.voices ?? [];
   const timers = new Map<number, () => void>();
@@ -286,6 +287,7 @@ function setup(over: { volume?: () => number; important?: boolean; voices?: Voic
   const p = new Presenter({
     volume: over.volume ?? (() => 0.8),
     important: over.important,
+    preferredVoice: over.preferredVoice,
     synth,
     Utterance: FakeUtterance,
     setTimeout: (fn) => {
@@ -726,6 +728,43 @@ describe('presenter: voice selection', () => {
     expect(p.voiceName).toBe('Deutsch A');
     p.feed(1, 0, [T(1)]);
     expect(synth.spoken[0].voice).toBe(de);
+  });
+
+  it('ranks clear voices above eSpeak, whatever the browser order', () => {
+    const espeak = { lang: 'de', name: 'eSpeak German' };
+    const variant = { lang: 'de-DE', name: 'German+klatt' };
+    const google = { lang: 'de-DE', name: 'Google Deutsch' };
+    const natural = { lang: 'de-DE', name: 'Microsoft Katja Online (Natural) - German (Germany)' };
+    expect(pickVoice([espeak, variant, en, google])).toBe(google);
+    expect(pickVoice([espeak, google, natural])).toBe(natural);
+    expect(germanVoices([en, espeak, google, variant])).toEqual([google, variant, espeak]);
+  });
+
+  it('uses the voice chosen in the settings, and falls back when it is gone', () => {
+    const google = { lang: 'de-DE', name: 'Google Deutsch' };
+    expect(pickVoice([de, google], 'Deutsch A')).toBe(de);
+    expect(pickVoice([de, google], 'Weg')).toBe(google);
+    let pref = 'Deutsch A';
+    const { p, synth } = setup({ voices: [de, google], preferredVoice: () => pref });
+    p.feed(1, 0, [T(1)]);
+    expect(synth.spoken[0].voice).toBe(de);
+    synth.end();
+    pref = '';
+    p.feed(1, 0, [T(1), T(2, 'Ben')]);
+    expect(synth.spoken[1].voice).toBe(google);
+  });
+
+  it('keeps one voice for the whole line when the voice list changes mid-line', () => {
+    const google = { lang: 'de-DE', name: 'Google Deutsch' };
+    const long = 'Dies ist ein sehr langer Satz, der über die Grenze hinausgeht. '.repeat(8);
+    const { p, synth } = setup({ voices: [de] });
+    p.feed(1, 0, [say('question', { q: long }, 0, 1)]);
+    expect(synth.spoken.length).toBe(1);
+    synth.voices = [de, google];
+    for (const l of synth.listeners) l();
+    synth.end();
+    expect(synth.spoken.length).toBeGreaterThan(1);
+    expect(synth.spoken.every((u) => u.voice === de)).toBe(true);
   });
 
   it('also finds late voices when the event never comes', () => {

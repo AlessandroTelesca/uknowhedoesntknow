@@ -7,13 +7,10 @@
  * provides (speech synthesis, utterance class, timers) is injectable, so the logic runs in tests.
  */
 import { SCHAFFNER } from '../../config';
+import { pickVoice, type VoiceLike } from '../../audio/speechVoice';
 import { renderSay, type Say } from './lines';
 
-/** The part of `SpeechSynthesisVoice` we read. */
-export interface VoiceLike {
-  lang: string;
-  name?: string;
-}
+export { pickVoice, type VoiceLike };
 
 /** The part of `SpeechSynthesisUtterance` we set and listen to. */
 export interface UtteranceLike {
@@ -45,6 +42,8 @@ export interface PresenterOptions {
   synth?: SpeechSynthesisLike | null;
   /** Default: the global `SpeechSynthesisUtterance`. */
   Utterance?: UtteranceCtor;
+  /** Name of the voice chosen in the settings ("Sprachausgabe"), '' = best German one. */
+  preferredVoice?: () => string;
   rate?: number;
   pitch?: number;
   /** Test hooks, default the global timers. */
@@ -102,16 +101,12 @@ export function utteranceVolume(gain: number): number {
   return Math.min(1, (Math.max(0, gain) / 1.5) ** 2 * 1.5);
 }
 
-/** `de-DE` first, then any German voice, else none (the utterance's `lang` picks a default). */
-export function pickVoice(voices: readonly VoiceLike[]): VoiceLike | null {
-  const lang = (v: VoiceLike) => v.lang.replace('_', '-').toLowerCase();
-  return voices.find((v) => lang(v) === 'de-de') ?? voices.find((v) => lang(v).startsWith('de')) ?? null;
-}
-
 interface Line {
   say: Say;
   text: string;
   chunks: string[];
+  /** Fixed when the line starts, so a voice list that changes mid-line cannot switch the voice. */
+  voice?: VoiceLike | null;
 }
 
 export class Presenter {
@@ -126,7 +121,7 @@ export class Presenter {
   private readonly setT: (fn: () => void, ms: number) => unknown;
   private readonly clearT: (h: unknown) => void;
   private readonly onVoices = () => {
-    this.voice = pickVoice(this.synth?.getVoices() ?? []);
+    this.voice = pickVoice(this.synth?.getVoices() ?? [], this.opts.preferredVoice?.() ?? '');
   };
 
   private voice: VoiceLike | null = null;
@@ -243,6 +238,7 @@ export class Presenter {
       const u = new this.Utterance(' ');
       u.volume = 0;
       u.lang = 'de-DE';
+      if (this.voice) u.voice = this.voice;
       this.synth.speak(u);
     } catch {
       /* no speech, no problem */
@@ -302,6 +298,8 @@ export class Presenter {
       this.pump();
       return;
     }
+    this.onVoices(); // voices may have arrived without an event, or the setting changed
+    line.voice = this.voice;
     this.setSpeaking(true);
     this.speakChunk(line, 0, ++this.token);
   }
@@ -321,10 +319,10 @@ export class Presenter {
     try {
       const u = new this.Utterance!(text);
       u.lang = 'de-DE';
-      if (!this.voice) this.onVoices(); // voices may have arrived without an event
-      if (this.voice) u.voice = this.voice;
+      if (line.voice) u.voice = line.voice;
       u.rate = this.opts.rate ?? 1;
-      u.pitch = this.opts.pitch ?? 1.05;
+      // Neutral pitch: any shift makes the formant voices (eSpeak) noticeably harder to follow.
+      u.pitch = this.opts.pitch ?? 1;
       u.volume = utteranceVolume(presenterGain(this.opts.volume(), this.opts.important ?? true));
       u.onend = advance;
       u.onerror = advance;

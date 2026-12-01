@@ -70,7 +70,7 @@ flicker, blackouts, oncoming trains, NPCs, map events, ambience     same picture
 | Scene (hypertrain parts, world) | `src/scene/world.ts`, `src/scene/coach.ts`, `src/scene/lighting.ts`, `src/scene/tunnel.ts`, `src/scene/neighbours.ts` | [Rendering and scene](../features/rendering-scene.md) |
 | Render pipeline (bloom, tone mapping, vignette) | `src/render/pipeline.ts` | [Rendering and scene](../features/rendering-scene.md) |
 | Characters | `src/characters/`, `src/ui/editor.ts`, `src/ui/preview.ts` | [Characters](../features/characters.md) |
-| Audio | `src/audio/voice.ts`, `src/audio/ambience.ts`, `src/audio/denoise.ts` | [Voice and audio](../features/voice-audio.md) |
+| Audio | `src/audio/voice.ts`, `src/audio/ambience.ts`, `src/audio/denoise.ts`, `src/audio/speechVoice.ts` (speech voice picker) | [Voice and audio](../features/voice-audio.md) |
 | UI | `src/ui/` (menu, settings, room dialog, editor, lists, panels), `src/style.css` | [Menu, settings and input](../features/menu-settings.md), [Styling guide](../ui/STYLING-GUIDE.md) |
 | Words, decks, lists | `src/words/` (`vault.ts`, `content.ts`, `lists.ts`, `custom.ts`), `src/game/roomKey.ts`, `src/game/roomLists.ts` | [Built-in decks](../features/content-decks.md), [Custom lists](../features/custom-lists.md) |
 | Debug | `src/debug/` (panel, "Meine Sicht", frame and mouse traces, GPU timer), `src/ui/benchPanel.ts` | [Debug tools, build and deploy](../features/debug-build.md) |

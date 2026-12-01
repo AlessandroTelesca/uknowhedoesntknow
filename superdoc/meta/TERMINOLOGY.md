@@ -32,6 +32,7 @@ Project-specific vocabulary. When the user uses a term defined here, use the sam
 - **Schaffner** — the conductor figure who scolds players who talk too loud (`src/game/schaffner.ts`). Three modes: off (`Schaffner aus`), `nur ermahnen` (warns only), `mit Punktabzug` (warns and costs a point). See [voice-audio](../features/voice-audio.md).
 - **Ruhige Umgebung** — setting `quietAmbience`: lowers the steady ambience bed (rumble, hum, rain), one-off noises like a bell or knock stay as they are.
 - **Nur Mundbewegung** — voice mode `voiceMode: 'mouth'`, the default: no audio is sent, only the player's mouth level (message `lvl`) while it is above the Schwelle, so mouths and the Schaffner work while the group talks over another voice app. The other modes are Offen, Automatisch, Push-to-talk. See [voice-audio](../features/voice-audio.md).
+- **Sprachausgabe** — setting `ttsVoice` (Ton tab): the speech-synthesis voice for Durchsagen, the Schaffner and the Moderator, Automatisch by default (best-ranked German voice, `src/audio/speechVoice.ts`). See [voice-audio](../features/voice-audio.md), "Speech voice".
 - **Schwelle** — setting `vadLevel`: the level above which Automatisch opens the gate or Nur Mundbewegung moves the mouth.
 
 ### Graphics and comfort

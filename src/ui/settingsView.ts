@@ -1,3 +1,4 @@
+import { germanVoices, pickVoice } from '../audio/speechVoice';
 import { getVoice, type MicState } from '../audio/voice';
 import { el } from './dom';
 import { GLOW_LEVELS, onSettings, settings, updateSettings, type Settings } from './store';
@@ -180,7 +181,44 @@ export class SettingsView {
         this.slider('Stimmen', 'voiceVolume', 0, 1.5, 0.05, pct, { extra: tone, hint: 'Lautstärke der anderen, mit dem Testton prüfen.' }),
       ),
       group('Umgebung', this.toggle('Ruhige Umgebung', 'quietAmbience', 'Dämpft das Dauerrauschen stark. Klingel und Klopfen bleiben.')),
+      group('Sprachausgabe', this.speechVoice()),
     ];
+  }
+
+  /** Voice for announcements, the Schaffner and the Erbe presenter (browser speech synthesis). */
+  private speechVoice(): HTMLElement {
+    const synth = typeof speechSynthesis === 'undefined' ? null : speechSynthesis;
+    const select = el('select', 'select');
+    const fill = () => {
+      const voices = synth?.getVoices() ?? [];
+      const auto = pickVoice(voices);
+      select.replaceChildren(new Option(auto?.name ? `Automatisch (${auto.name})` : 'Automatisch', ''));
+      for (const v of germanVoices(voices)) select.append(new Option(v.name, v.name));
+      select.value = settings.ttsVoice;
+      if (select.value !== settings.ttsVoice) select.value = '';
+    };
+    fill();
+    // Chrome loads the list asynchronously, sometimes in several steps.
+    synth?.addEventListener('voiceschanged', fill);
+    select.addEventListener('change', () => updateSettings({ ttsVoice: select.value }));
+    const probe = el('button', 'btn ghost', 'Probe');
+    probe.type = 'button';
+    probe.disabled = !synth;
+    probe.addEventListener('click', () => {
+      if (!synth) return;
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance('Willkommen zu Das Erbe. Wer erbt heute die fünfzigtausend Euro?');
+      u.lang = 'de-DE';
+      const v = pickVoice(synth.getVoices(), settings.ttsVoice);
+      if (v) u.voice = v;
+      synth.speak(u);
+    });
+    const row = el('div', 'row');
+    row.append(select, probe);
+    return this.field('Stimme', row, {
+      control: select,
+      hint: synth ? 'Für Durchsagen, Schaffner und den Moderator. Klingt sie blechern, eine andere wählen.' : 'Dieser Browser hat keine Sprachausgabe, nur Untertitel.',
+    });
   }
 
   // ---------- STIMME ----------

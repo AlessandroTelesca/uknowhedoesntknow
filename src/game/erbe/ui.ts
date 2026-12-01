@@ -397,7 +397,11 @@ export class ErbeUi implements GameUi {
   ) {
     const host = opts.host ?? document.body;
     this.seatOf = opts.seatOf ?? ((id) => this.game.state?.players.indexOf(id) ?? -1);
-    this.presenter = new Presenter({ volume: opts.volume ?? (() => settings.announceVolume), important: true });
+    this.presenter = new Presenter({
+      volume: opts.volume ?? (() => settings.announceVolume),
+      important: true,
+      preferredVoice: () => settings.ttsVoice,
+    });
     this.presenter.onLine = (text) => {
       this.sub.textContent = text;
     };
