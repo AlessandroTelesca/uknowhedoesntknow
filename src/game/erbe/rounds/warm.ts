@@ -209,7 +209,7 @@ function settle(h: ErbeHost, now: number, a: { given?: string; pick?: number; ti
   s.reveal = reveal({ who, ok, timeout: !!a.timeout, given, answer, full, pick: a.pick ?? null, right, gain });
   const act = h.active();
   if (trigger) s.risk = who;
-  else if (w.turns >= ERBE.warmTurnsMax * act.length) s.risk = capRisk(h);
+  else if (w.turns >= Math.min(ERBE.warmTurnsMax * act.length, ERBE.warmTurnsStageMax)) s.risk = capRisk(h);
   s.step = 'reveal';
   s.deadline = now + ERBE.revealMs;
 }
@@ -242,7 +242,7 @@ export function goRisk(h: ErbeHost, now: number): void {
 
 export function challenge(h: ErbeHost, risk: string, opponent: string, now: number): void {
   h.say('challenge', { player: h.name(risk), opponent: h.name(opponent) });
-  startKopf(h, 'warm', risk, opponent, now);
+  startKopf(h, h.active().length > ERBE.koAbove ? 'ko' : 'warm', risk, opponent, now);
 }
 
 export function riskIntent(h: ErbeHost, from: string, i: Intent, now: number): boolean {

@@ -137,6 +137,29 @@ describe('Das Erbe over the network: whole games', () => {
     expect(copy.scores).toEqual(s.scores);
   });
 
+  it.each([5, 8])('%i players (the host plays, the others are bots) finish with a winner; knockouts leave nobody in with a lost seat', async (n) => {
+    const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].slice(0, n);
+    const r = rig(ids);
+    const bots = new ErbeBots(r.room, ids.slice(1), { loadBank: r.loadBank, now: r.now, rand: mulberry32(21 + n) });
+    r.autopilot('a');
+    await r.start();
+    await flush();
+    expect(r.g.a.state!.players).toHaveLength(n);
+    let i = 0;
+    while (r.g.a.running && i++ < 60_000) {
+      r.step(250);
+      bots.tick(r.now());
+    }
+    const s = r.g.a.state!;
+    expect(s.phase).toBe('done');
+    expect(s.players).toContain(s.winner);
+    expect(s.out).toHaveLength(n - 2);
+    r.room.pump();
+    const copy = (bots as unknown as { bots: { game: ErbeGame }[] }).bots[0].game.state!;
+    expect(copy.phase).toBe('done');
+    expect(copy.winner).toBe(s.winner);
+  });
+
   it('a second start after the end is round 2 with everybody at zero again', async () => {
     const r = rig(['a', 'b']);
     await r.start();

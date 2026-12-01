@@ -2192,3 +2192,139 @@ describe('Erbe: the list of asked questions', () => {
     for (let i = 0; i < bank.hundert.length * 2 + 5; i++) expect(h.draw('hundert')).not.toBeNull();
   });
 });
+
+describe('Erbe: five to eight players', () => {
+  const IDS = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+  const mkN = (n: number, bank: Bank = BANK, seed = 7): ErbeHost =>
+    new ErbeHost(IDS.slice(0, n).map((id, seat) => ({ id, seat, name: id.toUpperCase() })), bank, T0, 1, seed);
+
+  /** Plays to the end; checks every state with the client's `parseState` and records every Kopf an Kopf. */
+  function playChecked(n: number, seed: number) {
+    const duels: { kind: string; before: Record<string, number>; inBefore: number; loser: string; out: boolean; scores: Record<string, number> }[] = [];
+    let saved: { before: Record<string, number>; inBefore: number } | null = null;
+    let seen: unknown = null;
+    const h = mkN(n, BANK, seed);
+    drive(h, T0, {
+      ok: (p) => p !== 'b',
+      stop: (s) => {
+        expect(parseState({ ...structuredClone(s), sentAt: 1 }), `phase ${s.phase}/${s.step}`).not.toBeNull();
+        if (s.phase === 'kopf' && s.step === 'intro' && s.kopf!.kind !== 'tie') {
+          saved = { before: { ...s.scores }, inBefore: s.players.length - s.out.length };
+          seen = null;
+        }
+        if (s.phase === 'kopf' && s.step === 'reveal' && s.kopf!.result && s.kopf !== seen && s.kopf!.kind !== 'tie' && saved) {
+          seen = s.kopf;
+          duels.push({ kind: s.kopf!.kind, ...saved, loser: s.kopf!.result.loser, out: s.out.includes(s.kopf!.result.loser), scores: { ...s.scores } });
+        }
+        return false;
+      },
+    });
+    return { h, duels };
+  }
+
+  for (const n of [5, 6, 7, 8]) {
+    it(`${n} players reach a winner; while more than four are in the Kopf an Kopf loser is out and no Erbe changes hands`, () => {
+      const { h, duels } = playChecked(n, 3 + n);
+      const s = st(h);
+      expect(s.phase).toBe('done');
+      expect(s.winner).not.toBeNull();
+      expect(s.out).not.toContain(s.winner);
+      expect(s.out.length).toBe(n - 2);
+      expect(new Set(s.out).size).toBe(s.out.length);
+      // One knockout duel per player above four; the duels at four players or fewer are money duels.
+      const kos = duels.filter((d) => d.inBefore > ERBE.koAbove);
+      expect(kos.length).toBe(n - ERBE.koAbove);
+      for (const d of kos) {
+        expect(d.kind).toBe('ko');
+        expect(d.out).toBe(true);
+        expect(d.scores).toEqual(d.before);
+      }
+      for (const d of duels.filter((x) => x.inBefore <= ERBE.koAbove)) {
+        expect(d.kind).toBe('warm');
+        expect(d.out).toBe(false);
+      }
+    });
+  }
+
+  it('at four players the money rules are unchanged: nobody leaves, the winner takes half plus the bonus', () => {
+    const { duels } = playChecked(4, 5);
+    expect(duels.length).toBeGreaterThan(0);
+    for (const d of duels) {
+      expect(d.kind).toBe('warm');
+      expect(d.out).toBe(false);
+      expect(d.scores).not.toEqual(d.before);
+    }
+  });
+
+  /** Plays the Stromschlag of a fresh game until somebody is at risk and picks the opponent `k` (index among the others). */
+  function toKopf(n: number, k: number) {
+    const h = mkN(n, { ...BANK, fehler: [], hinweise: [], jahre: [] });
+    let t = toAsk(h, T0, 'schlag');
+    while (!st(h).risk) {
+      const s = st(h);
+      expect(s.warm!.picks.length).toBeLessThan(s.q!.opts.length);
+      act(h, s.turn!, { a: 'pick', i: s.q!.opts.findIndex((_, i) => !s.warm!.picks.some((x) => x.i === i)) }, t);
+      if (!st(h).risk) t = wait(h, t, (x) => x.step === 'ask');
+    }
+    t = wait(h, t, (s) => s.phase === 'risk');
+    const p = st(h).turn!;
+    const opps = h.active().filter((x) => x !== p);
+    return { h, t, p, opps, ok: act(h, p, { a: 'opponent', id: opps[k] }, t) };
+  }
+
+  it('the knockout is a decision: undo brings the loser back and restores the Erbe; a new host plays on from the state', () => {
+    const { h, t: t0 } = toKopf(5, 0);
+    expect(st(h).kopf!.kind).toBe('ko');
+    let t = wait(h, t0, (s) => s.phase === 'kopf' && s.step === 'ask' && !!s.q);
+    const scores = { ...st(h).scores };
+    // Nobody guesses: the runner's clock runs out.
+    t = wait(h, t + 1, (s) => s.step === 'reveal');
+    const loser = st(h).kopf!.result!.loser;
+    expect(st(h).out).toEqual([loser]);
+    expect(st(h).scores).toEqual(scores);
+    // A new host takes over from the public state with the loser already out.
+    const copy = ErbeHost.fromState(structuredClone(st(h)), BANK, t);
+    expect(copy.active().length).toBe(4);
+    expect(copy.s.out).toEqual([loser]);
+    drive(copy, t);
+    expect(copy.s.phase).toBe('done');
+    expect(h.undo(t + 10)).toBe(true);
+    expect(st(h).out).toEqual([]);
+    expect(st(h).phase).toBe('kopf');
+    expect(st(h).kopf!.result).toBeNull();
+  });
+
+  it('a stage ends after at most warmTurnsStageMax turns, however many players are in', () => {
+    expect(ERBE.warmTurnsStageMax).toBe(16);
+    for (const [n, want] of [[2, 8], [3, 12], [4, 16], [5, 16], [8, 16]] as const) {
+      const h = mkN(n, { ...BANK, hinweise: [], jahre: [], schlag: [] });
+      let t = toAsk(h, T0, 'fehler');
+      let turns = 0;
+      // Everybody answers right: only the cap rule can end the stage.
+      while (!st(h).risk) {
+        act(h, st(h).turn!, { a: 'answer', text: right(h) }, t);
+        turns++;
+        if (!st(h).risk) t = wait(h, t, (x) => x.step === 'ask');
+      }
+      expect(turns, `${n} players`).toBe(want);
+      expect(st(h).warm!.turns).toBe(want);
+    }
+  });
+
+  it('the at-risk player of an eight-player game can pick any of the seven opponents; Stromschlag never runs out of options', () => {
+    for (let k = 0; k < 7; k++) {
+      const { h, p, opps, ok } = toKopf(8, k);
+      expect(opps.length).toBe(7);
+      expect(ok).toBe(true);
+      expect(st(h).kopf).toMatchObject({ kind: 'ko', first: p, second: opps[k] });
+    }
+  });
+
+  it('parseState accepts eight players and refuses nine', () => {
+    const h = mkN(8);
+    expect(parseState({ ...structuredClone(h.s), sentAt: 1 })).not.toBeNull();
+    const nine = { ...structuredClone(h.s), sentAt: 1 };
+    nine.players = [...nine.players, 'i'];
+    expect(parseState(nine)).toBeNull();
+  });
+});

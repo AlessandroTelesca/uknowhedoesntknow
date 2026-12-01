@@ -109,6 +109,13 @@
 .er-scores li.out .pname { text-decoration: line-through; }
 .er-scores li.turn .pname { color: var(--amber); }
 .er-scores li.winner b { color: #9bff7a; }
+/* More than four seats: compact rows so eight fit (see ui.ts DENSE_ABOVE). */
+.er-scores.dense { gap: 2px; }
+.er-scores.dense li { padding: 1px 0; font-size: 12px; gap: 5px; }
+.er-scores.dense b { min-width: 5em; font-size: 12px; }
+.er-scores.dense .tag { padding: 2px 4px; font-size: 9px; }
+.er-opps-many { grid-template-columns: repeat(3, 1fr); }
+.er-opps-many .er-opt { padding: 9px 10px; font-size: 14px; }
 .er-errs { color: #ff8a7a; font: 600 12px/1 var(--font-mono); letter-spacing: .1em; }
 
 /* Presenter card */
@@ -141,7 +148,7 @@
   .er-board .eyebrow, .er-board .wi-phase { display: none; }
   .er-bar { top: 14vh; }
   .er-host { right: 8px; bottom: 8px; width: calc((100vw - 16px) / var(--ui)); }
-  .er-nine, .er-tiles, .er-counts { grid-template-columns: repeat(2, 1fr); }
+  .er-nine, .er-tiles, .er-counts, .er-opps-many { grid-template-columns: repeat(2, 1fr); }
   .er-question { font-size: 1.5rem; }
 }
 
@@ -196,4 +203,13 @@ body.benching .er-bar { width: min(760px, calc((100vw - 16px) / var(--ui) - var(
 /* Benchmark layout: keep the Erbe column clear of the hint line below it (they touched by 1 px at 800 px wide). */
 @media (max-width: 1180px) {
   body.benching.er-on .er-board { bottom: 68px; }
+}
+
+/* More than four seats: the column is about 40 px taller, so the slim subtitle box no longer fits above it (the bar ends
+   right above the column). It sits beside the column instead, in the space left of the docked panel (about 160 px at
+   800 px wide). With the end card open the column is hidden below 1120 px and the box goes back to the corner. */
+@media (max-width: 1180px) {
+  body.benching.er-many .er-host { left: 274px; right: auto; bottom: 68px; width: min(320px, calc(100vw / var(--ui) - 274px - var(--bench-w) - 12px)); max-height: 188px; overflow-y: auto; }
+  body.benching.er-many .er-sub { font-size: 12.5px; min-height: 0; }
+  body.wi-dialog.benching.er-many .er-host { left: 16px; bottom: 58px; width: 250px; max-height: none; }
 }

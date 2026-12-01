@@ -211,6 +211,22 @@ export const INTRO_VARIANTS: Record<GameId, Variant[]> = {
   ],
 };
 
+/** The Kopf an Kopf with more than four players still in: the loser is out, no money changes hands. */
+export const INTRO_KO: Variant[] = [
+  (c) => `${c.title('kopf')}! Zu einer Erklärung erscheinen nach und nach die Buchstaben, und eure Schachuhr läuft. Wem die Zeit ausgeht, scheidet aus, und es geht kein Geld über den Tisch.`,
+  (c) => `Jetzt wird es ernst: ${c.title('kopf')}. Solange mehr als vier von euch im Spiel sind, ist der Verlierer raus.`,
+  () => `Zwei Kandidaten, eine Schachuhr und ein gesuchtes Wort. Wem zuerst die Zeit ausgeht, muss gehen.`,
+  (c) => `Ring frei für ${c.title('kopf')}! Ich lese die Erklärung vor, ihr ratet um die Wette, und wer verliert, scheidet aus.`,
+];
+
+/** `kopfWin` of a knockout duel (`out` argument): the loser is out. */
+export const KO_WIN: Variant[] = [
+  (c) => `${c.N('winner')} gewinnt das Duell, ${c.n('loser', 'der andere')} scheidet aus!`,
+  (c) => `Bravissimo, ${c.n('winner', 'Sieger')}! Du bleibst im Spiel, ${c.n('loser', 'dein Gegner')} ist ausgeschieden.`,
+  (c) => `Das war's für ${c.n('loser', 'den Verlierer')}! ${c.N('winner')} ist weiter.`,
+  (c) => `Entscheidung im Kopf an Kopf: ${c.N('winner')} bleibt, ${c.n('loser', 'der andere')} ist raus.`,
+];
+
 export const VARIANTS: Record<VariantKind, Variant[]> = {
   welcome: [
     () => `Herzlich willkommen, liebe Zuschauer, zu Das Erbe! Wer von euch nimmt am Ende das Geld mit nach Hause?`,
@@ -396,6 +412,10 @@ export function renderSay(s: Say): { text: string; speech: string } {
     const list = (INTRO_VARIANTS as Record<string, Variant[] | undefined>)[game];
     // A game we have no rules for: a neutral line instead of silence.
     variant = list ? pick(list, s.v) : () => 'Neues Spiel, neue Chance!';
+    // The Kopf an Kopf of a knockout (more than four players in) has its own rules text: the loser is out.
+    if (game === 'kopf' && args.ko) variant = pick(INTRO_KO, s.v);
+  } else if (s.kind === 'kopfWin' && args.out) {
+    variant = pick(KO_WIN, s.v);
   } else if (Object.prototype.hasOwnProperty.call(VARIANTS, s.kind)) {
     variant = pick(VARIANTS[s.kind as VariantKind], s.v);
   }

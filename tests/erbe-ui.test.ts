@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { ERBE } from '../src/config';
+import { INTRO_KO, KO_WIN, renderSay } from '../src/game/erbe/lines';
 import type { ErbeState } from '../src/game/erbe/types';
 import {
   actorOf,
@@ -15,6 +16,8 @@ import {
   joinNames,
   keyAction,
   kopfLeft,
+  KO_RULE,
+  kopfOutText,
   kopfWinText,
   maskCells,
   mayTakeFocus,
@@ -303,6 +306,18 @@ describe('keys', () => {
     expect(keyAction(s, 'a', 'Digit3')).toBeNull();
     expect(keyAction(s, 'c', 'Digit1')).toBeNull();
   });
+  it('chooses among seven opponents with the keys 1 to 7 (eight players), also on the numpad', () => {
+    const players = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
+    const s = base({ phase: 'risk', turn: 'a', risk: 'a', players, names: {}, scores: {} });
+    expect(opponents(s, 'a')).toEqual(['b', 'c', 'd', 'e', 'f', 'g', 'h']);
+    for (let d = 1; d <= 7; d++) expect(keyAction(s, 'a', `Digit${d}`)).toEqual({ k: 'opponent', id: players[d] });
+    expect(keyAction(s, 'a', 'Numpad7')).toEqual({ k: 'opponent', id: 'h' });
+    expect(keyAction(s, 'a', 'Digit8')).toBeNull();
+    // Somebody already out is skipped.
+    const t = { ...s, out: ['c'] };
+    expect(keyAction(t, 'a', 'Digit2')).toEqual({ k: 'opponent', id: 'd' });
+    expect(keyAction(t, 'a', 'Digit7')).toBeNull();
+  });
   it('has no key for the Joker (the answer box has the focus, a letter would be typed)', () => {
     const d = { first: 'a', second: 'b', holder: 'a', jolly: 'a', steal: false, left: 1, since: 0, last: null };
     const s = base({ phase: 'duell', duell: d });
@@ -356,6 +371,29 @@ describe('texts from the browser test', () => {
     expect(kopfWinText(5000 + bonus, true, 'Ente', 'Mo')).toBe(`Du gewinnst ${euro(5000 + bonus)} (5.000 € von Mo)`);
     expect(kopfWinText(5000 + bonus, false, 'Ente', 'Mo')).toBe(`Ente gewinnt ${euro(5000 + bonus)} (5.000 € von Mo)`);
     expect(kopfWinText(bonus, false, 'Ente', 'Mo')).toBe(`Ente gewinnt ${euro(bonus)}`);
+  });
+  it('kopfOutText says who is out and names no money', () => {
+    expect(kopfOutText('winner', 'Ente', 'Mo')).toBe('Du bist weiter, Mo ist raus');
+    expect(kopfOutText('loser', 'Ente', 'Mo')).toBe('Du bist raus, Ente ist weiter');
+    expect(kopfOutText('other', 'Ente', 'Mo')).toBe('Mo ist raus, Ente ist weiter');
+    for (const w of ['winner', 'loser', 'other'] as const) expect(kopfOutText(w, 'Ente', 'Mo')).not.toMatch(/€/);
+  });
+  it('the knockout Kopf an Kopf has its own presenter lines: the loser is out, no money, no tiebreak talk', () => {
+    for (let v = 0; v < KO_WIN.length * 2; v++) {
+      const r = renderSay({ seq: 1, kind: 'kopfWin', args: { winner: 'Anna', loser: 'Ben', amount: 0, out: 1 }, v });
+      expect(r.text, `#${v}`).toMatch(/Anna/);
+      expect(r.text, `#${v}`).toMatch(/Ben/);
+      expect(r.text, `#${v}`).toMatch(/aus|raus|weiter|bleibt/);
+      expect(r.text, `#${v}`).not.toMatch(/€|Stechen/);
+      const intro = renderSay({ seq: 1, kind: 'intro', args: { game: 'kopf', ko: 1 }, v });
+      expect(intro.text, `#${v}`).toMatch(/aus|raus|gehen/);
+      expect(intro.text, `#${v}`).not.toMatch(/Hälfte/);
+    }
+    expect(KO_WIN.length).toBeGreaterThanOrEqual(4);
+    expect(INTRO_KO.length).toBeGreaterThanOrEqual(4);
+    // Without the flag the old money lines stay.
+    expect(renderSay({ seq: 1, kind: 'kopfWin', args: { winner: 'Anna', loser: 'Ben', amount: 8000 }, v: 0 }).text).toContain('8.000 €');
+    expect(ruleText('kopf')).not.toContain(KO_RULE);
   });
   it('duellLastText shows the right answer first, then who got it wrong', () => {
     expect(duellLastText({ q: 'Welches Gas?', answer: 'Kohlenmonoxid', ok: false }, 'Deniz')).toBe('Zuletzt: Welches Gas? Richtig: Kohlenmonoxid – Deniz lag falsch');

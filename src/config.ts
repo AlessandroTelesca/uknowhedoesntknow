@@ -624,6 +624,10 @@ export const ERBE = {
   jahreSpread: 15,
   /** Warm-ups: after this many turns per player without anyone at risk, the one with the most errors is. */
   warmTurnsMax: 4,
+  /** ...but never more than this many turns in one warm-up stage (with 8 players 4 per player would be 32). */
+  warmTurnsStageMax: 16,
+  /** With more players than this still in, the loser of a warm-up Kopf an Kopf is out and no money changes hands (as on TV); with this many or fewer the money rules apply. */
+  koAbove: 4,
   schlagPickMs: 10000,
   pickOpponentMs: 12000,
   /** Kopf an Kopf: chess clock per player (tiebreak shorter), one more letter every `kopfLetterMs`. The winner takes `kopfTakeShare` of the loser's Erbe (rounded down to 1,000) plus `kopfBonus`. */

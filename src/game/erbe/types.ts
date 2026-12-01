@@ -1,4 +1,4 @@
-import { ERBE } from '../../config';
+import { ERBE, NET } from '../../config';
 
 // Public state, intents and their validation for "Das Erbe". No rules here, see logic.ts and rounds/.
 
@@ -85,8 +85,8 @@ export interface Warm {
 }
 
 export interface Kopf {
-  /** `warm`: the at-risk player against a chosen opponent; `tie`: the loser is eliminated. */
-  kind: 'warm' | 'tie';
+  /** `warm`: the at-risk player against a chosen opponent, money changes hands; `ko`: the same with more than `ERBE.koAbove` players in, the loser is out and no money moves; `tie`: tiebreak at a cut, the loser is out. */
+  kind: 'warm' | 'ko' | 'tie';
   /** The one who starts, and the other. */
   first: string;
   second: string;
@@ -261,7 +261,7 @@ const isWarm = (v: unknown): v is Warm =>
   isRec(v) && isNum(v.turns) && isNumRec(v.errors) && isNumRec(v.row) && Array.isArray(v.picks) && v.picks.length <= 9 && v.picks.every((p) => isRec(p) && isNum(p.i) && isStr(p.by));
 const isKopf = (v: unknown): v is Kopf =>
   isRec(v) &&
-  (v.kind === 'warm' || v.kind === 'tie') &&
+  (v.kind === 'warm' || v.kind === 'tie' || v.kind === 'ko') &&
   isStr(v.first) &&
   isStr(v.second) &&
   isNumRec(v.left) &&
@@ -285,7 +285,7 @@ const isTriell = (v: unknown): v is Triell =>
   typeof v.imp === 'boolean' &&
   isStr(v.topic) &&
   isNum(v.cnt) &&
-  isStrs(v.passed, 4) &&
+  isStrs(v.passed, NET.maxSeats) &&
   orNull(v.after, (x): x is object => isRec(x) && (x.k === 'tile' || x.k === 'pass') && isStr(x.p));
 const isDuell = (v: unknown): v is Duell =>
   isRec(v) &&
@@ -309,7 +309,7 @@ export function parseState(v: unknown): (ErbeState & { sentAt: number }) | null 
   if (!isRec(v)) return null;
   if (!PHASES.includes(v.phase as Phase) || !STEPS.includes(v.step as Step)) return null;
   if (!isNum(v.round) || !isNum(v.undo) || !isNum(v.sentAt) || !isNum(v.rng) || !isNum(v.sayN)) return null;
-  if (!isStrs(v.players, 4) || !isStrs(v.out, 4) || !isStrRec(v.names) || !isNumRec(v.scores)) return null;
+  if (!isStrs(v.players, NET.maxSeats) || !isStrs(v.out, NET.maxSeats) || !isStrRec(v.names) || !isNumRec(v.scores)) return null;
   if (!orNull(v.turn, strOrNull) || !orNull(v.deadline, isNum) || !orNull(v.risk, strOrNull) || !orNull(v.cut, strOrNull) || !orNull(v.winner, strOrNull)) return null;
   if (!orNull(v.q, isQ) || !orNull(v.reveal, isReveal) || !orNull(v.warm, isWarm) || !orNull(v.kopf, isKopf) || !orNull(v.triell, isTriell) || !orNull(v.duell, isDuell)) return null;
   if (!isStrs(v.warmLeft, 4) || !isStrs(v.used, USED_MAX) || typeof v.triellDone !== 'boolean') return null;

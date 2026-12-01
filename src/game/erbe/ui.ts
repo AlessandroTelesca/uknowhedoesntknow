@@ -236,6 +236,16 @@ export function kopfWinText(amount: number, you: boolean, winner: string, loser:
   return `${you ? 'Du gewinnst' : `${winner} gewinnt`} ${euro(amount)}${from}`;
 }
 
+/**
+ * The result line of a knockout Kopf an Kopf (more than four players in): nobody gets money, the loser is out.
+ * `you` is who the screen is for: the winner, the loser or somebody watching.
+ */
+export function kopfOutText(you: 'winner' | 'loser' | 'other', winner: string, loser: string): string {
+  if (you === 'winner') return `Du bist weiter, ${loser} ist raus`;
+  if (you === 'loser') return `Du bist raus, ${winner} ist weiter`;
+  return `${loser} ist raus, ${winner} ist weiter`;
+}
+
 /** Who has already tried the Triell question, without the player about to answer now. */
 export function triedBy(s: ErbeState): string[] {
   const passed = s.triell?.passed ?? [];
@@ -261,6 +271,12 @@ const RULES: Partial<Record<Phase, string>> = {
   triell: 'Wähle ein Thema. Jede Frage hat vier Antworten, wer danebenliegt, gibt die Frage weiter.',
   duell: `Eine gemeinsame Uhr läuft ${Math.round(ERBE.duellClockMs / 1000)} Sekunden. Wer richtig antwortet, bleibt dran, bei einer falschen Antwort darf der Gegner kontern. Der Führende hat einen Joker.`,
 };
+
+/** With more players than this the Erbe column and the opponent choice use compact layouts. */
+const DENSE_ABOVE = 4;
+
+/** Added to the Kopf an Kopf rule while more than four players are in. */
+export const KO_RULE = 'Wem die Zeit ausgeht, scheidet aus; es geht kein Geld über den Tisch.';
 
 export function ruleText(phase: Phase): string {
   return RULES[phase] ?? '';
@@ -470,7 +486,7 @@ export class ErbeUi implements GameUi {
     this.visible = false;
     this.presenter.dispose();
     for (const e of [this.bar, this.board, this.done, this.card]) e.remove();
-    document.body.classList.remove('wi-dialog', 'er-on');
+    document.body.classList.remove('wi-dialog', 'er-on', 'er-many');
   }
 
   close(): void {
@@ -575,11 +591,13 @@ export class ErbeUi implements GameUi {
       for (const e of [this.bar, this.board, this.done, this.card]) e.hidden = true;
       this.live = [];
       this.input.blur();
-      document.body.classList.remove('wi-dialog', 'er-on');
+      document.body.classList.remove('wi-dialog', 'er-on', 'er-many');
       return;
     }
     this.card.hidden = false;
     document.body.classList.add('er-on');
+    // More than four seats: the Erbe column gets compact rows (erbe.css), and the benchmark layout makes room for them.
+    document.body.classList.toggle('er-many', (s?.players.length ?? 0) > DENSE_ABOVE);
     if (!s) {
       this.bar.hidden = false;
       this.board.hidden = true;
@@ -643,7 +661,7 @@ export class ErbeUi implements GameUi {
     b.hidden = false;
     const actor = s.step === 'ask' ? actorOf(s) : null;
     b.replaceChildren(el('span', 'eyebrow', 'Das Erbe'), el('strong', 'wi-phase', 'Wer erbt?'));
-    const ol = el('ol', 'wi-scores er-scores');
+    const ol = el('ol', s.players.length > DENSE_ABOVE ? 'wi-scores er-scores dense' : 'wi-scores er-scores');
     for (const id of s.players) {
       const out = s.out.includes(id);
       const li = el('li');
@@ -949,7 +967,7 @@ export class ErbeUi implements GameUi {
     out.push(line);
     if (s.turn === me && s.step === 'ask' && !s.out.includes(me)) {
       out.push(el('span', 'er-pick', 'Wähle deinen Gegner:'));
-      const row = el('div', 'er-opts er-opps');
+      const row = el('div', opponents(s, me).length > DENSE_ABOVE ? 'er-opts er-opps er-opps-many' : 'er-opts er-opps');
       opponents(s, me).forEach((id, i) => {
         const b = this.optionButton(i, `${this.nameOf(id)} · ${euro(s.scores[id] ?? 0)}`, true, () => this.game.opponent(id));
         b.style.setProperty('--c', hex(this.seatOf(id)));
@@ -986,7 +1004,7 @@ export class ErbeUi implements GameUi {
     clocks.append(this.clockBox(s, k.first), this.clockBox(s, k.second));
     out.push(clocks);
     if (s.step === 'intro') {
-      out.push(el('p', 'note er-rule', ruleText('kopf')));
+      out.push(el('p', 'note er-rule', k.kind === 'ko' ? `${ruleText('kopf')} ${KO_RULE}` : ruleText('kopf')));
       return out;
     }
     if (q) {
@@ -1003,8 +1021,11 @@ export class ErbeUi implements GameUi {
       const r = k.result;
       const box = el('div', 'er-result');
       box.dataset.tone = r.winner === this.me() ? 'good' : r.loser === this.me() ? 'bad' : 'plain';
+      const me = this.me();
       const text =
-        r.amount > 0
+        k.kind === 'ko'
+          ? kopfOutText(r.winner === me ? 'winner' : r.loser === me ? 'loser' : 'other', this.nameOf(r.winner), this.nameOf(r.loser))
+          : r.amount > 0
           ? kopfWinText(r.amount, r.winner === this.me(), this.nameOf(r.winner), this.nameOf(r.loser))
           : `${this.nameOf(r.loser)} scheidet aus, ${this.nameOf(r.winner)} bleibt im Spiel`;
       box.append(el('strong', '', text));

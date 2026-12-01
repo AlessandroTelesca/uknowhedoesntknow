@@ -6,7 +6,8 @@ import type { Intent } from '../types';
 // "Kopf an Kopf": two players, a chess clock each. The one whose clock runs sees a definition and a word that shows
 // one more letter every `kopfLetterMs`; a correct guess stops their clock and starts the other's with a new word.
 // Whose clock runs out loses. As a warm-up duel the winner takes money from the loser (nobody leaves); as a tiebreak
-// the loser is eliminated.
+// the loser is eliminated. With more than `ERBE.koAbove` players still in, the warm-up duel (kind `ko`) is a knockout
+// like the tiebreak: the loser is out, no money moves.
 
 /** The word with `_` for hidden letters: the first one and `visible - 1` more in the given order are shown. */
 export function maskOf(word: string, order: readonly number[], visible: number): string {
@@ -20,7 +21,7 @@ function visibleAt(len: number, at: number, now: number): number {
 }
 
 /** `a` starts: their clock runs first and gets `kopfStarterBonusMs` on top (starting first is a measurable disadvantage). */
-export function startKopf(h: ErbeHost, kind: 'warm' | 'tie', a: string, b: string, now: number): void {
+export function startKopf(h: ErbeHost, kind: 'warm' | 'ko' | 'tie', a: string, b: string, now: number): void {
   const s = h.s;
   const clock = kind === 'tie' ? ERBE.kopfTieClockMs : ERBE.kopfClockMs;
   s.phase = 'kopf';
@@ -32,7 +33,7 @@ export function startKopf(h: ErbeHost, kind: 'warm' | 'tie', a: string, b: strin
   s.warm = null;
   s.cut = null;
   s.kopf = { kind, first: a, second: b, left: { [a]: clock + ERBE.kopfStarterBonusMs, [b]: clock }, runner: a, since: now, order: [], len: 0, miss: 0, last: null, result: null };
-  h.say('intro', { game: 'kopf' });
+  h.say('intro', kind === 'ko' ? { game: 'kopf', ko: 1 } : { game: 'kopf' });
 }
 
 /** The intro is over: the first clock starts. */
@@ -147,8 +148,11 @@ function end(h: ErbeHost, winner: string, loser: string, now: number, settle: bo
     amount = take + ERBE.kopfBonus;
     h.gain(winner, amount);
   }
+  // A knockout duel (more than `koAbove` players in): the loser is out at once and nothing changes hands.
+  const ko = k.kind === 'ko';
+  if (ko && s.players.includes(loser) && !s.out.includes(loser)) s.out.push(loser);
   k.result = { winner, loser, amount };
-  h.say('kopfWin', { winner: h.name(winner), loser: h.name(loser), amount });
+  h.say('kopfWin', ko ? { winner: h.name(winner), loser: h.name(loser), amount, out: 1 } : { winner: h.name(winner), loser: h.name(loser), amount });
   s.step = 'reveal';
   s.deadline = now + ERBE.revealMs;
   s.turn = null;
@@ -164,7 +168,7 @@ export function kopfAfter(h: ErbeHost, now: number): void {
   const s = h.s;
   const k = s.kopf!;
   s.risk = null;
-  if (k.kind === 'warm') {
+  if (k.kind !== 'tie') {
     h.standings();
     return h.nextWarm(now);
   }
