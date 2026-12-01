@@ -1,15 +1,16 @@
-# Maps — the places the four players sit in
+# Maps — the places the players sit in
 
-A map is the room around the table: geometry, light, background people, ambient events and sound. The host picks one per room (`RoomOpts.map`, default `hypertrain`) and can swap it while the room keeps running. Six exist: Hypertrain, Waschsalon, Bürgeramt, Späti 3 Uhr, WG-Wohnzimmer and Diner. For how the scene is rendered see [rendering-scene.md](rendering-scene.md); for the shared clock that drives everything see [shared-clock-determinism.md](shared-clock-determinism.md); for the voice and sound bus see [voice-audio.md](voice-audio.md). Vocabulary (Schaffner, ...) is in [../meta/TERMINOLOGY.md](../meta/TERMINOLOGY.md); the module map is in [../architecture/overview.md](../architecture/overview.md).
+A map is the room around the table: geometry, light, background people, ambient events and sound. The host picks one per room (`RoomOpts.map`, default `hypertrain`) and can swap it while the room keeps running. Seven exist: Hypertrain, Waschsalon, Bürgeramt, Späti 3 Uhr, WG-Wohnzimmer, Diner and Fernsehstudio (the only one with more than four seats: up to eight players). For how the scene is rendered see [rendering-scene.md](rendering-scene.md); for the shared clock that drives everything see [shared-clock-determinism.md](shared-clock-determinism.md); for the voice and sound bus see [voice-audio.md](voice-audio.md). Vocabulary (Schaffner, ...) is in [../meta/TERMINOLOGY.md](../meta/TERMINOLOGY.md); the module map is in [../architecture/overview.md](../architecture/overview.md).
 
 ## How it works
 
 ### The contract (`src/maps/types.ts`)
 
-- `MapDef` is the registry entry: `id` (a `MapId`), German `name`, one-line `blurb` for the picker, `build(scene, seed): MapScene` and `sound(kit, seed): MapSound`. `src/maps/index.ts:MAPS` is a `Record<MapId, MapDef>`, so adding an id to `src/maps/types.ts:MAP_IDS` without registering it fails to compile. `src/maps/index.ts:mapDef` falls back to Hypertrain for an unknown id; `src/maps/index.ts:mapList` gives the picker order.
+- `MapDef` is the registry entry: `id` (a `MapId`), German `name`, one-line `blurb` for the picker, optional `seats` (the seat count, see "Seat count" below), `build(scene, seed): MapScene` and `sound(kit, seed): MapSound`. `src/maps/index.ts:MAPS` is a `Record<MapId, MapDef>`, so adding an id to `src/maps/types.ts:MAP_IDS` without registering it fails to compile. `src/maps/index.ts:mapDef` falls back to Hypertrain for an unknown id; `src/maps/index.ts:mapList` gives the picker order.
 - `MapScene` is what `build` returns and what `src/scene/world.ts:World` holds as `map`:
   - `root`: parent of everything the world adds (people sit in this space).
-  - `seats`: four `Spot`s in seat-index order. The layout differs per map (see "Seat layouts and turn order"), so never assume which seat index sits where. `World` hands these positions to `setTableSeats` when it builds a map. A `Spot` is `{x, y, z, yaw}` of a person's root; seated people use the seat height (0.525 for a chair, lower for a sofa or bean bag), yaw 0 faces +z.
+  - `seats`: `MapDef.seats` `Spot`s (four unless the def says more) in seat-index order. The layout differs per map (see "Seat layouts and turn order"), so never assume which seat index sits where. `World` hands these positions, and the map's `turnOrder` if it has one, to `setTableSeats(map.seats, map.turnOrder)` when it builds a map.
+  - `fillOrder` and `turnOrder` (both optional): a permutation of 0..seats-1 each. Without them the order is derived from the seat positions (`fillOrder(seats)` needs seats that face each other; `tableOrder(seats)` needs seats around a table). `main.ts:useMapOrders` hands the fill order to `Session.setSeatOrder` and the turn order to `setTableSeats`; a broken override (not a permutation) falls back to the computed order. *Why:* on a row of seats that all face one way (the TV studio) there is no "across" and no table centre, so neither derivation gives a sensible result; the map says what it means. A `Spot` is `{x, y, z, yaw}` of a person's root; seated people use the seat height (0.525 for a chair, lower for a sofa or bean bag), yaw 0 faces +z.
   - `npcs`: `NpcSpot[]` (`act`: `phone`, `paper`, `beer` or `sleep`; `pose`: `sit` or `stand`; optional `can`). The world hands them to `src/game/npcs.ts:Npcs`.
   - `scoldSpot(i)`: where the Schaffner (or the map's stand-in) stands to tell seat `i` off, feet on the floor.
   - `overview`: camera position, look target and fov for the non-first-person view.
@@ -19,6 +20,16 @@ A map is the room around the table: geometry, light, background people, ambient 
   - `update(f: FrameCtx)`: per frame; `FrameCtx` carries `t`, `dt`, `kmh`, `distance`, `blackouts`, `forcedBlackoutAt`, `comfort`, `camera`.
 - `SoundKit` is what a map's sound code gets (implemented by `src/audio/ambience.ts:Ambience`): `ctx`, `out` (one-off noises, follows the "Umgebung" volume), `bed` (steady layers, "Ruhige Umgebung" turns it down), `music` (own volume and switch), `noise` (2 s of white noise), `burst(at, dur)`, `announce(text, important?)` (ceiling-speaker chime, then browser speech) and `clunk(gain)`. `MapSound.update(t, power, kmh)` runs each frame while the room is open.
   *Why:* three channels (`out`, `bed`, `music`) so a player can quiet the constant hiss without losing the bell, the knock or the fuse, and mute the jukebox without losing either.
+
+### Seat count (`MapDef.seats`)
+
+`MapDef.seats` is how many people sit at the map: 4 to `NET.maxSeats` (8), absent = 4 (every original map). Always read it through `src/maps/index.ts:mapSeats` (clamps to 4..8). It is also the room's player cap ([Networking](networking.md), "Roles, roster, welcome"): a room holds as many players as the current map has seats.
+
+- `mapFits(def, needed)` is `needed <= mapSeats(def)`; `seatsNeeded(members)` is the larger of the head count and the highest seat taken plus one. *Why the highest seat, not the head count:* two people left on seats 4 and 5 must not be switched to a four-seat map, they would lose their seats.
+- A map that does not fit is never entered: the host's pickers grey it out with "Nur bis N Spieler" (`mapLimitHint`, `mapGreyNote`), and `main.ts:swapMap` and the host's `onRoomOpts` refuse it as a backstop. Nobody is ever kicked or reseated to make a map fit. Details of the pickers: [Menu, settings and input](menu-settings.md).
+- On a swap between maps with different seat counts, `Players.adopt` carries over the seats both maps have, sizes itself to the new map and drops seats the new map lacks (a room never switches to fewer seats than it needs, so nobody loses theirs); the name tags and the "Wer bin ich?" cards are rebuilt (`NameTags.setView`, `CardsView.setView`). The per-frame arrays in `main.ts` (`levels`, `seatIds`) and the gaze heads (`src/game/gaze.ts`) have `NET.maxSeats` slots, fixed at the roomiest map's size. *Why:* so a map swap never has to resize them.
+- Seat colours, start looks, start items and bot names exist for eight seats (`COLORS.players`, `START_LOOKS`, `START_ITEMS`, `FAKE_NAMES` in `src/config.ts` and `src/game/players.ts`); the first four are the original four and must not change.
+- Solo and the Benchmark fix their bots at launch from the launch map's seats (an eight-seat map gives seven bots); a swap in solo does not add or remove bots, so a solo round launched on the studio cannot swap to a four-seat map (`seatsNeeded` counts the bots) and one launched on a four-seat map and swapped to the studio shows figures on the extra seats that are not game members.
 
 ### Everything ambient is a pure function of clock and seed
 
@@ -45,7 +56,7 @@ A map is the room around the table: geometry, light, background people, ambient 
 
 `src/main.ts:swapMap` builds the new `World`, calls `World.adopt` (camera mode, train speed, blackout setting, zoom, people on their seats via `Players.adopt`), rebuilds the Schaffner figure and the `Ambience` (held silent, then faded in), and frees the old scene with `src/scene/dispose.ts:disposeExcept`, which keeps any geometry, material or texture the new scene shares. Covered by `tests/mapswap.test.ts`. *Why:* voices share the audio bus and must keep playing through a map change, so only the map's own sound chain is unplugged.
 
-## The six maps
+## The seven maps
 
 | id | German name | Seats | NPCs | Events (`events()` labels) | Blackouts | Shake | Sound |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -55,8 +66,9 @@ A map is the room around the table: geometry, light, background people, ambient 
 | `spaeti` | Späti 3 Uhr | 4, crate seats in two facing pairs | 1 generic (beer on a crate outside) + 3 extras | `Stromausfall`, `Polizeistreife`, `Pfandsammler` | window 53 s, chance 0.32, 2.5–6 s (`SPAETI_BLACKOUT`) | 0.12 | cycling fridge compressor, tube buzz, slush machine, traffic, patrol engine (no siren), door chime |
 | `wg` | WG-Wohnzimmer | 4, sofa, armchair and bean bag round a low table | 0 generic, 3 extras + cat | `Sicherung raus`, `Nachbar klopft`, `Lavablase` | window 53 s, chance 0.3, 1.5–4 s (`FUSE`) | 0.12 | neighbour's party bass (122 bpm, muffled), TV snow hiss, fridge, thuds |
 | `diner` | Diner | 4, middle booth, benches facing | 3 generic (sleeper at the counter, two phones in a booth) + waitress, cook | `Stromausfall`, `Fritteuse brennt`, `Neonbuchstabe` | window 53 s, chance 0.35, 1.5–4 s (`FUSE`, defined in `src/maps/diner/index.ts`) | 0.08 (`DINER_SHAKE`) | fryer, fridge, jukebox songs, coffee machine, order bell, sign transformer buzz |
+| `studio` | Fernsehstudio | 8, stool podiums on an arc around the presenter's desk, all facing it | none (the empty audience benches are scenery) | `Stromausfall`, `Klappern` | window 71 s, chance 0.3, 1.5–4 s (`STUDIO_BLACKOUT`) | 0.05 (`STUDIO_SHAKE`) | air-conditioning hum and mains hum on `bed`, distant clatter on `out` |
 
-Unlabelled constants (`FAILURE`, `SPAETI_BLACKOUT`, `FUSE`, `DINER_SHAKE`) live in `src/maps/<id>/config.ts` of the map in that row. "Generic" NPCs are `NpcSpot`s driven by `Npcs`; "extras" are figures the map builds itself. *Why:* per-map numbers live next to the map and not in `src/config.ts`, which belongs to Hypertrain and the shared parts, so a map can be tuned without touching anything another map reads.
+Unlabelled constants (`FAILURE`, `SPAETI_BLACKOUT`, `FUSE`, `DINER_SHAKE`, `STUDIO_BLACKOUT`, `STUDIO_SHAKE`) live in `src/maps/<id>/config.ts` of the map in that row. "Generic" NPCs are `NpcSpot`s driven by `Npcs`; "extras" are figures the map builds itself. *Why:* per-map numbers live next to the map and not in `src/config.ts`, which belongs to Hypertrain and the shared parts, so a map can be tuned without touching anything another map reads.
 
 ### Hypertrain (`src/maps/hypertrain/index.ts`)
 
@@ -82,6 +94,16 @@ Altbau living room at 2 a.m.: low tile table, worn sofa, armchair, bean bag (sea
 
 "Brätlingshof", 4 a.m.: red vinyl booths along the window wall, a counter with stools, a kitchen behind a hatch, a street with a neon sign outside. Players sit in the middle booth, seats 0 and 2 on one bench, 1 and 3 across it, so the "Sag's anders" teams sit side by side. The first two players to join take 0 and 1, across the table (see "Fill order" below). A waitress (`src/maps/diner/events.ts:waitressPose`) and a cook (`events.ts:cookPose`, the bell rings once per 19 s loop) run on loops (`src/maps/diner/figures.ts`). Events: the deep-fryer flare (`events.ts:fryerFlare`, 64 s window, chance 0.75, with smoke-detector beeps) and a dying letter in the sign (`events.ts:signLetters`). `forceFlare` on the diner's map object lets the debug panel trigger the flare. The flames ignore the fuse: the kitchen light is added on top of the dimmed supply. The jukebox plays 16-bar songs in a seed-chosen key on the `music` channel. Blackouts use the `FUSE` window defined at the top of `src/maps/diner/index.ts`.
 
+### Fernsehstudio (`src/maps/studio/index.ts`)
+
+Quiz-show studio, the only map with more than four seats (`seats: 8`, blurb "Quizshow-Studio mit Podien, Videowand und Publikum: bis zu 8 Spieler."). **This is the plain phase-A version**: layout, light, the two events and the sound exist; the worn-down details, a presenter figure and an audience that is not empty come later (phase B, [status](../project/status.md)).
+
+- **Seats** (`src/maps/studio/layout.ts:studioSeats`, `config.ts:ARC`): eight stool podiums on a circle of radius 6.5 m around the presenter's desk, pitch 1.2 m along the arc, stool height `seatY` 0.75 (the seated rig reaches 0.49 below its root, so the feet hang above the stool's foot ring). Every seat faces the desk exactly (`yaw` = minus the angle on the arc). Seats are numbered left to right as the presenter sees them (the presenter looks towards -z). The video wall stands behind the desk on +z, so the players look at the desk and the wall behind it; the overview camera sits behind the desk (`CAMERA_STUDIO`) and looks across it at the players.
+- **Orders** (`config.ts:FILL_ORDER`, `TURN_ORDER`): `fillOrder [3, 4, 2, 5, 1, 6, 0, 7]`: a small game sits together in the middle of the arc, the first two players next to each other, alternating right and left outwards. *Why an own order:* on a row of seats there is no "across", so `fillOrder(seats)` has nothing to find. `turnOrder [7, 6, 5, 4, 3, 2, 1, 0]`: the players' left to right, which is counter-clockwise seen from above like on every other map. *Why an own order:* the computed `tableOrder` is scrambled by the arc's curvature (no table centre). Covered by `tests/tableOrder.test.ts` and `tests/map-studio.test.ts`.
+- **Scene** (`src/maps/studio/scene.ts`, one merged `Batch` in `batch.ts` so the map costs few draw calls): dark polished floor, shell, video wall with a drifting pattern texture (`parts.wall`, offset moves with the clock, `WALL.scroll`), presenter's desk, a podium per seat with a glow line and a buzzer in the seat colour (`COLORS.players`), three tiers of empty audience benches behind the players (`STAND`), a lighting truss over the arc with eight spots (one per podium, each with a faint additive cone) and two emergency exit signs that run on their own battery: lit in a blackout, one with a bad contact (`flick`). Five real point lights (desk, left, right, wall, stand) plus a hemisphere light. `scoldSpot(i)` is behind and beside each stool, in the gap towards the middle (`layout.ts:studioScoldSpot`), because the podiums leave only a hand's width between them.
+- **Events** (pure in `(t, seed)`): `Stromausfall` (`STUDIO_BLACKOUT`: window 71 s, chance 0.3, 1.5 to 4 s, through `coachPower`) and `Klappern` (`events.ts:clatterAt`, `CLATTER`: window 47 s, chance 0.5, 2.4 s: a few knocks somewhere in the dark of the hall). Shake 0.05.
+- **Sound** (`src/maps/studio/sound.ts`): air-conditioning hum (filtered noise, slightly breathing) and a 50/100 Hz mains hum on `bed`, both stop with the supply; the clatter as three to five band-passed noise bursts on `out`, from the shared clock so everyone hears it at the same moment, only when the moment is fresh.
+
 ## Seat layouts and turn order
 
 Seen from above (x to the right, z towards the bottom of the picture), the maps number their seats differently:
@@ -91,7 +113,9 @@ Seen from above (x to the right, z towards the bottom of the picture), the maps 
 | `hypertrain`, `diner` | top left | bottom left | top right | bottom right |
 | `waschsalon`, `buergeramt`, `spaeti`, `wg` | top left | top right | bottom left | bottom right |
 
-Turn order in every game (and the roster in the menu) is counter-clockwise around the table seen from above, starting top right: top right, top left, bottom left, bottom right. It is computed from the real seat positions by `src/game/tableOrder.ts:tableOrder`, so it is right on every layout; the `World` constructor calls `setTableSeats(map.seats)`, which also covers a map swap. *Why:* the seat numbers are not geometry, and a fixed table of seat numbers would be wrong on half the maps. The order seats are *filled* in is a separate thing, see below. Details of the helper: [Minigame framework](minigame-framework.md), "Rounds".
+The `studio` has eight seats and is not in this table: they sit on an arc, seat 0 at the far left and seat 7 at the far right as the presenter sees it, all facing the desk.
+
+Turn order in every game (and the roster in the menu) is counter-clockwise around the table seen from above, starting top right: top right, top left, bottom left, bottom right. It is computed from the real seat positions by `src/game/tableOrder.ts:tableOrder`, so it is right on every layout that sits around a table; the `World` constructor calls `setTableSeats(map.seats, map.turnOrder)`, which also covers a map swap. A map whose seats are in a row (the studio) hands in its own `turnOrder`, which wins when it is a permutation of the seats. *Why:* the seat numbers are not geometry, and a fixed table of seat numbers would be wrong on half the maps. The order seats are *filled* in is a separate thing, see below. Details of the helper: [Minigame framework](minigame-framework.md), "Rounds".
 
 ### Fill order (who sits where as players join)
 
@@ -102,15 +126,16 @@ Seats fill so that the first two players face each other, and so do the next two
 | `hypertrain` | `[0, 2, 1, 3]` | 0 and 2 face each other along the coach; 1 and 3 are the second pair |
 | `waschsalon`, `buergeramt`, `spaeti`, `wg` | `[0, 1, 2, 3]` | 0 and 1 face each other across the table, 2 and 3 likewise |
 | `diner` | `[0, 1, 2, 3]` | 0 and 1 sit on opposite benches of the booth (0 and 2 share a bench) |
+| `studio` | `[3, 4, 2, 5, 1, 6, 0, 7]` (the map's own `MapScene.fillOrder`) | a row has no "across"; small games sit together in the middle of the arc |
 
-`main.ts` hands the result to the session (`Session.setSeatOrder`) when it builds the world and on every map swap. *Why:* the old fixed `NET.seatOrder = [0, 2, 1, 3]` only put the first two across from each other on the hypertrain (on the other four maps 0 and 2 sit side by side, and on the diner 0 and 2 share a bench); the user wants the first two players face to face on every map. The turn order above is unchanged: still counter-clockwise from top right, whoever sits where. A map swap reseats nobody; it only changes who fills the free seats next and the takeover rank ([Networking](networking.md)).
+`main.ts:useMapOrders` hands the result (the map's own `fillOrder` when it has one, see `tableOrder.ts:mapFillOrder`) to the session (`Session.setSeatOrder`) when it builds the world and on every map swap; its length is the room's player cap (see "Seat count"). *Why:* the old fixed `NET.seatOrder = [0, 2, 1, 3]` only put the first two across from each other on the hypertrain (on the other four maps 0 and 2 sit side by side, and on the diner 0 and 2 share a bench); the user wants the first two players face to face on every map. The turn order above is unchanged: still counter-clockwise from top right, whoever sits where. A map swap reseats nobody; it only changes who fills the free seats next and the takeover rank ([Networking](networking.md)).
 
 ## How to add a map
 
 1. Add the id to `src/maps/types.ts:MAP_IDS`. `MapId`, the room-option validation (`src/net/protocol.ts` checks `MAP_IDS.includes`) and the picker follow from it. Register it in `src/maps/index.ts:MAPS`; the `Record<MapId, MapDef>` does not compile until you do.
-2. For a pickable stub first, use `src/maps/placeholder.ts:placeholderMap` (a bare room with four chairs) and replace it when the real map exists.
+2. For a pickable stub first, use `src/maps/placeholder.ts:placeholderMap` (a bare room with four chairs, `seats: 4`) and replace it when the real map exists.
 3. Create `src/maps/<id>/` with `config.ts` (all numbers), `index.ts` (exports a `MapDef`), `sound.ts` and whatever scene or figure files you need. Keep constants out of `src/config.ts`.
-4. In `build(scene, seed)`: set `scene.background` and `scene.fog`, make a root with `src/scene/build.ts:group`, and return a `MapScene` with four seats (their layout decides the turn order, see "Seat layouts and turn order"), `npcs` (may be empty), `scoldSpot`, `overview`, `power`, `shake`, `events` and `update`. Do not add people; the world does that after `build`.
+4. In `build(scene, seed)`: set `scene.background` and `scene.fog`, make a root with `src/scene/build.ts:group`, and return a `MapScene` with as many seats as the def's `seats` says (4 when absent; more than four needs `seats: N` on the `MapDef`, up to `NET.maxSeats`; the seat layout decides the turn order, see "Seat layouts and turn order"; seats in a row that all face one way also need `fillOrder` and `turnOrder`, because neither can be derived), `npcs` (may be empty), `scoldSpot`, `overview`, `power`, `shake`, `events` and `update`. Do not add people; the world does that after `build`.
 5. In `update(f)`: compute power with `coachPower` and a `BlackoutWindow` (use `chance: -1` when `f.blackouts` is false), store it in `map.power`, dim lights and glowing materials by it, and derive every ambient event from `f.t` and `seed` through `hash01` windows. No `Math.random`, no network. *Why:* any randomness or state outside the clock makes peers diverge silently.
 6. Scale light through `LIGHTS`, `LIGHT_SCALE` and `POINT_LIGHT_SCALE` and tune for `nacht`. Keep the number of real point lights low (the maps use four or five).
 7. In `sound(kit, seed)`: steady layers to `kit.bed`, one-offs to `kit.out`, music to `kit.music`; return `{ update(t, power, kmh) }`. Endless sources started while `sound()` runs are stopped on a map change by `Ambience`; do not start your own timers.
@@ -123,6 +148,7 @@ Seats fill so that the first two players face each other, and so do the next two
 | Option | Where | Meaning |
 | --- | --- | --- |
 | `RoomOpts.map` | `src/net/protocol.ts` | host's map for the room, default `hypertrain`; the host can change it live |
+| `MapDef.seats` | `src/maps/types.ts` | seat count of the map and so the room's player cap (4 to `NET.maxSeats` = 8, absent = 4); the host cannot switch to a map with fewer seats than the room needs |
 | `RoomOpts.blackouts` ("Stromausfälle") | `src/net/protocol.ts` | random power failures on or off (forced ones still work) |
 | "Weniger Flackern", "Stromausfälle überblenden", "Weniger Bewegung" | `src/ui/store.ts` settings | per-player comfort, reaches maps as `FrameCtx.comfort`, the shake amplitude and (`Weniger Bewegung`) the tunnel streak speed |
 | "Umgebung", "Ruhige Umgebung", "Musik" volume (0 = off) | `src/ui/store.ts` settings | per-player sound channels (`out`, `bed`, `music`) |

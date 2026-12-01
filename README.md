@@ -1,8 +1,8 @@
 # uKnowHeDoesntKnow
 
-Browser-Partyspiel für 2 bis 4 Freunde: Ihr sitzt euch in einem viel zu schnellen U-Bahn-Wagen gegenüber,
+Browser-Partyspiel für 2 bis 4 Freunde (im Fernsehstudio bis 8): Ihr sitzt euch in einem viel zu schnellen U-Bahn-Wagen gegenüber,
 draußen rast der Tunnel vorbei, drinnen flackert das Neon, und die Mitreisenden starren aufs Handy.
-Sechs Maps: Hypertrain (der U-Bahn-Wagen), Waschsalon, Bürgeramt, Späti 3 Uhr, WG-Wohnzimmer und Diner. Die Minigames
+Sieben Maps: Hypertrain (der U-Bahn-Wagen), Waschsalon, Bürgeramt, Späti 3 Uhr, WG-Wohnzimmer, Diner und Fernsehstudio. Die Minigames
 sind „Wer bin ich?“, „Sag's anders“, „Gleich gedacht“, „Zeig drauf“, „Ahnungslos“, „Stadt, Land, Fluss“ und „Das Erbe“.
 Nur PC, nur Browser, nur private Räume, kein Server.
 
@@ -19,6 +19,11 @@ Nur PC, nur Browser, nur private Räume, kein Server.
 Die **Map** wählst du im Spielen-Tab vor dem Erstellen; sie gilt für den ganzen Raum. Der Host kann sie im Esc-Menü unter
 Raum-Einstellungen jederzeit wechseln, auch mitten in einer Runde: Raum, Plätze und Punkte bleiben. Jede Map hat ihre eigenen
 Mitreisenden, Geräusche und ein eigenes Ereignis (Unwucht, Systemausfall, Streife, Nachbar klopft, Fritteuse brennt).
+
+Ein Raum fasst so viele Spieler, wie die Map Sitze hat: bis 4 auf allen Maps, bis 8 im **Fernsehstudio** (Podien im Halbkreis um
+den Moderatorentisch, dahinter Videowand und Publikumsränge). Mehr als vier gehen nur dort und nur bei „Das Erbe“; die anderen
+Minigames sind bei mehr als vier Leuten im Raum grau. Der Host kann nicht auf eine Map wechseln, die für die Anwesenden zu klein
+ist („Nur bis 4 Spieler“).
 
 Neben „Raum erstellen“ liegen die **Raum-Einstellungen**: Sprachchat an/aus (aus, wenn ihr schon im TeamSpeak oder
 Discord seid), Schaffner aus / nur ermahnen / mit Punktabzug, Abstimmungszeit, Stromausfälle, Wortstapel und Zeit pro
@@ -128,7 +133,7 @@ Leiste vor dem Start (Schreiben/Bilder) oder in den Raum-Einstellungen.
 
 ### Das Erbe
 
-Quizshow nach dem Vorbild der italienischen „L'Eredità“. Ab zwei Spielern, komplett auf Deutsch, mit einem Moderator, der
+Quizshow nach dem Vorbild der italienischen „L'Eredità“. Für 2 bis 8 Spieler (mehr als vier nur im Fernsehstudio), komplett auf Deutsch, mit einem Moderator, der
 per Sprachausgabe durch die Show führt. Seine Lautstärke ist der Regler „Durchsagen“; die Untertitel stehen immer da.
 Die Punkte sind Geld: jeder hat sein **Erbe**. Das Geld entscheidet, wer wie lange im Spiel bleibt; wer am Ende übrig
 ist, gewinnt.
@@ -140,7 +145,8 @@ ist, gewinnt.
   Definition, die Buchstaben der Lösung erscheinen nach und nach, dazu eine Schachuhr mit 45 Sekunden pro Spieler; es
   läuft nur die Uhr dessen, der gerade rät. Wer beginnt, bekommt 4 Sekunden extra. Ein Wort, das du nicht kennst, gibst
   du mit <kbd>Tab</kbd> im Antwortfeld oder dem Knopf „Passen (−4 s)“ ab: neues Wort, 4 Sekunden von deiner Uhr weg.
-  Wessen Uhr abläuft, verliert; der Sieger nimmt die Hälfte vom Erbe des Verlierers und bekommt 10.000 € dazu. Nach den
+  Wessen Uhr abläuft, verliert; der Sieger nimmt die Hälfte vom Erbe des Verlierers und bekommt 10.000 € dazu. Sind noch
+  mehr als vier Spieler im Spiel (5 bis 8), geht dabei kein Geld über den Tisch: Der Verlierer scheidet sofort aus. Nach den
   vier Aufwärmrunden scheidet bei vier Spielern der mit dem wenigsten Erbe aus.
 - **Das Triell:** Themenfelder mit Werten zum Aussuchen und eine Überraschung mit 2, 3 oder 4 Antworten
   (<kbd>2</kbd>, <kbd>3</kbd>, <kbd>4</kbd>). Wer falsch antwortet, gibt die Frage weiter. Am Ende scheidet der Letzte aus.
@@ -215,6 +221,7 @@ Kopfhörer sind am besten. Chrome rechnet Spielton nicht aus dem Mikro heraus, F
 
 **Einstellungen → Benchmark starten**: allein im Wagen mit simulierten Mitreisenden, FPS und Grafik live einstellen.
 <kbd>T</kbd> wählt das Minigame, <kbd>G</kbd> startet eine Testrunde gegen Bots. Mehrere Tabs auf einem Rechner gehen auch als Mitspieler.
+Die Zahl der Bots richtet sich nach den Sitzen der Map, mit der die Runde startet: auf dem Fernsehstudio sind es sieben, dann geht nur „Das Erbe“.
 
 ### Wenn etwas hakt
 

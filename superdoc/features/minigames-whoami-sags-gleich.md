@@ -93,7 +93,7 @@ holds that card and it is lost. With three or more players every other member ho
   forbidden word. Phases `ready` (waiting for the explainer to press begin) → `turn` (running, `SAGS.turnS` 60 s, room
   setting) → next player's `ready`, until `turns = players * SAGS.turnsEach` (2 each) are played → `done`.
 - Mode: **teams** with exactly 4 players when the room wants teams (`teamsFor`: players 0 and 2 against 1 and 3 in turn
-  order, so turns alternate A, B, A, B), otherwise **free for all** (`ffa`; fewer than 4 players always).
+  order, so turns alternate A, B, A, B), otherwise **free for all** (`ffa`; fewer than 4 players always). The game takes 2 to 4 players: `GameInfo.max` = 4 ([Minigame framework](minigame-framework.md), "Player limits per game"), so a room above four (possible only on the TV studio map) cannot start it and teams never see more than four.
 - Teams scoring: explainer's team gets `SAGS.teamGot` (1) per guessed word; the *other* team watches the card live and can
   call a foul (`foul`), which scores `SAGS.teamFoul` (1) for them. Skipping scores nothing.
 - Free for all: the explainer names who guessed it (`got` with `by`): guesser `ffaGuesser` 2, explainer `ffaExplainer` 1.

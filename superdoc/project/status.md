@@ -4,7 +4,7 @@ Where the project stands and what is still undecided. History of what was done, 
 
 ## Goal
 
-A multiplayer 3D party game in the browser for 2–4 friends, first in a futuristic night-train coach ("Hypertrain"), now in six places. Live head turning, proximity voice chat and minigames. PC and browser only, private rooms by Raumcode only.
+A multiplayer 3D party game in the browser for 2–4 friends (up to 8 on the TV studio map), first in a futuristic night-train coach ("Hypertrain"), now in seven places. Live head turning, proximity voice chat and minigames. PC and browser only, private rooms by Raumcode only.
 
 Explicitly not: matchmaking, accounts, an own server, mobile.
 
@@ -17,7 +17,7 @@ Fixed choices from the brief: three.js, Trystero, host authority, WebRTC mesh vo
 
 ## Status
 
-M1–M8 are done. The game has seven minigames on six maps. A play test with friends is still to come; game rules (F4) are tuned after it.
+M1–M8 are done. The game has seven minigames on seven maps. Rooms hold as many players as the map has seats: four everywhere, up to eight on the new TV studio map, where "Das Erbe" is the only game that takes more than four ([Maps](../features/maps.md), "Seat count"). Phase A of the studio (plain layout, light, events, sound) and the rules of "Das Erbe" for five to eight players landed on 2026-12-01. A play test with friends is still to come; game rules (F4) are tuned after it.
 
 ## Milestones
 
@@ -43,6 +43,7 @@ M1–M8 are done. The game has seven minigames on six maps. A play test with fri
 | B5 | "Sag's anders" with teams/FFA, challenges, Normal/NSFW/own word lists | done; play test pending |
 | B6 | Five more maps: Waschsalon, Bürgeramt, Späti, WG, Diner | done; play test pending |
 | B7 | Shared improvements for maps: walking animation; sitting pose for low seats (feet up to 8 cm in the floor on bean bag and sofa); lying pose; hook to freeze NPCs or give them a gaze target (Späti drinker, Waschsalon sleeper do not react); NPC offset instead of lookup by name `npc_N` (Bürgeramt queue); debug trigger for map events (`forcedEventAt`); XXL pokes through the Diner table | open, postponed on purpose |
+| B8 | Rooms of up to eight players: a map with more seats, "Das Erbe" for five to eight | done in phase A (2026-12-01): `MapDef.seats`, the studio map, `GameInfo.max`, knockout Kopf an Kopf. Phase B (the detailed, run-down studio look: presenter figure, audience, worn details) is open; 8-player play test pending |
 
 Known gaps after the reconnect work are listed in [Architecture overview](../architecture/overview.md) ("Remaining reconnect gaps").
 
@@ -57,7 +58,9 @@ Open:
 | F9 | Voice when someone walks away or gets thrown out: needs positions that only moving characters have. | Postponed until a minigame with movement exists. |
 | F11 | Das Erbe: timings, amounts and the +4 s starter bonus of the Kopf an Kopf come from simulations and a desk check, not from a play test; browser QA of the screens, the presenter voices and takeover is still running. | Tune after the first play test, like F4. |
 | F12 | Das Erbe, Kopf an Kopf: in the hard tier of the word bank about half of the words can be guessed from the definition alone, before any letter shows. | Open; rewrite those definitions or move the words out of the hard tier. |
-| F14 | Das Erbe adds about 100 kB to the main bundle (about 704 kB, Vite warns above 600 kB). | Accepted for now; splitting the game code into its own chunk would fix it ([overview](../architecture/overview.md), "Known open areas"). |
+| F14 | Das Erbe adds about 100 kB to the main bundle (about 704 kB; 727 kB after the TV studio on 2026-12-01; Vite warns above 600 kB). | Accepted for now; splitting the game code into its own chunk would fix it ([overview](../architecture/overview.md), "Known open areas"). |
+| F15 | Eight players (TV studio map): never played with eight real people. The voice mesh has 7 connections per player (28 in the room); "Das Erbe" with five to eight (knockout Kopf an Kopf above four players, the 16-turn warm-up cap, the compact "Wer erbt?" column) and the studio's podium positions are checked by tests and a desk check only. | Open; play test with five or more people ([Voice and audio](../features/voice-audio.md), "Known limits"; [Minigame: Das Erbe](../features/minigames-erbe.md)). |
+| F16 | Phase B of the TV studio map: the detailed look (a presenter figure, a real audience, worn-down details, lettering on the exit signs) is still to do; phase A is the plain layout. | Open, next step for the map ([Maps](../features/maps.md), "Fernsehstudio"). |
 
 Answered (kept for the reasoning):
 

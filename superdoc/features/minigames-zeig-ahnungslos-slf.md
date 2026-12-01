@@ -65,7 +65,7 @@ All three follow the same file pattern under `src/game/<name>/`: a pure host sta
 
 ## Ahnungslos
 
-Everyone knows the same word but one person, who only learns "Du bist ahnungslos". Clues go round the table, then everybody points at the suspect. Room size is 3 to 4: `AHNUNG.minPlayers` = 3, upper bound `NET.maxPlayers` = 4 (the table has four seats).
+Everyone knows the same word but one person, who only learns "Du bist ahnungslos". Clues go round the table, then everybody points at the suspect. Room size is 3 to 4: `AHNUNG.minPlayers` = 3, upper bound `GameInfo.max` = 4 (`NET.defaultSeats`, enforced by the lobby: a room of five or more, possible only on the TV studio map, cannot start it; [Minigame framework](minigame-framework.md), "Player limits per game"). *Why:* the gaze and board layouts and the clue round are built for four.
 
 ### Phases (`src/game/ahnungslos/logic.ts:AhnState`)
 

@@ -51,8 +51,8 @@ Every game folder has the same four files:
   use the same comparator.
 - **Table order** (`src/game/tableOrder.ts`). Turn order is counter-clockwise around the table seen from above,
   starting top right (top right, top left, bottom left, bottom right). `tableOrder(seats)` computes it from seat
-  positions: the angle `atan2(-(z - cz), x - cx)` around the centre, measured from +x. `setTableSeats(seats)` stores the
-  current order in a module-level variable; the `World` constructor (`src/scene/world.ts`) calls it with `map.seats`, so a
+  positions: the angle `atan2(-(z - cz), x - cx)` around the centre, measured from +x. `setTableSeats(seats, turnOrder?)` stores the
+  current order in a module-level variable; the `World` constructor (`src/scene/world.ts`) calls it with `map.seats` and `map.turnOrder` (a map whose seats sit in a row brings its own order, which wins when it is a permutation; `isPermutation`), so a
   map swap updates it. `byTableOrder(a, b)` is the comparator over seat indices (hypertrain seats until a world exists;
   unknown seats go last). *Why:* the maps number their seats differently ([Maps](maps.md), "Seat layouts and turn order"),
   so the order has to come from geometry. The order seats are filled in (`fillOrder` in the same file, per map) is *not* the turn order: it is only who
@@ -60,7 +60,7 @@ Every game folder has the same four files:
 
 ### Players, NPCs, fake peers
 
-- `src/game/players.ts:Players` holds the four seated `Person`s. `active` is the local seat; `mode` is `'fake'` (solo:
+- `src/game/players.ts:Players` holds the seated `Person`s (one per seat of the map: four, or up to `NET.maxSeats` = 8). `active` is the local seat; `mode` is `'fake'` (solo:
   the other seats are scripted) or `'net'` (a roster applied via `applyRoster`; empty seats stay invisible through
   `occupied`). `headPos`, `cardPos` and `labelPos` give world anchors for the gaze picker, the card overlays and the
   name tags.
@@ -73,7 +73,7 @@ Every game folder has the same four files:
 
 ### Solo round (`LocalGameRoom`)
 
-With no session, `launch()` builds `members` from the four seats (you as `'me'`, the others as `bot<seat>`), puts you
+With no session, `launch()` builds `members` from the launch map's seats (four, or eight on the studio map: you as `'me'`, the others as `bot<seat>`), puts you
 first and creates a `src/game/minigame.ts:LocalGameRoom`: **the first roster entry is the host**. Messages go through a
 `MemoryHub` and are delivered on `pump()` (each game's `Bots.tick` calls `room.pump()`), so they arrive a frame later,
 like on a real network. Bots are extra game instances, e.g. `src/game/whoami/bots.ts:WhoamiBots`, acting only through
@@ -81,8 +81,9 @@ the public methods. `roster` is mutable so tests can make someone leave and come
 
 ### Lobby (`src/game/lobby.ts`)
 
-- `src/game/lobby.ts:GAMES` (a list of `GameInfo`: `id`, `title`, `blurb`, `min` players) drives the host's game
-  picker, the Esc-menu buttons and the "mindestens N Spieler" notes. `GameId` is the union of ids.
+- `src/game/lobby.ts:GAMES` (a list of `GameInfo`: `id`, `title`, `blurb`, `min` and `max` players) drives the host's game
+  picker, the Esc-menu buttons and the "mindestens N Spieler" / "Höchstens N Spieler" notes. `GameId` is the union of ids.
+- **Player limits per game.** `GameInfo.max` is 4 (`NET.defaultSeats`) for every game except "Das Erbe" (8, `NET.maxSeats`). `gameFits(game, n)` is `min <= n <= max`; `playerLimitNote(game, n)` gives "Höchstens vier Spieler." or "Mindestens drei Spieler." (`countWord` goes up to "acht"). In a room with more than four people the lobby bar greys the games that cannot take them (button disabled, tooltip with the note), `T` skips them (`GameLobby.nextGame`), the line under the bar says "<Spiel>: höchstens vier Spieler.", the Esc-menu start buttons are disabled with the same tooltip, and `main.ts:startGame` refuses a start outside `min..max` as a backstop. The game plays again once people leave. *Why a per-game maximum:* only "Das Erbe" has rules for more than four players; the other six games lay out cards, boards, teams and gaze targets for four, and a round with more would break them, while the room itself (the map) can already hold eight. The limits of the individual games are on their pages.
 - `src/game/lobby.ts:GameLobby` is the top bar while idle (`LobbyRoom.idle()`: no running game and no end screen open).
   Keys: `G` starts, `T` cycles the game (host only, ignored while typing in an input). `LobbyOption` lets a game offer a
   mode switch (used by Stadt, Land, Fluss); `deckNote` shows the state of the built-in decks.
@@ -189,7 +190,7 @@ Two shared tools make a reload or a host change survivable. Nothing asks or stor
    message prefix. Write `Host.replace`, `removePlayer`, `fromState`, `penalize` and `undo` from the start; retrofitting
    rejoin and takeover is where bugs hide. Put tunables into a `const` block in `src/config.ts` (including
    `absentPassS`/`absentLeaveS` when turns exist).
-2. `src/game/lobby.ts`: add the id to `GameId` and an entry to `GAMES` (`title`, `blurb`, `min`).
+2. `src/game/lobby.ts`: add the id to `GameId` and an entry to `GAMES` (`title`, `blurb`, `min`, `max`: `NET.defaultSeats` unless the game really works with more than four).
 3. `src/main.ts` `launch()`: construct the game and its UI with `gameNet`, then add one `GameEntry` to `games`:
    `id`, `game`, `ui`, `bots: botsFor((r, ids) => new <Name>Bots(r, ids, ...))`, `closeOn` (phases that must close the
    Esc menu, e.g. `['done']`), `fineable()`, optionally `board(id)` (text or image over a head) and `gaze`. Start,
@@ -206,7 +207,8 @@ Two shared tools make a reload or a host change survivable. Nothing asks or stor
 | --- | --- | --- |
 | `UNDO.depth` | 5 | Decisions kept per round for Zug zurück |
 | `UNDO.resumeMinS` | 10 | Least number of seconds a taken-back Sag's-anders turn resumes with |
-| `NET.seatOrder` | `[0, 2, 1, 3]` | Default seat fill order and host-takeover rank; the map's own order replaces it (not the turn order, see "Rounds") |
+| `NET.seatOrder` | `[0, 2, 1, 3]` | Four-seat default seat fill order and host-takeover rank; the map's own order replaces it and its length is the room's player cap (not the turn order, see "Rounds") |
+| `NET.maxSeats` / `NET.defaultSeats` | 8 / 4 | Most seats any map may have / seats of a map without `MapDef.seats`; `GameInfo.max` is `defaultSeats` for every game but Das Erbe (`maxSeats`) |
 | `NET.rejoinMs` | 30 min | How long a returner gets seat and place back |
 | `NET.dropWaitMs` | 30 s | How long a "weiterspielen" request waits for the host to see the player gone |
 | `SCHAFFNER.loudLevel / loudS / windowS / cooldownS / penalty / showS` | 0.97 / 2.5 / 5 / 30 / 1 / 7 | Shouting trigger and fine |

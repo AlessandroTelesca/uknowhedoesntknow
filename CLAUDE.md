@@ -1,6 +1,6 @@
 # uknowhedoesntknow
 
-Browser party game for up to four players in a 3D night-train coach, German UI, peer-to-peer rooms (Trystero/WebRTC, no game server). Stack: Vite, TypeScript, three.js. The repo is public.
+Browser party game for up to four players (up to eight in the TV studio map) in a 3D night-train coach, German UI, peer-to-peer rooms (Trystero/WebRTC, no game server). Stack: Vite, TypeScript, three.js. The repo is public.
 
 <!-- superdoc:start v2 -->
 ## Docs: read before you touch, update after you change

@@ -1,6 +1,6 @@
 # uknowhedoesntknow — Documentation
 
-A browser party game for up to four players in a 3D night-train coach (and five other places), German UI, peer-to-peer rooms, seven minigames. Start with [architecture/overview.md](architecture/overview.md).
+A browser party game for up to four players (up to eight in the TV studio) in a 3D night-train coach (and six other places), German UI, peer-to-peer rooms, seven minigames. Start with [architecture/overview.md](architecture/overview.md).
 
 ## project/ and decisions/ — where it stands and why
 
@@ -17,7 +17,7 @@ A browser party game for up to four players in a 3D night-train coach (and five 
 - [Networking](features/networking.md) — peer-to-peer rooms, room code, host authority, rejoin.
 - [Shared clock and determinism](features/shared-clock-determinism.md) — same ambient world on every peer without traffic.
 - [Rendering and scene](features/rendering-scene.md) — post-processed night-train look, camera, coach scene.
-- [Maps](features/maps.md) — the six places, the map contract, how to add one.
+- [Maps](features/maps.md) — the seven places, the map contract, how to add one.
 - [Characters](features/characters.md) — procedural people, editor and 3D preview.
 - [Voice and audio](features/voice-audio.md) — positional voice chat, synthetic ambience, the Schaffner.
 - [Menu, settings and input](features/menu-settings.md) — start screen, Esc menu, persisted settings, mouse look.
