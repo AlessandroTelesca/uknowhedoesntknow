@@ -136,6 +136,19 @@ describe('a map with its own orders (seats in a row)', () => {
     expect([...all].sort(byTableOrder)).toEqual(tableOrder(row));
   });
 
+  it('applies the studio map\'s turn order, which the computed one would get wrong on its arc', () => {
+    const studio = MAPS.studio.build(new THREE.Scene(), 1);
+    expect(FOUR_SEAT).not.toContain('studio');
+    expect(mapSeats(MAPS.studio)).toBe(8);
+    setTableSeats(studio.seats, studio.turnOrder);
+    expect([...all].sort(byTableOrder)).toEqual(studio.turnOrder);
+    expect(studio.turnOrder).toEqual([7, 6, 5, 4, 3, 2, 1, 0]);
+    // Without the override the arc's curvature scrambles the computed order.
+    setTableSeats(studio.seats);
+    expect([...all].sort(byTableOrder)).toEqual(tableOrder(studio.seats));
+    expect(tableOrder(studio.seats)).not.toEqual(studio.turnOrder);
+  });
+
   it('recognises permutations', () => {
     expect(isPermutation([2, 0, 1], 3)).toBe(true);
     expect(isPermutation([0, 1], 3)).toBe(false);

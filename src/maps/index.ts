@@ -3,6 +3,7 @@ import { BUERGERAMT } from './buergeramt';
 import { DINER } from './diner';
 import { HYPERTRAIN } from './hypertrain';
 import { SPAETI } from './spaeti';
+import { STUDIO } from './studio';
 import type { MapDef, MapId } from './types';
 import { WASCHSALON } from './waschsalon';
 import { WG } from './wg';
@@ -15,6 +16,7 @@ export const MAPS: Record<MapId, MapDef> = {
   spaeti: SPAETI,
   wg: WG,
   diner: DINER,
+  studio: STUDIO,
 };
 
 export const mapDef = (id: MapId): MapDef => MAPS[id] ?? MAPS.hypertrain;

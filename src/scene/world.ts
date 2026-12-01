@@ -61,7 +61,8 @@ export class World {
     this.map = this.def.build(this.scene, clock.seed);
     // People come after the map: baked copies (the hypertrain's neighbour coaches) must not contain them.
     this.players = new Players(this.map.root, clock.seed, this.map.seats);
-    setTableSeats(this.map.seats);
+    // A map with its own turn order (seats in a row) says so; otherwise it is derived from the seat positions.
+    setTableSeats(this.map.seats, this.map.turnOrder);
     this.npcs = new Npcs(this.map.root, clock.seed, this.map.npcs);
     this.update(0, 0, CALM);
   }

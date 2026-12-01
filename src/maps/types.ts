@@ -6,7 +6,7 @@ import type { Comfort } from '../core/motion';
 // maps never need network traffic. People (players, NPCs, the Schaffner) are placed by the world
 // on the spots a map hands out.
 
-export const MAP_IDS = ['hypertrain', 'waschsalon', 'buergeramt', 'spaeti', 'wg', 'diner'] as const;
+export const MAP_IDS = ['hypertrain', 'waschsalon', 'buergeramt', 'spaeti', 'wg', 'diner', 'studio'] as const;
 export type MapId = (typeof MAP_IDS)[number];
 
 /** Where a person's root goes. Seated: y = seat height (0.525 for a normal chair), facing +z of `yaw`. */
