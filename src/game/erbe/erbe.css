@@ -114,8 +114,10 @@
 .er-scores.dense li { padding: 1px 0; font-size: 12px; gap: 5px; }
 .er-scores.dense b { min-width: 5em; font-size: 12px; }
 .er-scores.dense .tag { padding: 2px 4px; font-size: 9px; }
-.er-opps-many { grid-template-columns: repeat(3, 1fr); }
+/* Three columns where they fit; a narrow stage (800 px wide with the Benchmark panel) gets two, so "Name · 25.000 €" stays on one line. */
+.er-opps-many { grid-template-columns: repeat(auto-fit, minmax(max(170px, calc(33.333% - 8px)), 1fr)); }
 .er-opps-many .er-opt { padding: 9px 10px; font-size: 14px; }
+.er-opps-many .er-label { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .er-errs { color: #ff8a7a; font: 600 12px/1 var(--font-mono); letter-spacing: .1em; }
 
 /* Presenter card */
@@ -206,10 +208,11 @@ body.benching .er-bar { width: min(760px, calc((100vw - 16px) / var(--ui) - var(
 }
 
 /* More than four seats: the column is about 40 px taller, so the slim subtitle box no longer fits above it (the bar ends
-   right above the column). It sits beside the column instead, in the space left of the docked panel (about 160 px at
-   800 px wide). With the end card open the column is hidden below 1120 px and the box goes back to the corner. */
+   right above the column). It sits beside the column instead, above the undo button ("Zug zurück", 64 px from the bottom
+   and about 24 px tall), in the space left of the docked panel (about 140 px at 800 px wide). With the end card open the
+   column is hidden below 1120 px and the box goes back to the corner. */
 @media (max-width: 1180px) {
-  body.benching.er-many .er-host { left: 274px; right: auto; bottom: 68px; width: min(320px, calc(100vw / var(--ui) - 274px - var(--bench-w) - 12px)); max-height: 188px; overflow-y: auto; }
+  body.benching.er-many .er-host { left: 288px; right: auto; bottom: 100px; width: min(320px, calc(100vw / var(--ui) - 288px - var(--bench-w) - 12px)); max-height: 188px; overflow-y: auto; }
   body.benching.er-many .er-sub { font-size: 12.5px; min-height: 0; }
   body.wi-dialog.benching.er-many .er-host { left: 16px; bottom: 58px; width: 250px; max-height: none; }
 }

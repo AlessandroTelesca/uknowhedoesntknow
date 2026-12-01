@@ -567,11 +567,12 @@ export class Session {
     const keys = [secret(o.k), secret(o.p)].filter((k): k is string => !!k);
     if (!this.roster.has(from)) {
       const used = new Set([...this.roster.values()].map((e) => e.seat));
-      // Back within the grace time: their seat if it's still free, and the games learn who it was.
+      // Back within the grace time: their seat if it is still free and the room's map still has it (the map
+      // may have shrunk while they were away), and the games learn who it was.
       const back = this.findGone(keys, state.name);
       // Seats of people who just dropped stay free for them while others are left.
       const held = new Set([...this.gone.values()].filter((g) => g !== back).map((g) => g.seat));
-      const seat = back && !used.has(back.seat) ? back.seat : (this.seatOrder.find((s) => !used.has(s) && !held.has(s)) ?? this.seatOrder.find((s) => !used.has(s)));
+      const seat = back && !used.has(back.seat) && this.seatOrder.includes(back.seat) ? back.seat : (this.seatOrder.find((s) => !used.has(s) && !held.has(s)) ?? this.seatOrder.find((s) => !used.has(s)));
       if (seat === undefined) {
         this.net.send('full', null, from);
         return;

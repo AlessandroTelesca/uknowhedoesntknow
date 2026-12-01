@@ -2294,6 +2294,33 @@ describe('Erbe: five to eight players', () => {
     expect(st(h).kopf!.result).toBeNull();
   });
 
+  it('a player who leaves during a knockout Kopf an Kopf loses it: the opponent wins, no money moves, nobody is out twice, the game plays on to a winner', () => {
+    const { h, t: t0, p, opps } = toKopf(5, 0);
+    const [stay, leaver] = [st(h).kopf!.first, st(h).kopf!.second];
+    expect(st(h).kopf!.kind).toBe('ko');
+    expect([stay, leaver].sort()).toEqual([p, opps[0]].sort());
+    const t = wait(h, t0, (s) => s.phase === 'kopf' && s.step === 'ask' && !!s.q);
+    const scores = { ...st(h).scores };
+    expect(h.removePlayer(leaver, t + 5)).toBe(true);
+    const s = st(h);
+    expect(s.players).not.toContain(leaver);
+    expect(s.players).toHaveLength(4);
+    expect(s.kopf!.result).toEqual({ winner: stay, loser: leaver, amount: 0 });
+    expect(s.step).toBe('reveal');
+    // The leaver is gone, not "out": nobody is booked twice, and no money moved.
+    expect(s.out).toEqual([]);
+    expect(s.scores).not.toHaveProperty(leaver);
+    for (const id of s.players) expect(s.scores[id]).toBe(scores[id]);
+    expect(s.says.at(-1)).toMatchObject({ kind: 'kopfWin', args: { winner: stay.toUpperCase(), loser: leaver.toUpperCase(), amount: 0 } });
+    drive(h, t + 5);
+    expect(st(h).phase).toBe('done');
+    expect(st(h).winner).not.toBeNull();
+    expect(st(h).players).not.toContain(leaver);
+    expect(new Set(st(h).out).size).toBe(st(h).out.length);
+    expect(st(h).out).not.toContain(leaver);
+    expect(st(h).out).not.toContain(st(h).winner);
+  });
+
   it('a stage ends after at most warmTurnsStageMax turns, however many players are in', () => {
     expect(ERBE.warmTurnsStageMax).toBe(16);
     for (const [n, want] of [[2, 8], [3, 12], [4, 16], [5, 16], [8, 16]] as const) {

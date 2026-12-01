@@ -13,6 +13,7 @@ import { ListsView } from './listsView';
 import { deckLock } from '../words/content';
 import { mapDef, mapFits, mapGreyNote, mapLimitHint, mapList, mapSeats, seatsNeeded } from '../maps';
 import { byTableOrder } from '../game/tableOrder';
+import { countWord } from '../game/lobby';
 import type { MapId } from '../maps/types';
 
 export type LobbyChoice = { kind: 'create'; code: string; opts: RoomOpts } | { kind: 'join'; code: string } | { kind: 'bench' };
@@ -610,7 +611,7 @@ export class PauseMenu extends MenuShell {
       vrow.append(el('span', 'note', roomSummary(r.opts)));
       sec.append(this.mapLine(), vrow);
     } else {
-      sec.append(el('span', 'eyebrow', this.bench ? 'Benchmark' : 'Allein'), el('p', 'note', 'Ohne Netzwerk, die drei Mitspieler sind simuliert.'));
+      sec.append(el('span', 'eyebrow', this.bench ? 'Benchmark' : 'Allein'), el('p', 'note', `Ohne Netzwerk, die ${countWord(Math.max(this.seatsNeeded() - 1, 2))} Mitspieler sind simuliert.`));
       if (this.onMap && !this.bench) sec.append(this.mapPicker());
     }
     this.panel.append(sec);

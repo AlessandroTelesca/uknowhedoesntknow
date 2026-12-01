@@ -289,6 +289,69 @@ describe('rejoin', () => {
     expect(c.roster.has('b2')).toBe(true);
   });
 
+  describe('a returning player on a map that no longer has their seat', () => {
+    const setup = () => {
+      const hub = new MemoryHub();
+      const t = { ms: 1_000_000 };
+      const now = () => t.ms;
+      const mk = (id: string, host: boolean, n: number) => new Session(hub.connect(id), new SharedClock(n, now()), host, state(n), now, `tok-${id}`);
+      const host = mk('h', true, 1);
+      host.setSeatOrder([0, 1, 2, 3, 4, 5, 6, 7]);
+      const ps = ['p1', 'p2', 'p3', 'p4'].map((id, i) => mk(id, false, i + 2));
+      hub.flush();
+      return { hub, t, now, host, ps, mk };
+    };
+
+    it('does not get a seat the smaller map lacks: full when the four seats are taken', () => {
+      const { hub, t, host, ps, mk } = setup();
+      expect(host.roster.get('p4')!.seat).toBe(4);
+      hub.disconnect('p4');
+      hub.flush();
+      // The others fit a four-seat map: the room switches to it, nobody is reseated.
+      host.setSeatOrder([0, 2, 1, 3]);
+      t.ms += 10_000;
+      const back = mk('p4b', false, 5);
+      const events: string[] = [];
+      back.listen({ status: (x) => events.push(x) });
+      hub.flush();
+      expect(events).toContain('full');
+      expect(host.roster.size).toBe(4);
+      expect([...host.roster.values()].map((e) => e.seat).sort()).toEqual([0, 1, 2, 3]);
+      expect(ps[0].roster.size).toBe(4);
+    });
+
+    it('gets a free seat of the smaller map instead, and the games still learn the old id', () => {
+      const { hub, t, host, ps, mk } = setup();
+      const rejoins: string[] = [];
+      host.listen({ rejoin: (o, n) => rejoins.push(`${o}->${n}`) });
+      hub.disconnect('p4');
+      hub.disconnect('p3');
+      hub.flush();
+      host.setSeatOrder([0, 2, 1, 3]);
+      t.ms += 10_000;
+      const back = mk('p4b', false, 5);
+      hub.flush();
+      const seat = host.roster.get('p4b')!.seat;
+      expect([0, 1, 2, 3]).toContain(seat);
+      expect(back.mySeat).toBe(seat);
+      expect(host.roster.size).toBe(4);
+      expect(new Set([...host.roster.values()].map((e) => e.seat)).size).toBe(4);
+      expect(rejoins).toEqual(['p4->p4b']);
+      expect(ps[0].roster.get('p4b')!.seat).toBe(seat);
+    });
+
+    it('still gets its old seat back when the map has it', () => {
+      const { hub, t, host, mk } = setup();
+      hub.disconnect('p4');
+      hub.flush();
+      t.ms += 10_000;
+      const back = mk('p4b', false, 5);
+      hub.flush();
+      expect(back.mySeat).toBe(4);
+      expect(host.roster.size).toBe(5);
+    });
+  });
+
   it('from another browser the name is enough, if it is unambiguous', () => {
     const hub = new MemoryHub();
     const t = { ms: 1_000_000 };

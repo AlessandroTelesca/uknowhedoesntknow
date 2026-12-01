@@ -114,6 +114,11 @@ export class GameLobby {
   update(): void {
     const r = this.room;
     const idle = r.idle();
+    // The room grew past the selected game's limit (it is greyed): move on to the next game that takes everyone.
+    if (r.players() > this.game.max) {
+      const next = this.nextGame();
+      if (r.players() <= next.max) this.selected = next.id;
+    }
     const opt = r.isHost() ? (r.option?.(this.selected) ?? null) : null;
     const deck = r.deckNote?.(this.selected) ?? null;
     const key = `${idle}|${r.players()}|${r.isHost()}|${r.hostName()}|${this.selected}|${opt?.value ?? ''}|${deck}`;
