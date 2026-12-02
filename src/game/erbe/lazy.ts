@@ -156,6 +156,7 @@ export class LazyErbe {
     if (this.shownWanted) parts.ui.shown = true;
     const held = this.held;
     this.held = [];
+    if (held.length > 0) console.debug(`Das Erbe: replayed ${held.length} held message(s)`);
     for (const h of held) (parts.game.onMessage as Sink)(h.type, h.data, h.from);
     if (this.startWanted) {
       this.startWanted = false;

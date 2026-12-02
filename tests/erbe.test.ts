@@ -1585,6 +1585,24 @@ describe('Erbe: removePlayer', () => {
     expect(st(h).winner).toBe(other);
   });
 
+  it('a removed leader is neither leader nor winner when the host ends the round', () => {
+    const h = mk(3);
+    const [a, b, c] = st(h).players;
+    st(h).scores = { [a]: 1000, [b]: 2000, [c]: 90_000 };
+    expect(h.leader()).toBe(c);
+    expect(h.removePlayer(c, T0 + 10)).toBe(true);
+    expect(h.leader()).toBe(b);
+    expect(st(h).scores[c]).toBeUndefined();
+    expect(st(h).players).toEqual([a, b]);
+    expect(st(h).out).not.toContain(c);
+    expect(h.intent(a, { a: 'end' }, T0 + 20, true)).toBe(true);
+    expect(st(h).phase).toBe('done');
+    expect(st(h).winner).toBe(b);
+    expect(st(h).says.at(-1)).toMatchObject({ kind: 'winner', args: { player: NAMES[b], amount: 2000 } });
+    expect(st(h).ready).not.toContain(c);
+    expect(st(h).turn).not.toBe(c);
+  });
+
   it('down to one player: that player wins at once, in any stage', () => {
     for (const stage of ['fehler', 'kopf', 'triell'] as const) {
       const h = mk(3);

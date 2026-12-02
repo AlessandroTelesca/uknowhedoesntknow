@@ -27,7 +27,7 @@ src/net/transport.ts:Transport    send / on / onJoin / onLeave / leave
 - The room code is the only access secret. `src/net/roomCode.ts:newRoomCode` draws `NET.codeLength` (8) symbols with `crypto.getRandomValues` from a 31-symbol alphabet (about 40 bits). *Why:* no `0/o`, `1/l/i`, so codes can be read aloud and typed by hand.
 - Internal form is lowercase without a dash; `src/net/roomCode.ts:formatRoomCode` is display only (`ABCD-EFGH`). `src/net/roomCode.ts:normalizeRoomCode` accepts what people paste: any case, spaces, dashes, a full link or `#code`; it returns `null` for anything else.
 - The code lives in the URL hash (`history.replaceState` in `src/main.ts`) and is also the Trystero password: `joinRoom({ appId: NET.appId, password: code }, code)`. *Why:* the relays then only see encrypted session descriptions, and a hash fragment is never sent to the static host. See the README section "Zugang, Datenschutz und Grenzen" for the user-facing wording.
-- `NET.appId` (`'uknowhedoesntknow'`) namespaces the rooms on the relays, so other Trystero apps cannot collide with ours. Trystero picks its relays from a seeded shuffle of the appId, so every client uses the same five; some of them rate-limit.
+- `NET.appId` (`'uknowhedoesntknow'`) namespaces the rooms on the relays, so other Trystero apps cannot collide with ours. Trystero picks its relays from a seeded shuffle of the appId, so every client uses the same five; some of them rate-limit. The number and the list are options of `joinRoom`'s config `relayConfig: { urls, redundancy, warnOnRelayFailure }` (not `relayUrls`); we pass none, so the Trystero defaults apply (owner's decision 2026-12-01: keep them for now). Pinning our own list would need overlap with the list older deployed pages use, otherwise old and new pages pick different relays and never meet (version skew).
 - There is deliberately no pre-check whether a code is already in use. *Why:* with random codes a collision is about 1 in 850 billion, and if it happens anyway `hostClash` resolves it (below).
 
 ### Roles, roster, welcome
@@ -90,7 +90,7 @@ The host can give the role to any other connected player on purpose (button in t
 
 - No STUN `iceServers` are configured. Same-machine Firefox to Firefox can fail ICE; online and with Chrome it works.
 - P2P shows players each other's public IP; unavoidable (README, "Zugang, Datenschutz und Grenzen").
-- Trystero's fixed relay set means a rate-limiting relay can slow the first connection.
+- Trystero's fixed relay set means a rate-limiting relay can slow the first connection. Measured on 2026-12-01 with three headless browsers behind one IP: three of the five relays picked for our appId were unusable (one answered 404 permanently, two rate-limited), and guests needed 45 s to 3 min until the host's `welcome` (a reload about 200 s). The cause is partly unverified (the shared IP probably made the rate limits worse). Our own path is not the bottleneck: the joiner repeats `hello` every `NET.helloRetryMs` (2 s) and no structural bug was found. Open as F8/F19 in [Project status](../project/status.md).
 
 ## Using it
 

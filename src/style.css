@@ -304,6 +304,9 @@ kbd { font: inherit; border: 1px solid var(--line); padding: 1px 5px; color: var
   z-index: 4; zoom: var(--ui); background: rgba(5, 8, 16, .74); border: 1px solid rgba(255, 255, 255, .06);
   padding: 10px 16px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px 14px; text-align: center; }
 .wi-bar strong { font: 800 1.25rem/1 var(--font-display); letter-spacing: .02em; }
+/* Benchmark: the docked panel (.bench, 340 px + 12 px margin, zoomed like the bars) must not hide the lobby bar. Same approach as
+   erbe.css: shift the centred box left by the panel's width (zoomed px) and cap its width to what is left. */
+body.benching .wi-lobby { right: 352px; max-width: calc((100vw - 16px) / var(--ui) - 352px); }
 .wi-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; flex-basis: 100%; }
 .wi-banner { position: fixed; top: 52vh; left: 0; right: 0; margin-inline: auto; width: max-content; max-width: calc((100vw - 32px) / var(--ui));
   z-index: 5; zoom: var(--ui); pointer-events: none; text-align: center; display: flex; flex-direction: column; gap: 4px; padding: 12px 26px;

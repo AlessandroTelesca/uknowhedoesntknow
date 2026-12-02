@@ -335,6 +335,16 @@ const RULES: Partial<Record<Phase, string[]>> = {
 /** With more players than this the Erbe column and the opponent choice use compact layouts. */
 const DENSE_ABOVE = 4;
 
+/** The note a spectator or an eliminated player sees on every screen, or '' for somebody still in. */
+export function watchText(s: ErbeState, me: string): string {
+  if (!s.players.includes(me)) return 'Du schaust zu.';
+  if (s.out.includes(me)) return 'Du bist ausgeschieden und schaust zu.';
+  return '';
+}
+
+/** Mark on a ready chip: a tick once ready, a hollow circle while the player is still missing. */
+export const readyMark = (ok: boolean): string => (ok ? '✓' : '○');
+
 /** Added to the Kopf an Kopf rule while more than four players are in. */
 export const KO_RULE = 'Wem die Zeit ausgeht, scheidet aus; es geht kein Geld über den Tisch.';
 
@@ -785,12 +795,18 @@ export class ErbeUi implements GameUi {
     this.renderFoot(s);
   }
 
+  /** The note for spectators and eliminated players ("Du schaust zu." / "Du bist ausgeschieden und schaust zu."), else nothing. */
+  private watchNote(s: ErbeState): HTMLElement[] {
+    const text = watchText(s, this.me());
+    return text ? [el('span', 'note', text)] : [];
+  }
+
   /** "Du bist dran" / "Anna ist dran", or why you only watch. */
   private turnNote(s: ErbeState): HTMLElement[] {
     const me = this.me();
     if (s.phase === 'cut' || s.phase === 'done') return [];
-    if (!s.players.includes(me)) return [el('span', 'note', 'Du schaust zu.')];
-    if (s.out.includes(me)) return [el('span', 'note', 'Du bist ausgeschieden und schaust zu.')];
+    const watch = this.watchNote(s);
+    if (watch.length) return watch;
     if (s.step !== 'ask') return [];
     const actor = actorOf(s);
     if (!actor) return [];
@@ -945,7 +961,7 @@ export class ErbeUi implements GameUi {
       const ok = ready.includes(id);
       const li = el('li', ok ? 'ok' : 'wait');
       li.style.setProperty('--c', hex(this.seatOf(id)));
-      li.append(el('span', 'er-tick', ok ? '✓' : '…'), el('span', 'er-rname', id === this.me() ? `${this.nameOf(id)} (du)` : this.nameOf(id)));
+      li.append(el('span', 'er-tick', readyMark(ok)), el('span', 'er-rname', id === this.me() ? `${this.nameOf(id)} (du)` : this.nameOf(id)));
       row.append(li);
     }
     const missing = missingReady(s);
@@ -1182,6 +1198,8 @@ export class ErbeUi implements GameUi {
     const you = id === this.me();
     const out: HTMLElement[] = [el('strong', 'er-big er-bad', you ? 'Du scheidest aus' : `${this.nameOf(id)} scheidet aus`)];
     if (id) out.push(el('span', 'note', `Erbe: ${euro(s.scores[id] ?? 0)}`));
+    // Whoever is cut now already reads "Du scheidest aus", so the note would only repeat it; everybody else who watches gets it.
+    if (!you) out.push(...this.watchNote(s));
     const rest = s.players.filter((p) => !s.out.includes(p) && p !== id);
     if (rest.length) out.push(el('span', 'er-lead', `Weiter geht es mit ${joinNames(rest.map((p) => this.nameOf(p)))}`));
     return out;

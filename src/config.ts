@@ -661,7 +661,7 @@ export const ERBE = {
   saysKept: 8,
   /** A new host lets running waits go on for at least this long. */
   takeoverMs: 3000,
-  /** Absent player on turn: their time counts as up after this long; after `absentLeaveS` they are dropped from the round. */
+  /** Absent player on turn: their time counts as up after this long; after `absentLeaveS` they are dropped from the round (and cannot win). */
   absentPassS: 8,
-  absentLeaveS: 30 * 60,
+  absentLeaveS: 5 * 60,
 } as const;

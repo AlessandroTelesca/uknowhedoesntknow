@@ -1,3 +1,5 @@
+import { ERBE } from '../../config';
+
 /**
  * "Das Erbe": the presenter's German lines. Pure text, no browser APIs.
  *
@@ -41,6 +43,8 @@ export interface LineCtx {
   list(key: string, fallback: string): string;
   /** The game's name in the form the mode needs ("1, 2, 3 … das ist es" is spoken as words). */
   title(game: string): string;
+  /** Same, for the middle of a sentence: a leading article is lower case ("Allora, das Triell!"). */
+  titleMid(game: string): string;
 }
 
 export type Variant = (c: LineCtx) => string;
@@ -108,6 +112,12 @@ export function parseOptions(opts: unknown): string[] {
 
 const ucfirst = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
+/** "Das Triell" -> "das Triell": a title with a leading article, inside a sentence. */
+const lowerArticle = (s: string) => s.replace(/^(Das|Der|Die)(?=\s)/, (a) => a.toLowerCase());
+
+/** `text` + "." unless it already ends in sentence punctuation ("Ach du dickes Ei!" stays as it is). */
+const endSentence = (text: string) => /[.!?…][)"'“”«»]*$/.test(text) ? text : `${text}.`;
+
 const TITLES: Record<GameId, { text: string; speech: string }> = {
   fehler: { text: 'Aus Fehlern lernt man', speech: 'Aus Fehlern lernt man' },
   hinweise: { text: '1, 2, 3 … das ist es!', speech: 'Eins, zwei, drei, das ist es!' },
@@ -134,6 +144,10 @@ function makeCtx(args: Record<string, unknown> | undefined, mode: RenderMode): L
     return undefined;
   };
   const n = (key: string, fallback = 'unser Kandidat') => s(key) || fallback;
+  const title = (game: string): string => {
+    const t = (TITLES as Record<string, { text: string; speech: string }>)[game];
+    return t ? t[mode] : game;
+  };
   return {
     mode,
     n,
@@ -154,10 +168,8 @@ function makeCtx(args: Record<string, unknown> | undefined, mode: RenderMode): L
       if (names.length === 1) return names[0];
       return `${names.slice(0, -1).join(', ')} und ${names[names.length - 1]}`;
     },
-    title: (game) => {
-      const t = (TITLES as Record<string, { text: string; speech: string }>)[game];
-      return t ? t[mode] : game;
-    },
+    title,
+    titleMid: (game) => lowerArticle(title(game)),
   };
 }
 
@@ -169,54 +181,54 @@ function makeCtx(args: Record<string, unknown> | undefined, mode: RenderMode): L
 export const INTRO_VARIANTS: Record<GameId, Variant[]> = {
   fehler: [
     (c) => `${c.title('fehler')}! In jedem bekannten Satz steckt ein falsches Wort, und ihr tippt das richtige ein. Richtig bringt Geld, aber zwei Fehler, und es wird gefährlich. Drückt auf Bereit, wenn ihr loslegen wollt.`,
-    (c) => `Erste Runde: ${c.title('fehler')}. Ich zeige einen berühmten Titel mit einem falschen Wort, und ihr findet das richtige, reihum und gegen die Uhr. Zweimal daneben, und ihr seid in Gefahr.`,
-    (c) => `Allora, es geht los mit ${c.title('fehler')}! Ein Wort ist falsch, ihr tippt das richtige und sendet es mit der Eingabetaste. Wer zweimal danebenliegt, landet im Kopf an Kopf.`,
+    (c) => `Erste Runde: ${c.titleMid('fehler')}. Ich zeige einen berühmten Titel mit einem falschen Wort, und ihr findet das richtige, reihum und gegen die Uhr. Zweimal daneben, und ihr seid in Gefahr.`,
+    (c) => `Allora, es geht los mit ${c.titleMid('fehler')}! Ein Wort ist falsch, ihr tippt das richtige und sendet es mit der Eingabetaste. Wer zweimal danebenliegt, landet im Kopf an Kopf.`,
     () => `Aufgepasst, liebe Zuschauer: In diesen Sätzen hat sich ein Fehler eingeschlichen. Tippt das richtige Wort ein, bevor die Zeit abläuft, denn zwei Fehler bringen euch in Gefahr.`,
   ],
   hinweise: [
     (c) => `${c.title('hinweise')} Ich nenne ein Thema und dazu bis zu drei Hinweise, einen nach dem anderen. Wer früher richtig rät, bekommt mehr Geld. Drückt auf Bereit, wenn ihr so weit seid.`,
-    (c) => `Weiter mit ${c.title('hinweise')} Je weniger Hinweise ihr braucht, desto mehr Geld gibt es, und ihr tippt eure Lösung selbst ein. Zweimal hintereinander daneben, und ihr seid in Gefahr.`,
+    (c) => `Weiter mit ${c.titleMid('hinweise')} Je weniger Hinweise ihr braucht, desto mehr Geld gibt es, und ihr tippt eure Lösung selbst ein. Zweimal hintereinander daneben, und ihr seid in Gefahr.`,
     () => `Jetzt wird gerätselt! Zu einem Thema gibt es bis zu drei Hinweise, und wer früh richtig liegt, kassiert mehr. Zwei Fehlversuche in Folge bedeuten Gefahr.`,
-    (c) => `Bravo, weiter geht es mit ${c.title('hinweise')} Ein Thema, drei Hinweise, und die Uhr drängt. Früh geraten lohnt sich, aber wer zweimal hintereinander danebenliegt, muss zittern.`,
+    (c) => `Bravo, weiter geht es mit ${c.titleMid('hinweise')} Ein Thema, drei Hinweise, und die Uhr drängt. Früh geraten lohnt sich, aber wer zweimal hintereinander danebenliegt, muss zittern.`,
   ],
   jahre: [
     (c) => `${c.title('jahre')}! Zu jeder Frage gibt es vier Jahre, und nur eins stimmt. Ihr klickt es an oder drückt die passende Zahl. Zwei Fehler, und ihr seid in Gefahr.`,
-    (c) => `Jetzt kommt ${c.title('jahre')}: Ich stelle eine Frage, ihr wählt aus vier Jahren das richtige, und zwar reihum. Wer zweimal danebenliegt, ist in Gefahr. Drückt auf Bereit, wenn es losgehen kann.`,
+    (c) => `Jetzt kommen ${c.titleMid('jahre')}: Ich stelle eine Frage, ihr wählt aus vier Jahren das richtige, und zwar reihum. Wer zweimal danebenliegt, ist in Gefahr. Drückt auf Bereit, wenn es losgehen kann.`,
     () => `Wann war das noch gleich? Aus vier Jahren wählt ihr das richtige, und die Zeit dafür ist knapp. Richtig bringt Geld, bei zwei Fehlern wird es gefährlich.`,
-    (c) => `Allora, ${c.title('jahre')}! Vier Jahre stehen zur Wahl, nur eins ist richtig, und jeder kommt reihum dran. Zwei Fehler bringen euch in Gefahr.`,
+    (c) => `Allora, ${c.titleMid('jahre')}! Vier Jahre stehen zur Wahl, nur eins ist richtig, und jeder kommt reihum dran. Zwei Fehler bringen euch in Gefahr.`,
   ],
   schlag: [
     (c) => `${c.title('schlag')}! Neun Antworten, nur eine ist richtig, und genau die wollt ihr nicht. Ihr wählt reihum, und wer sie erwischt, bekommt den Schlag und muss ins Kopf an Kopf.`,
-    (c) => `Jetzt wird es elektrisch: ${c.title('schlag')}! Wählt eine der neun Antworten, aber bloß nicht die richtige, sonst gibt es den Stromschlag und ein Duell. Geld gibt es hier nicht zu holen. Drückt auf Bereit, wenn ihr euch traut.`,
+    (c) => `Jetzt wird es elektrisch: ${c.titleMid('schlag')}! Wählt eine der neun Antworten, aber bloß nicht die richtige, sonst gibt es den Stromschlag und ein Duell. Geld gibt es hier nicht zu holen. Drückt auf Bereit, wenn ihr euch traut.`,
     () => `Vorsicht, liebe Zuschauer, hier ist Wissen gefährlich: Unter neun Antworten verbirgt sich die richtige, und jede Antwort darf nur einmal gewählt werden. Wer sie erwischt, bekommt den Stromschlag und muss ins Kopf an Kopf.`,
-    (c) => `Mamma mia, ${c.title('schlag')}! Neun Antworten, nur eine stimmt, und die wollt ihr auf keinen Fall treffen. Wer die Antwort kennt, weiß also, was er meiden muss.`,
+    (c) => `Mamma mia, ${c.titleMid('schlag')}! Neun Antworten, nur eine stimmt, und die wollt ihr auf keinen Fall treffen. Wer die Antwort kennt, weiß also, was er meiden muss.`,
   ],
   kopf: [
     (c) => `${c.title('kopf')}! Zu einer Erklärung erscheinen nach und nach die Buchstaben, und eure Schachuhr läuft. Wem die Zeit ausgeht, verliert. Wer ein Wort nicht kennt, kann passen, das kostet aber Zeit.`,
-    (c) => `Jetzt wird es ernst: ${c.title('kopf')}. Der Sieger bekommt die Hälfte vom Geld des Gegners plus Bonus, im Stechen scheidet der Verlierer aus. Drückt auf Bereit, wenn ihr euch traut.`,
+    (c) => `Jetzt wird es ernst: ${c.titleMid('kopf')}. Der Sieger bekommt die Hälfte vom Geld des Gegners plus Bonus, im Stechen scheidet der Verlierer aus. Drückt auf Bereit, wenn ihr euch traut.`,
     () => `Zwei Kandidaten, eine Schachuhr und ein gesuchtes Wort, dessen Buchstaben nach und nach erscheinen. Es läuft immer nur die Uhr dessen, der dran ist, und wem zuerst die Zeit ausgeht, hat verloren.`,
-    (c) => `Ring frei für ${c.title('kopf')}! Ich lese die Erklärung vor, ihr ratet gegen die Uhr, und der Sieger holt sich die Hälfte vom Geld des anderen. Ein unbekanntes Wort könnt ihr gegen Zeit passen.`,
+    (c) => `Ring frei für ${c.titleMid('kopf')}! Ich lese die Erklärung vor, ihr ratet gegen die Uhr, und der Sieger holt sich die Hälfte vom Geld des anderen. Ein unbekanntes Wort könnt ihr gegen Zeit passen.`,
   ],
   triell: [
     (c) => `${c.title('triell')}! Ihr wählt reihum ein Thema mit einem Wert, falsche Antworten wandern zum Nächsten weiter. Wer am Ende das wenigste Geld hat, scheidet aus. Drückt auf Bereit, wenn ihr euch gewappnet fühlt.`,
-    (c) => `Jetzt folgt ${c.title('triell')}: Wer dran ist, sucht sich ein Thema aus, und wer falsch liegt, reicht die Frage weiter. Aber Vorsicht, es gibt auch ein Überraschungsthema, bei dem ihr allein antwortet.`,
+    (c) => `Jetzt folgt ${c.titleMid('triell')}: Wer dran ist, sucht sich ein Thema aus, und wer falsch liegt, reicht die Frage weiter. Aber Vorsicht, es gibt auch ein Überraschungsthema, bei dem ihr allein antwortet.`,
     () => `Themen mit Werten, Fragen, die weiterwandern, und ein Überraschungsthema, bei dem ein Fehler den anderen Geld schenkt: Das ist das Triell. Der mit dem wenigsten Geld scheidet aus.`,
-    (c) => `Allora, ${c.title('triell')}! Wählt euer Thema weise, wer das wenigste Geld hat, beginnt, und am Ende ist für den Letzten Schluss.`,
+    (c) => `Allora, ${c.titleMid('triell')}! Wählt euer Thema weise, wer das wenigste Geld hat, beginnt, und am Ende ist für den Letzten Schluss.`,
   ],
   duell: [
     (c) => `${c.title('duell')}! Hundert versteckte Sekunden laufen, und wer beim Ablauf am Zug ist, gewinnt alles. Wer richtig antwortet, bleibt dran, wer danebenliegt, lässt den anderen kontern. Wer führt, hat einen Joker.`,
-    (c) => `Zum Finale: ${c.title('duell')}. Niemand weiß, wie viel Zeit noch bleibt, und wer am Zug ist, wenn die Uhr abläuft, gewinnt das ganze Spiel. Drückt auf Bereit, wenn ihr so weit seid.`,
+    (c) => `Zum Finale: ${c.titleMid('duell')}. Niemand weiß, wie viel Zeit noch bleibt, und wer am Zug ist, wenn die Uhr abläuft, gewinnt das ganze Spiel. Drückt auf Bereit, wenn ihr so weit seid.`,
     () => `Letzte Runde, liebe Zuschauer! Hundert geheime Sekunden entscheiden alles, und der Führende darf einmal den Joker ziehen. Wer falsch antwortet, gibt dieselbe Frage an den Gegner.`,
-    (c) => `Und nun ${c.title('duell')}! Die Uhr tickt im Verborgenen, und wer dann am Zug ist, nimmt alles mit. Der Joker rettet euch einmal vor einer Frage, ein Fehler gibt dem Gegner die Chance zum Konter.`,
+    (c) => `Und nun ${c.titleMid('duell')}! Die Uhr tickt im Verborgenen, und wer dann am Zug ist, nimmt alles mit. Der Joker rettet euch einmal vor einer Frage, ein Fehler gibt dem Gegner die Chance zum Konter.`,
   ],
 };
 
 /** The Kopf an Kopf with more than four players still in: the loser is out, no money changes hands. */
 export const INTRO_KO: Variant[] = [
   (c) => `${c.title('kopf')}! Zu einer Erklärung erscheinen nach und nach die Buchstaben, und eure Schachuhr läuft. Wem die Zeit ausgeht, scheidet aus, und es geht kein Geld über den Tisch. Wer ein Wort nicht kennt, kann passen, das kostet Zeit.`,
-  (c) => `Jetzt wird es ernst: ${c.title('kopf')}. Solange mehr als vier von euch im Spiel sind, ist der Verlierer raus. Es läuft immer nur die Uhr dessen, der dran ist.`,
+  (c) => `Jetzt wird es ernst: ${c.titleMid('kopf')}. Solange mehr als vier von euch im Spiel sind, ist der Verlierer raus. Es läuft immer nur die Uhr dessen, der dran ist.`,
   () => `Zwei Kandidaten, eine Schachuhr und ein gesuchtes Wort, dessen Buchstaben nach und nach erscheinen. Wem zuerst die Zeit ausgeht, muss gehen. Drückt auf Bereit, wenn ihr so weit seid.`,
-  (c) => `Ring frei für ${c.title('kopf')}! Ich lese die Erklärung vor, ihr ratet gegen die Uhr, und wer verliert, scheidet aus. Ein unbekanntes Wort könnt ihr gegen Zeit passen.`,
+  (c) => `Ring frei für ${c.titleMid('kopf')}! Ich lese die Erklärung vor, ihr ratet gegen die Uhr, und wer verliert, scheidet aus. Ein unbekanntes Wort könnt ihr gegen Zeit passen.`,
 ];
 
 /** `kopfWin` of a knockout duel (`out` argument): the loser is out. */
@@ -287,10 +299,10 @@ export const VARIANTS: Record<VariantKind, Variant[]> = {
     (c) => `Ring frei für ${c.n('player', 'unseren Kandidaten')} und ${c.n('opponent', 'seinen Gegner')}!`,
   ],
   kopfWin: [
-    (c) => (c.num('amount') ? `${c.N('winner')} gewinnt das Duell und holt ${c.eur()} von ${c.n('loser', 'dem anderen')}!` : `${c.N('winner')} gewinnt das Stechen, ${c.n('loser', 'der andere')} scheidet aus!`),
-    (c) => (c.num('amount') ? `Bravissimo, ${c.n('winner', 'Sieger')}! ${c.eur()} wandern von ${c.n('loser', 'deinem Gegner')} zu dir.` : `Entscheidung im Stechen: ${c.N('winner')} bleibt, ${c.n('loser', 'der andere')} ist raus.`),
-    (c) => (c.num('amount') ? `Das Kopf an Kopf geht an ${c.n('winner')}, ${c.n('loser', 'der andere')} verliert ${c.eur()}.` : `Das war's für ${c.n('loser', 'den Verlierer')}! ${c.N('winner')} gewinnt das Stechen.`),
-    (c) => (c.num('amount') ? `Sieg für ${c.n('winner')}! ${c.eur()} wechseln den Besitzer, ${c.n('loser', 'der andere')} muss leider zahlen.` : `Bravissimo, ${c.n('winner', 'Sieger')}! ${c.N('loser', 'Der andere')} muss gehen.`),
+    (c) => (c.num('amount') ? (kopfShare(c) > 0 ? `${c.N('winner')} gewinnt das Duell und holt ${c.eur()}, davon ${share(c)} von ${c.n('loser', 'dem anderen')}!` : `${c.N('winner')} gewinnt das Duell und holt ${c.eur()} aus dem Topf!`) : `${c.N('winner')} gewinnt das Stechen, ${c.n('loser', 'der andere')} scheidet aus!`),
+    (c) => (c.num('amount') ? (kopfShare(c) > 0 ? `Bravissimo, ${c.n('winner', 'Sieger')}! ${share(c)} wandern von ${c.n('loser', 'deinem Gegner')} zu dir, dazu kommt der Bonus: zusammen ${c.eur()}.` : `Bravissimo, ${c.n('winner', 'Sieger')}! ${c.eur()} Bonus aus dem Topf gehen an dich, ${c.n('loser', 'dein Gegner')} verliert nichts.`) : `Entscheidung im Stechen: ${c.N('winner')} bleibt, ${c.n('loser', 'der andere')} ist raus.`),
+    (c) => (c.num('amount') ? `Das Kopf an Kopf geht an ${c.n('winner')} und bringt ${c.eur()}, ${c.n('loser', 'der andere')} verliert ${kopfShare(c) > 0 ? share(c) : 'nichts'}.` : `Das war's für ${c.n('loser', 'den Verlierer')}! ${c.N('winner')} gewinnt das Stechen.`),
+    (c) => (c.num('amount') ? (kopfShare(c) > 0 ? `Sieg für ${c.n('winner')}! ${share(c)} wechseln den Besitzer, dazu gibt es den Bonus aus dem Topf, ${c.n('loser', 'der andere')} muss leider zahlen.` : `Sieg für ${c.n('winner')}! Der Bonus von ${c.eur()} geht aus dem Topf an den Sieger, ${c.n('loser', 'der andere')} muss nichts zahlen.`) : `Bravissimo, ${c.n('winner', 'Sieger')}! ${c.N('loser', 'Der andere')} muss gehen.`),
   ],
   schlagSafe: [
     (c) => `Glück gehabt, ${c.n('player', 'mein Lieber')}, kein Stromschlag!`,
@@ -317,10 +329,10 @@ export const VARIANTS: Record<VariantKind, Variant[]> = {
     (c) => `Mamma mia, ${c.list('players', 'mehrere Kandidaten')} sind am Ende gleichauf. Das Stechen muss entscheiden!`,
   ],
   topic: [
-    (c) => `${c.N('player')} wählt ${c.s('topic') || 'ein Thema'}${c.eur('value') ? ` für ${c.eur('value')}` : ''}.`,
+    (c) => endSentence(`${c.N('player')} wählt ${c.s('topic') || 'ein Thema'}${c.eur('value') ? ` für ${c.eur('value')}` : ''}`),
     (c) => `${c.s('topic') || 'Dieses Thema'}${c.eur('value') ? ` für ${c.eur('value')}` : ''}, gute Wahl, ${c.n('player', 'mein Lieber')}!`,
     (c) => `Thema ${c.s('topic') || 'gewählt'}${c.eur('value') ? `, ${c.eur('value')} stehen auf dem Spiel` : ''}. Bitte, ${c.n('player', 'mein Lieber')}!`,
-    (c) => `${c.N('player')} geht auf ${c.s('topic') || 'ein Thema'}${c.eur('value') ? `: Es geht um ${c.eur('value')}` : ''}.`,
+    (c) => endSentence(`${c.N('player')} geht auf ${c.s('topic') || 'ein Thema'}${c.eur('value') ? `: Es geht um ${c.eur('value')}` : ''}`),
   ],
   imprevisto: [
     (c) => `Imprevisto! ${c.n('player', 'Mein Lieber')}, beim Thema ${c.s('topic') || 'Überraschung'}: zwei, drei oder vier Antworten? Das sind 20, 40 oder 60 Tausend Euro.`,
@@ -348,16 +360,23 @@ export const VARIANTS: Record<VariantKind, Variant[]> = {
   ],
   winner: [
     (c) => `Bravissimo, ${c.n('player', 'mein Lieber')}! ${c.eur() ? `Du nimmst ein Erbe von ${c.eur()} mit nach Hause!` : 'Du nimmst das Erbe mit nach Hause!'}`,
-    (c) => `${c.N('player')} gewinnt Das Erbe und nimmt ${c.eur() ? c.eur() : 'das ganze Geld'} mit nach Hause! Applaus!`,
+    (c) => `${c.N('player')} gewinnt das Erbe und nimmt ${c.eur() ? c.eur() : 'das ganze Geld'} mit nach Hause! Applaus!`,
     (c) => `Und der Sieger ist ${c.n('player')}! ${c.eur() ? `Ein Erbe von ${c.eur()} geht mit nach Hause.` : 'Das Erbe geht mit nach Hause.'}`,
     (c) => `Liebe Zuschauer, wir haben einen Gewinner: ${c.n('player')} nimmt ${c.eur() ? `ein Erbe von ${c.eur()}` : 'das Erbe'} mit nach Hause! Complimenti!`,
   ],
 };
 
+/**
+ * Money of a Kopf an Kopf: the event's `amount` is the winner's whole gain (share taken from the
+ * loser + `ERBE.kopfBonus` from the bank). The loser only loses the share (same idea as `kopfWinText` in ui.ts).
+ */
+const kopfShare = (c: LineCtx): number => Math.max(0, (c.num('amount') ?? 0) - ERBE.kopfBonus);
+const share = (c: LineCtx): string => formatEuro(kopfShare(c), c.mode);
+
 /** " Richtig wäre: X." when the answer is known, else nothing. */
 function reveal(c: LineCtx): string {
   const a = c.s('answer');
-  return a ? ` Richtig wäre: ${a}.` : '';
+  return a ? ` Richtig wäre: ${endSentence(a)}` : '';
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -381,7 +400,8 @@ function forSpeech(s: string): string {
       .replace(/\.{3}/g, ', ')
       .replace(/[*_#<>]/g, ' ')
       .replace(/,\s*,/g, ',')
-      .replace(/,\s*([.!?])/g, '$1'),
+      .replace(/,\s*([.!?])/g, '$1')
+      .replace(/,$/, '.'),
   );
 }
 

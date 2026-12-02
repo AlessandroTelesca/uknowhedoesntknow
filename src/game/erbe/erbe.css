@@ -21,11 +21,13 @@
 .er-ready { list-style: none; margin: 2px 0 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
 .er-ready li { display: flex; align-items: baseline; gap: 6px; padding: 5px 10px; border: 1px solid var(--line); border-left: 3px solid var(--c, var(--line)); background: #0b1019; font: 600 13px/1.2 var(--font-body); color: var(--muted); }
 .er-ready li.ok { color: var(--fg); border-color: rgba(155, 255, 122, .5); border-left-color: var(--c, #9bff7a); }
-.er-ready .er-tick { font: 800 13px/1 var(--font-mono); color: var(--muted); }
+.er-ready li.wait { border-style: dashed; border-left-style: solid; color: var(--fg2); }
+.er-ready .er-tick { font: 800 15px/1 var(--font-mono); color: var(--amber); min-width: 1ch; text-align: center; }
 .er-ready li.ok .er-tick { color: #9bff7a; }
 /* Up to eight players: smaller chips so they stay on two rows. */
 .er-ready.dense { gap: 4px; }
 .er-ready.dense li { padding: 3px 7px; font-size: 12px; }
+.er-ready.dense .er-tick { font-size: 13px; }
 .er-ready-note { text-align: center; }
 /* "Bereit" is the primary action of an intro; once pressed it stays visible as a quiet confirmation. */
 .er-ready-btn.done:disabled { opacity: 1; background: transparent; color: #9bff7a; border-color: rgba(155, 255, 122, .5); cursor: default; }
@@ -237,3 +239,13 @@ body.benching .er-bar { width: min(760px, calc((100vw - 16px) / var(--ui) - var(
 /* Benchmark layout: the bar is narrower and the docked panel leaves less height, so the rule list is a little tighter. */
 body.benching .er-rules { gap: 4px; }
 body.benching .er-rules li { font-size: 13px; line-height: 1.38; }
+
+/* The framework's absence banner (`.absent-bar`, top left, about 385 px wide and 44 px per row) covered the left end of the bar
+   (it starts at x = 291 at 1280 px, and further right in the benchmark layout). While the Erbe screen shows, the bar moves down
+   below the banner instead (one row, two rows, three or more); the banner itself stays where it is, visible and clickable, and
+   clear of the benchmark panel (right), the Erbe column and the card maker (bottom). Not below 700 px: there the bar already starts at 14vh. */
+@media (min-width: 701px) {
+  body.er-on:has(.absent-bar:not([hidden])) .er-bar { top: max(3vh, 62px); }
+  body.er-on:has(.absent-bar:not([hidden]) .absent-row:nth-child(2)) .er-bar { top: max(3vh, 106px); }
+  body.er-on:has(.absent-bar:not([hidden]) .absent-row:nth-child(3)) .er-bar { top: max(3vh, 150px); }
+}

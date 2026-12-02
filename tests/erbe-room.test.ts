@@ -581,6 +581,59 @@ describe('Das Erbe over the network: leaving and coming back', () => {
     r.room.pump();
     expect(r.g.a.state).toMatchObject({ phase: 'done', winner: 'a', players: ['a'] });
   });
+
+  it('an absent player stays in until absentLeaveS, then is removed and cannot win, even as the leader', async () => {
+    const r = rig(['a', 'b', 'c']);
+    r.autopilot('a', 'b');
+    await r.start();
+    // c is far ahead of the others, then closes the tab.
+    (r.g.a as unknown as { host: { s: { scores: Record<string, number> } } }).host.s.scores.c = 900_000;
+    r.step(3500);
+    expect(r.g.b.state!.scores.c).toBeGreaterThanOrEqual(900_000);
+    r.room.roster.pop();
+    r.step(250);
+    const leaveMs = ERBE.absentLeaveS * 1000;
+    r.step(leaveMs - 5000);
+    r.room.pump();
+    expect([...r.g.a.state!.players].sort()).toEqual(['a', 'b', 'c']);
+    expect(r.g.a.absent()).toEqual(['c']);
+    r.step(6000);
+    r.room.pump();
+    expect([...r.g.a.state!.players].sort()).toEqual(['a', 'b']);
+    expect([...r.g.b.state!.players].sort()).toEqual(['a', 'b']);
+    expect(r.g.a.state!.scores.c).toBeUndefined();
+    expect(r.g.a.absent()).toEqual([]);
+    expect(r.until(() => r.g.a.state!.phase === 'done', 3000)).toBe(true);
+    const s = r.g.a.state!;
+    expect(['a', 'b']).toContain(s.winner);
+    expect(s.players).not.toContain('c');
+    expect(s.scores.c).toBeUndefined();
+  });
+
+  it('coming back resets the absence clock', async () => {
+    const r = rig(['a', 'b', 'c']);
+    await r.start();
+    const c = r.room.roster[2];
+    const leaveMs = ERBE.absentLeaveS * 1000;
+    r.room.roster.pop();
+    r.step(250);
+    r.step(leaveMs - 60_000);
+    expect(r.g.a.state!.players).toHaveLength(3);
+    // Back for a moment ...
+    r.room.roster.push(c);
+    r.step(250);
+    r.room.pump();
+    expect(r.g.a.absent()).toEqual([]);
+    // ... and gone again: the full time starts over.
+    r.room.roster.pop();
+    r.step(250);
+    r.step(leaveMs - 60_000);
+    r.room.pump();
+    expect(r.g.a.state!.players).toHaveLength(3);
+    r.step(61_000);
+    r.room.pump();
+    expect([...r.g.a.state!.players].sort()).toEqual(['a', 'b']);
+  });
 });
 
 describe('Das Erbe bots', () => {

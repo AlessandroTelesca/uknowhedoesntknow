@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SCHAFFNER } from '../src/config';
+import { ERBE, SCHAFFNER } from '../src/config';
 import { germanVoices } from '../src/audio/speechVoice';
 import { formatEuro, formatNumber, GAMES, INTRO_VARIANTS, KINDS, parseOptions, renderSay, VARIANTS, type Say } from '../src/game/erbe/lines';
 import {
@@ -162,6 +162,86 @@ describe('erbe lines: numbers and amounts', () => {
       const paid = renderSay(say('kopfWin', { winner: 'Anna', loser: 'Ben', amount: 8000 }, v));
       expect(paid.text, `#${v}`).toContain('8.000 €');
     }
+  });
+
+  it('kopfWin with money: the winner gets the total, the loser loses only the share (amount - kopfBonus)', () => {
+    const bonus = ERBE.kopfBonus;
+    for (let v = 0; v < VARIANTS.kopfWin.length; v++) {
+      for (const mode of ['text', 'speech'] as const) {
+        const pick = (r: { text: string; speech: string }) => r[mode];
+        const unit = mode === 'text' ? '€' : 'Euro';
+        // Loser had 20,000: share 10,000 + bonus 10,000 = 20,000 for the winner.
+        const some = pick(renderSay(say('kopfWin', { winner: 'Sascha', loser: 'Mo', amount: 20000 }, v)));
+        expect(some, `share#${v}`).toContain(`10.000 ${unit}`);
+        expect(some, `share#${v}`).not.toMatch(/nichts/);
+        expect(some, `share#${v}`).not.toBe('');
+        // Loser had nothing: the whole amount is the bank's bonus, nothing is taken from the loser.
+        const none = pick(renderSay(say('kopfWin', { winner: 'Sascha', loser: 'Möwe 18', amount: bonus }, v)));
+        expect(none, `zero#${v}`).toContain(`10.000 ${unit}`);
+        expect(none, `zero#${v}`).not.toMatch(/von Möwe 18/);
+        expect(none, `zero#${v}`).not.toMatch(/wandern von|verliert 10\.000/);
+        expect(none, `zero#${v}`).toMatch(/Topf|nichts/);
+      }
+    }
+    // The two screenshot cases, wording pinned.
+    expect(renderSay(say('kopfWin', { winner: 'Sascha', loser: 'Möwe 18', amount: bonus }, 0)).text).toBe('Sascha gewinnt das Duell und holt 10.000 € aus dem Topf!');
+    expect(renderSay(say('kopfWin', { winner: 'Sascha', loser: 'Mo', amount: 20000 }, 0)).text).toBe('Sascha gewinnt das Duell und holt 20.000 €, davon 10.000 € von Mo!');
+    expect(renderSay(say('kopfWin', { winner: 'Sascha', loser: 'Mo', amount: 20000 }, 2)).text).toBe('Das Kopf an Kopf geht an Sascha und bringt 20.000 €, Mo verliert 10.000 €.');
+    expect(renderSay(say('kopfWin', { winner: 'Sascha', loser: 'Möwe 18', amount: bonus }, 2)).text).toBe('Das Kopf an Kopf geht an Sascha und bringt 10.000 €, Möwe 18 verliert nichts.');
+  });
+
+  it('no double punctuation after an answer that already ends in one', () => {
+    for (const kind of ['wrong', 'timeout']) {
+      for (let v = 0; v < VARIANTS[kind as 'wrong'].length; v++) {
+        for (const [answer, tail] of [
+          ['Ach du dickes Ei!', 'Richtig wäre: Ach du dickes Ei!'],
+          ['Wer war das?', 'Richtig wäre: Wer war das?'],
+          ['Und so weiter…', 'Richtig wäre: Und so weiter…'],
+          ['Dr. No.', 'Richtig wäre: Dr. No.'],
+          ['Rom', 'Richtig wäre: Rom.'],
+        ]) {
+          const r = renderSay(say(kind, { player: 'Anna', answer }, v));
+          expect(r.text, `${kind}#${v} ${answer}`).toContain(tail);
+          expect(r.text, `${kind}#${v} ${answer}`).not.toMatch(/[.!?…]\./);
+          expect(r.speech, `${kind}#${v} ${answer}`).not.toMatch(/[.!?]\./);
+        }
+      }
+    }
+  });
+
+  it('a topic that ends in a question mark gets no extra period', () => {
+    for (const v of [0, 3]) {
+      expect(renderSay(say('topic', { player: 'Anna', topic: 'Wer war das?' }, v)).text, `#${v}`).not.toMatch(/[.!?]\./);
+    }
+  });
+
+  it('a title with a leading article is lower case inside a sentence, capitalised at the start', () => {
+    const intro = (game: string, v: number, mode: 'text' | 'speech' = 'text') => renderSay(say('intro', { game }, v))[mode];
+    for (const mode of ['text', 'speech'] as const) {
+      expect(intro('triell', 3, mode)).toContain('Allora, das Triell!');
+      expect(intro('triell', 1, mode)).toContain('Jetzt folgt das Triell:');
+      expect(intro('duell', 1, mode)).toContain('Zum Finale: das Duell.');
+      expect(intro('duell', 3, mode)).toContain('Und nun das Duell!');
+      expect(intro('schlag', 1, mode)).toContain('elektrisch: der Stromschlag!');
+      expect(intro('jahre', 1, mode)).toContain('Jetzt kommen die Jahreszahlen:');
+      // Sentence start and titles without an article stay as they are.
+      expect(intro('triell', 0, mode).startsWith('Das Triell!')).toBe(true);
+      expect(intro('duell', 0, mode).startsWith('Das Duell!')).toBe(true);
+      expect(intro('schlag', 0, mode).startsWith('Der Stromschlag!')).toBe(true);
+      expect(intro('fehler', 0, mode).startsWith('Aus Fehlern lernt man!')).toBe(true);
+      expect(intro('kopf', 3, mode)).toContain('Ring frei für Kopf an Kopf!');
+    }
+    expect(renderSay(say('intro', { game: 'hinweise' }, 1)).text).toContain('Weiter mit 1, 2, 3 … das ist es!');
+    // No variant of any intro has a capital article after a comma, colon or a preposition.
+    const midCap = /(?:[,:]|\b(?:mit|für|nun|kommt|kommen|folgt|bei|zu|zum)) (?:Das|Der|Die) (?:Triell|Duell|Erbe|Stromschlag|Jahreszahlen)/;
+    // (`welcome` names the show itself, "zu Das Erbe", and is left alone.)
+    for (const { kind, args, v } of allVariants().filter((x) => x.kind !== 'welcome')) {
+      const r = renderSay(say(kind, args, v));
+      expect(r.text, `${kind}#${v}`).not.toMatch(midCap);
+      expect(r.speech, `${kind}#${v}`).not.toMatch(midCap);
+    }
+    // The end card: "gewinnt das Erbe".
+    expect(renderSay(say('winner', { player: 'Ali', amount: 40000 }, 1)).text).toBe('Ali gewinnt das Erbe und nimmt 40.000 € mit nach Hause! Applaus!');
   });
 
   it('topic names the value, imprevisto asks for two, three or four answers', () => {

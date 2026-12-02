@@ -34,6 +34,8 @@ import {
   stageTitle,
   triedBy,
   typingNow,
+  readyMark,
+  watchText,
 } from '../src/game/erbe/ui';
 
 const base = (over: Partial<ErbeState> = {}): ErbeState => ({
@@ -500,5 +502,18 @@ describe('"Bereit" in the intro', () => {
   it('no countdown is needed: the intro is not an asking step, so the typing and the clock logic leave it alone', () => {
     expect(typingNow(intro(), 'a')).toBe(false);
     expect(screenOf(intro())).toBe('intro');
+  });
+});
+
+describe('spectator note and ready chips', () => {
+  it('names the spectator note for spectators and eliminated players only', () => {
+    const s = base({ players: ['a', 'b', 'c'], out: ['c'] });
+    expect(watchText(s, 'a')).toBe('');
+    expect(watchText(s, 'c')).toBe('Du bist ausgeschieden und schaust zu.');
+    expect(watchText(s, 'z')).toBe('Du schaust zu.');
+  });
+  it('marks a missing player with a visible hollow circle, not an ellipsis', () => {
+    expect(readyMark(true)).toBe('✓');
+    expect(readyMark(false)).toBe('○');
   });
 });

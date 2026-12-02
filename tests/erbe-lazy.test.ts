@@ -64,6 +64,7 @@ describe('LazyErbe', () => {
 
   it('keeps the state of a round that arrives before the chunk and hands it over in order', async () => {
     const x = setup();
+    const debug = vi.spyOn(console, 'debug').mockImplementation(() => undefined);
     const seen = vi.fn();
     x.lazy.game.onChange(seen);
     x.lazy.ui.shown = true;
@@ -83,6 +84,9 @@ describe('LazyErbe', () => {
     expect(x.lazy.game.state!.players).toEqual(x.host.state!.players);
     expect(seen).toHaveBeenCalled();
     expect(x.shown).toEqual([true]);
+    expect(debug).toHaveBeenCalledTimes(1);
+    expect(debug).toHaveBeenCalledWith(expect.stringMatching(/^Das Erbe: replayed \d+ held message/));
+    debug.mockRestore();
     // From now on the real game hears the room itself (no second copy of a message).
     const before = seen.mock.calls.length;
     x.tick(6000);
@@ -102,11 +106,42 @@ describe('LazyErbe', () => {
         return { game: g, ui: { shown: false, doneOpen: false, close() {}, tick() {} }, bots: null } as unknown as ErbeParts;
       },
     }) as typeof import('../src/game/erbe/real'));
+    const debug = vi.spyOn(console, 'debug').mockImplementation(() => undefined);
     lazy.game.start();
     await flush();
     await flush();
     expect(game()).not.toBeNull();
     expect(lazy.game.running).toBe(true);
+    // Nothing was held, so nothing is announced.
+    expect(debug).not.toHaveBeenCalled();
+    debug.mockRestore();
+  });
+
+  it('keeps only the last 64 held messages, replays them in order and says so', async () => {
+    const debug = vi.spyOn(console, 'debug').mockImplementation(() => undefined);
+    const room = new LocalGameRoom(['a', 'b'].map((id, i) => ({ id, seat: i, name: id })));
+    let arrive!: () => void;
+    const gate = new Promise<void>((r) => (arrive = r));
+    const got: unknown[] = [];
+    const lazy = new LazyErbe(room.net('b'), {}, null, async () => {
+      await gate;
+      return {
+        buildErbe: () =>
+          ({
+            game: { onMessage: (_t: string, d: { n: number }) => got.push(d.n), onChange: () => undefined, start: () => undefined },
+            ui: { shown: false, doneOpen: false, close() {}, tick() {} },
+            bots: null,
+          }) as unknown as ErbeParts,
+      } as unknown as typeof import('../src/game/erbe/real');
+    });
+    for (let n = 0; n < 70; n++) room.net('a').send('eb:x', { n });
+    room.pump();
+    arrive();
+    await lazy.load();
+    expect(got).toEqual(Array.from({ length: 64 }, (_, i) => i + 6));
+    expect(debug).toHaveBeenCalledTimes(1);
+    expect(debug).toHaveBeenCalledWith('Das Erbe: replayed 64 held message(s)');
+    debug.mockRestore();
   });
 
   it('tries again after a failed fetch', async () => {
